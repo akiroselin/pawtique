@@ -7,6 +7,10 @@ interface ProductItem {
   description: string;
   visible_text?: string;
   main_image?: string;
+  /** 直接给定的 webp 路径（v6 数据的 image_paths 字段） */
+  image_paths?: string[];
+  main_image_path?: string;
+  features?: string[];
 }
 
 /** 把 IMG_6470.JPG 转为 img-6470.webp（与白底图目录一致） */
@@ -31,7 +35,7 @@ interface GalleryProps {
 export default function Gallery({
   products,
   slug,
-  caption = '📸 来自百度网盘分享的宠物定制店家作品集 · PawTique 仅做展示，不涉及交易',
+  caption,
   limit,
   cols = 4,
   grouped = true,
@@ -53,9 +57,14 @@ export default function Gallery({
         {items.map((p) => {
           const main = p.main_image || p.files[0];
           const restCount = p.files.length - 1;
+          // 优先用 v6 给定的 image_paths[0]（已含 webp 路径）
+          const imageUrl = p.main_image_path
+            || p.image_paths?.[0]
+            || (main ? `/products-studio/${slug}/${slugify(main)}` : '');
           const fileListParam = encodeURIComponent(JSON.stringify({
             slug,
             files: p.files,
+            image_paths: p.image_paths,
             desc: p.description,
             pet: p.pet_type,
           }));
@@ -69,7 +78,7 @@ export default function Gallery({
               <div className="aspect-square relative bg-white overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={`/products-studio/${slug}/${slugify(main)}`}
+                  src={imageUrl}
                   alt={p.description}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   loading="lazy"
@@ -86,8 +95,12 @@ export default function Gallery({
                 )}
               </div>
               <div className="p-3">
-                <p className="text-xs text-brown leading-snug line-clamp-2 min-h-[2.5em]">
+                <p className="text-xs font-bold text-brown mb-1">{p.category}</p>
+                <p className="text-xs text-brown-light leading-snug line-clamp-2 min-h-[2.5em]">
                   {p.description}
+                </p>
+                <p className="text-[10px] text-muted mt-1">
+                  {p.item_count} 张变体
                 </p>
               </div>
             </a>

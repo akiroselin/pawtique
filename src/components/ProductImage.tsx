@@ -22,9 +22,12 @@ interface Props {
   fallback?: string;
   /** 多图轮播 - 0 表示用主图（第一张） */
   variant?: number;
+  /** 直接指定图片路径（覆盖 line + variant 查找） */
+  src?: string;
   className?: string;
   rounded?: boolean;
   shadow?: boolean;
+  alt?: string;
 }
 
 /**
@@ -113,28 +116,34 @@ export default function ProductImage({
   size = 'md',
   fallback,
   variant = 0,
+  src,
   className = '',
   rounded = true,
   shadow = false,
+  alt,
 }: Props) {
   const [error, setError] = useState(false);
   const px = SIZE_PX[size];
   const sizeClass = SIZE_CLASS[size] ?? '';
   const useResponsive = !!sizeClass;
 
-  // 选图：先看精选 HERO_IMAGES，否则从 LINE_DIRS 随机
-  const heroList = HERO_IMAGES[line];
-  let src: string;
-  if (heroList && heroList.length > 0) {
-    src = heroList[variant % heroList.length];
-  } else if (LINE_DIRS[line]) {
-    // 服务端无法读取 fs，client-side 取默认
-    src = `${LINE_DIRS[line]}/placeholder.webp`;
+  // 选图：src 优先 > HERO_IMAGES > LINE_DIRS placeholder
+  let finalSrc: string;
+  if (src) {
+    finalSrc = src;
   } else {
-    src = '';
+    const heroList = HERO_IMAGES[line];
+    if (heroList && heroList.length > 0) {
+      finalSrc = heroList[variant % heroList.length];
+    } else if (LINE_DIRS[line]) {
+      finalSrc = `${LINE_DIRS[line]}/placeholder.webp`;
+    } else {
+      finalSrc = '';
+    }
   }
 
-  const showFallback = !src || error;
+  const showFallback = !finalSrc || error;
+  const altText = alt || `${line} product photo`;
 
   if (showFallback) {
     if (useResponsive) {
@@ -168,8 +177,8 @@ export default function ProductImage({
         } ${shadow ? 'shadow-soft' : ''} ${sizeClass} ${className}`}
       >
         <Image
-          src={src}
-          alt={`${line} product photo`}
+          src={finalSrc}
+          alt={altText}
           fill
           sizes="(max-width: 768px) 100vw, 768px"
           className="object-cover"
@@ -188,8 +197,8 @@ export default function ProductImage({
       style={{ width: px, height: px }}
     >
       <Image
-        src={src}
-        alt={`${line} product photo`}
+        src={finalSrc}
+        alt={altText}
         fill
         sizes={`${px}px`}
         className="object-cover"
@@ -221,7 +230,7 @@ export function ProductGallery({
   return (
     <div className={`flex gap-2 ${className}`}>
       {items.map((src, i) => (
-        <ProductImage key={i} line={line} size={size} variant={i} />
+        <ProductImage key={i} line={line} size={size} src={src} />
       ))}
     </div>
   );
