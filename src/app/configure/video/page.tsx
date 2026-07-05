@@ -2,11 +2,11 @@ import PageWithGallery from '@/components/configurator/PageWithGallery';
 import productsData from '../../../../products-data.json';
 
 export default function VideoPage() {
-  // 悼念视频借用 apparel 类别的产品作为素材库展示（视频里会用到这些照片做素材）
-  const products = productsData.product_lines.apparel?.slice(0, 6) || [];
+  // 悼念视频借用 2D Portrait Art 类别作为素材库展示（视频里会用到这些照片做素材）
+  const products = productsData.product_lines['2D Portrait Art']?.slice(0, 6) || [];
   return (
     <PageWithGallery
-      slug="apparel"
+      slug="2d-portrait-art"
       products={products}
       configurator={{
         title: '悼念视频 + USB 礼盒配置器',

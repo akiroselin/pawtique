@@ -2,11 +2,13 @@ import PageWithGallery from '@/components/configurator/PageWithGallery';
 import productsData from '../../../../products-data.json';
 
 export default function UrnPage() {
+  // v8 schema: urn is now part of "Memorial Keepsake" along with plaque and magnet
+  const products = productsData.product_lines['Memorial Keepsake'] || [];
   return (
     <PageWithGallery
-      slug="urn"
+      slug="memorial-keepsake"
       productType="urn"
-      products={productsData.product_lines.urn || []}
+      products={products}
       configurator={{
         title: '设计师陶瓷 Urn 配置器',
         emoji: '🏺',

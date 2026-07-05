@@ -2,12 +2,14 @@ import PageWithGallery from '@/components/configurator/PageWithGallery';
 import productsData from '../../../../products-data.json';
 
 export default function ApparelPage() {
+  // v8 schema: product_lines keyed by L1 display name
+  const products = productsData.product_lines['Apparel — Tops'] || [];
   return (
     <PageWithGallery
-      slug="apparel"
+      slug="apparel-tops"
       productType="tshirt"
       fabricColor="#F4F1EA"
-      products={productsData.product_lines.apparel || []}
+      products={products}
       configurator={{
         title: '宠物刺绣 T 恤 / 卫衣',
         emoji: '👕',

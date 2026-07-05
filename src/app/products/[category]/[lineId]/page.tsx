@@ -2,9 +2,27 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import productsData from '../../../../../products-data.json';
 
+// kebab-case slug → L1 display name (matches keys in product_lines)
+const SLUG_TO_DISPLAY: Record<string, string> = {
+  'wearable-jewelry':       'Wearable Jewelry',
+  'wearable-accessories':   'Wearable Accessories',
+  'apparel-tops':           'Apparel — Tops',
+  'apparel-bags':           'Apparel — Bags',
+  'apparel-headwear-face':  'Apparel — Headwear & Face',
+  'lifestyle-decor':        'Lifestyle & Décor',
+  '2d-portrait-art':        '2D Portrait Art',
+  '3d-portrait-figurine':   '3D Portrait & Figurine',
+  'textile-art':            'Textile Art',
+  'phone-cases':            'Phone Cases',
+  'memorial-display':       'Memorial Display',
+  'memorial-keepsake':      'Memorial Keepsake',
+};
+
 interface LineItem {
-  product_group_id: string;
+  product_id: string;
+  handle: string;
   category: string;
+  l1_category: string;
   pet_type?: string;
   item_count: number;
   files: string[];
@@ -12,6 +30,7 @@ interface LineItem {
   descriptions?: string[];
   image_paths?: string[];
   main_image_path?: string;
+  main_image?: string;
   features?: string[];
   visible_text?: string;
 }
@@ -19,9 +38,12 @@ interface LineItem {
 export function generateStaticParams() {
   const lines = productsData.product_lines as Record<string, LineItem[]>;
   const params: { category: string; lineId: string }[] = [];
-  for (const [cat, items] of Object.entries(lines)) {
+  for (const [displayName, items] of Object.entries(lines)) {
+    // find slug for this display name
+    const slug = Object.keys(SLUG_TO_DISPLAY).find((k) => SLUG_TO_DISPLAY[k] === displayName);
+    if (!slug) continue;
     for (const item of items) {
-      params.push({ category: cat, lineId: item.product_group_id });
+      params.push({ category: slug, lineId: item.handle });
     }
   }
   return params;
@@ -32,24 +54,25 @@ export default function LineDetailPage({
 }: {
   params: { category: string; lineId: string };
 }) {
+  const displayName = SLUG_TO_DISPLAY[params.category];
+  if (!displayName) notFound();
+
   const lines = productsData.product_lines as Record<string, LineItem[]>;
-  const items = lines[params.category] || [];
-  const line = items.find((p) => p.product_group_id === params.lineId);
+  const items = lines[displayName] || [];
+  const line = items.find((p) => p.handle === params.lineId);
 
   if (!line) notFound();
 
   const mainImg = line.main_image_path || line.image_paths?.[0] || '';
-  const gallery = line.image_paths || line.files.map(
-    (f) => `/products-studio/${params.category}/${f.replace(/\.[^.]+$/, '').toLowerCase()}.webp`
-  );
+  const gallery = line.image_paths || [];
 
   return (
     <main className="px-6 md:px-10 py-12 max-w-7xl mx-auto">
       <div className="mb-6 text-sm text-muted">
         <Link href="/products" className="hover:text-brown">全部</Link>
         {' / '}
-        <Link href={`/products/${params.category}`} className="hover:text-brown capitalize">
-          {params.category.replace('-', ' ')}
+        <Link href={`/products/${params.category}`} className="hover:text-brown">
+          {displayName}
         </Link>
         {' / '}
         <span className="text-brown">{line.category}</span>
@@ -78,7 +101,7 @@ export default function LineDetailPage({
         {/* Right: product info */}
         <div>
           <div className="text-xs text-muted uppercase tracking-wide mb-2">
-            {params.category.replace('-', ' ')} · {line.item_count} 种设计
+            {displayName} · {line.item_count} 种设计
           </div>
           <h1 className="text-3xl md:text-4xl font-black mb-4">{line.category}</h1>
           {line.pet_type && (

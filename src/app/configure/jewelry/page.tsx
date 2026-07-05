@@ -2,11 +2,13 @@ import PageWithGallery from '@/components/configurator/PageWithGallery';
 import productsData from '../../../../products-data.json';
 
 export default function JewelryPage() {
+  // v8 schema: product_lines keyed by L1 display name
+  const products = productsData.product_lines['Wearable Jewelry'] || [];
   return (
     <PageWithGallery
-      slug="jewelry"
+      slug="wearable-jewelry"
       productType="pendant"
-      products={productsData.product_lines.jewelry || []}
+      products={products}
       configurator={{
         title: '高级树脂首饰配置器',
         emoji: '💎',

@@ -2,12 +2,15 @@ import PageWithGallery from '@/components/configurator/PageWithGallery';
 import productsData from '../../../../products-data.json';
 
 export default function WoolFeltPage() {
+  // v8 schema: pillows are now in "Lifestyle & Décor"; filter to only show pillow
+  const decorProducts = productsData.product_lines['Lifestyle & Décor'] || [];
+  const pillow = decorProducts.filter((p) => p.handle === 'pet-pillow-cushion');
   return (
     <PageWithGallery
-      slug="wool-felt"
+      slug="lifestyle-decor"
       productType="pillow"
       fabricColor="#F4F1EA"
-      products={productsData.product_lines['wool-felt'] || []}
+      products={pillow}
       configurator={{
         title: '羊毛毡定制抱枕',
         emoji: '🛏️',

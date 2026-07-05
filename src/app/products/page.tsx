@@ -4,11 +4,13 @@ import ProductImage, { type ProductLineKey } from '@/components/ProductImage';
 import productsData from '../../../products-data.json';
 
 export default function ProductsPage() {
-  // v6 schema: productsData.product_lines is keyed by studio slug
-  // Each entry is a list of { line_id, line_name, image_paths, ... }
+  // v8 schema: productsData.product_lines is keyed by L1 display name (e.g., "Wearable Jewelry")
+  // Each entry is a list of { product_id, handle, category, l1_category, ... }
   const lines = productsData.product_lines as Record<string, Array<{
-    product_group_id: string;
+    product_id: string;
+    handle: string;
     category: string;
+    l1_category: string;
     pet_type?: string;
     item_count: number;
     files: string[];
@@ -18,44 +20,45 @@ export default function ProductsPage() {
     features?: string[];
   }>>;
 
-  const lineLabels: Record<string, { name: string; imageLine: ProductLineKey; color: string; slug: string }> = {
-    figurine:    { name: '3D 打印/雕塑',   imageLine: 'figurine',   color: '#FFE8F0', slug: 'figurine' },
-    urn:         { name: '陶瓷 Urn/纪念品', imageLine: 'urn',        color: '#FFE8D6', slug: 'urn' },
-    wool:        { name: '羊毛毡',         imageLine: 'wool-felt',  color: '#FFF3B0', slug: 'wool-felt' },
-    painting:    { name: '手绘/装饰画',     imageLine: 'painting',   color: '#FFF1D6', slug: 'painting' },
-    jewelry:     { name: '首饰/挂件',       imageLine: 'jewelry',    color: '#F0E8FF', slug: 'jewelry' },
-    phone:       { name: '手机壳',         imageLine: 'phone-case', color: '#FFE0E6', slug: 'phone-case' },
-    apparel:     { name: '服饰周边',       imageLine: 'apparel',    color: '#E8FFE8', slug: 'apparel' },
+  // 12 L1 categories — kebab-case URL slug per product-line category
+  // imageLine maps each L1 to a ProductLineKey for ProductImage fallbacks
+  const CATEGORIES: Record<string, {
+    name: string;
+    imageLine: ProductLineKey;
+    color: string;
+    slug: string;
+    emoji: string;
+    tagline: string;
+  }> = {
+    'wearable-jewelry':          { name: 'Wearable Jewelry',         imageLine: 'jewelry',    color: '#F0E8FF', slug: 'wearable-jewelry',         emoji: '💎', tagline: '925银 / 树脂首饰,嵌入毛发/骨灰/金箔' },
+    'wearable-accessories':      { name: 'Wearable Accessories',     imageLine: 'jewelry',    color: '#FFE4F0', slug: 'wearable-accessories',     emoji: '👜', tagline: '钥匙扣 / 毛绒挂件 / 收藏小件' },
+    'apparel-tops':              { name: 'Apparel — Tops',           imageLine: 'apparel',    color: '#FFE8F0', slug: 'apparel-tops',             emoji: '👕', tagline: 'T恤 / 卫衣 / 短袜,你的宠物上身上装' },
+    'apparel-bags':              { name: 'Apparel — Bags',           imageLine: 'apparel',    color: '#E8FFE8', slug: 'apparel-bags',             emoji: '🛍️', tagline: '托特包 / 斜挎包,日常通勤带它出门' },
+    'apparel-headwear-face':     { name: 'Apparel — Headwear & Face',imageLine: 'apparel',    color: '#FFF3B0', slug: 'apparel-headwear-face',    emoji: '🧢', tagline: '棒球帽 / 口罩,户外戴它出街' },
+    'lifestyle-decor':           { name: 'Lifestyle & Décor',        imageLine: 'painting',   color: '#FFF1D6', slug: 'lifestyle-decor',          emoji: '🏠', tagline: '印章 / 抱枕 / 文具 / 杯具 / 骨头小件' },
+    '2d-portrait-art':           { name: '2D Portrait Art',          imageLine: 'painting',   color: '#FFE0E6', slug: '2d-portrait-art',          emoji: '🖼️', tagline: '手绘油画 / 水彩肖像,欧洲艺术家创作' },
+    '3d-portrait-figurine':      { name: '3D Portrait & Figurine',   imageLine: 'figurine',   color: '#FFE8F0', slug: '3d-portrait-figurine',     emoji: '🗿', tagline: '手绘 / 3D 打印 / 浮雕 / 树脂小雕塑' },
+    'textile-art':               { name: 'Textile Art',              imageLine: 'wool-felt',  color: '#F0E8FF', slug: 'textile-art',              emoji: '🧶', tagline: '毯子 / 抛掷物,温暖羊毛/法兰绒' },
+    'phone-cases':               { name: 'Phone Cases',              imageLine: 'phone-case', color: '#FFE0E6', slug: 'phone-cases',              emoji: '📱', tagline: '全机型定制壳,9H 钢化玻璃喷印' },
+    'memorial-display':          { name: 'Memorial Display',         imageLine: 'urn',        color: '#FFE8D6', slug: 'memorial-display',         emoji: '🖼️', tagline: '纪念相框 / 阴影盒,温柔安放记忆' },
+    'memorial-keepsake':         { name: 'Memorial Keepsake',        imageLine: 'urn',        color: '#FFF3B0', slug: 'memorial-keepsake',        emoji: '🏺', tagline: '陶瓷 urn / 纪念牌 / 磁贴,永恒保存' },
   };
 
-  // Map category key from lineLabels to studio slug in products-data.json
-  const categoryToSlug: Record<string, string> = {
-    figurine: 'figurine',
-    urn: 'urn',
-    wool: 'wool-felt',
-    painting: 'painting',
-    jewelry: 'jewelry',
-    phone: 'phone-case',
-    apparel: 'apparel',
-  };
-
-  // Build category→lines mapping using PRODUCTS-array driven data
-  const featuredByLine: Record<string, Array<any>> = {
-    figurine: lines.figurine || [],
-    urn: lines.urn || [],
-    wool: lines['wool-felt'] || [],
-    painting: lines.painting || [],
-    jewelry: lines.jewelry || [],
-    phone: lines['phone-case'] || [],
-    apparel: lines.apparel || [],
-  };
-
-  // Total product lines count
+  // Total product lines / variations
   const totalProductLines = Object.values(lines).reduce((sum, list) => sum + list.length, 0);
   const totalVariations = Object.values(lines).reduce(
     (sum, list) => sum + list.reduce((s, p) => s + (p.item_count || 0), 0),
     0
   );
+
+  // Helper: get first product image from a category for the featured card
+  function firstImgForSlug(slug: string): string {
+    const cat = CATEGORIES[slug];
+    if (!cat) return '';
+    const items = lines[cat.name] || [];
+    const first = items[0];
+    return first?.main_image_path || first?.image_paths?.[0] || '';
+  }
 
   return (
     <main className="px-6 md:px-10 py-12 max-w-7xl mx-auto">
@@ -89,11 +92,9 @@ export default function ProductsPage() {
           </div>
         </Link>
 
-        {/* Featured 7 product categories — top-level "Shopify collection" cards */}
+        {/* 7 featured product cards — original hand-picked tiers (still kebab-case slugs) */}
         {PRODUCTS.map((p) => {
-          const items = featuredByLine[p.imageLine] || [];
-          const firstItem = items[0];
-          const imgSrc = firstItem?.main_image_path || firstItem?.image_paths?.[0] || '';
+          const imgSrc = firstImgForSlug(p.slug);
           return (
             <Link
               key={p.slug}
@@ -129,7 +130,7 @@ export default function ProductsPage() {
                 </p>
                 <div className="flex items-center justify-between">
                   <div className="text-sm font-bold text-muted">
-                    {items.reduce((s, it) => s + (it.item_count || 0), 0)} 种设计
+                    {(lines[CATEGORIES[p.slug]?.name || ''] || []).reduce((s, it) => s + (it.item_count || 0), 0)} 种设计
                   </div>
                   <span className="text-xs text-muted">→ 浏览</span>
                 </div>
@@ -139,37 +140,43 @@ export default function ProductsPage() {
         })}
       </div>
 
-      {/* ── All 34 Product Lines (v6) — group by 7 main categories ── */}
+      {/* ── All 35 Product Lines (v8) — group by 12 L1 categories ── */}
       <section className="mt-20">
         <div className="text-center mb-10">
           <div className="paw-divider mb-3"><span>🛍️</span></div>
-          <h2 className="text-2xl md:text-4xl font-black mb-3">全部 34 条产品线</h2>
+          <h2 className="text-2xl md:text-4xl font-black mb-3">全部 35 条产品线</h2>
           <p className="text-muted max-w-2xl mx-auto">
-            基于 226 张真实产品图智能聚类生成 · 每条产品线代表一种独特工艺或材质
+            基于 225 张真实产品图智能聚类生成 · 每条产品线代表一种独特工艺或材质
           </p>
         </div>
 
-        {Object.entries(lineLabels).map(([key, label]) => {
-          const items = featuredByLine[key];
-          if (!items || items.length === 0) return null;
+        {Object.values(CATEGORIES).map((cat) => {
+          const items = lines[cat.name] || [];
+          if (items.length === 0) return null;
           return (
-            <div key={key} className="mb-12">
+            <div key={cat.slug} className="mb-12">
               <div className="flex items-center gap-3 mb-5">
                 <ProductImage
-                  line={label.imageLine}
+                  line={cat.imageLine}
                   size="sm"
-                  fallback="🎁"
+                  fallback={cat.emoji}
                   className="!rounded-xl"
                 />
-                <h3 className="text-xl md:text-2xl font-black">{label.name}</h3>
+                <h3 className="text-xl md:text-2xl font-black">{cat.name}</h3>
                 <span
                   className="text-xs font-black px-2.5 py-1 rounded-full border-2 border-yellow-dark"
-                  style={{ background: label.color }}
+                  style={{ background: cat.color }}
                 >
                   {items.length} 条产品线 · {items.reduce((s, it) => s + (it.item_count || 0), 0)} 张图
                 </span>
+                <Link
+                  href={`/products/${cat.slug}`}
+                  className="ml-auto text-xs text-muted hover:text-brown"
+                >
+                  查看全部 →
+                </Link>
               </div>
-              <Gallery products={items} slug={label.slug} cols={4} />
+              <Gallery products={items} slug={cat.slug} cols={4} />
             </div>
           );
         })}
@@ -207,13 +214,14 @@ const PRODUCTS: Array<{
   fromPrice: number;
   bg: string;
   emoji: string;
-  imageLine: keyof typeof productsData.product_lines | 'figurine' | 'urn' | 'wool-felt' | 'painting' | 'jewelry' | 'phone-case' | 'apparel';
+  imageLine: ProductLineKey;
 }> = [
-  { slug: 'figurine',    href: '/products/figurine',    tier: 'Tier 1', name: '3D 打印/手绘雕塑',     category: '3D Sculpture',  tagline: 'AI 生成 3D · AR 预览 · 选姿势/釉色', fromPrice: 100, bg: '#FFE8F0', emoji: '🗿', imageLine: 'figurine' },
-  { slug: 'urn',         href: '/products/urn',         tier: 'Tier 3', name: '设计师陶瓷 Urn',       category: 'Ceramic Urn',   tagline: '10+ 釉色 · 表面处理 · 刻印', fromPrice: 120, bg: '#FFE8D6', emoji: '🏺', imageLine: 'urn' },
-  { slug: 'wool-felt',   href: '/products/wool-felt',   tier: 'Tier 1', name: '羊毛毡定制肖像',        category: 'Wool Felt',     tagline: '实时 3D 预览 · 50+ 羊毛色 · 4 周交付', fromPrice: 150, bg: '#FFF3B0', emoji: '🐑', imageLine: 'wool-felt' },
-  { slug: 'painting',    href: '/products/painting',    tier: 'Tier 2', name: '手绘油画/水彩肖像',     category: 'Hand-painted',  tagline: '欧洲艺术家签约池 · 风格/构图/背景', fromPrice: 120, bg: '#FFF1D6', emoji: '🖼️', imageLine: 'painting' },
-  { slug: 'jewelry',     href: '/products/jewelry',     tier: 'Tier 2', name: '高级树脂首饰',         category: 'Resin Jewelry', tagline: '925银链 · 嵌入毛发/骨灰/金箔', fromPrice: 80,  bg: '#F0E8FF', emoji: '💎', imageLine: 'jewelry' },
-  { slug: 'phone-case',  href: '/products/phone-case',  tier: 'Tier 2', name: '宠物定制手机壳',        category: 'Phone Case',    tagline: '全机型 · 9H 钢化玻璃喷印 · 5-7 天到货', fromPrice: 25,  bg: '#FFE0E6', emoji: '📱', imageLine: 'phone-case' },
-  { slug: 'apparel',     href: '/products/apparel',     tier: 'Tier 2', name: '宠物刺绣 T 恤/卫衣',   category: 'Pet Apparel',   tagline: '高密度机绣 · 100% 纯棉 · 5-7 天到货', fromPrice: 39,  bg: '#E8FFE8', emoji: '👕', imageLine: 'apparel' },
+  // Top 7 hand-picked featured cards — slug matches the 7 most shoppable L1 categories
+  { slug: '3d-portrait-figurine', href: '/products/3d-portrait-figurine', tier: 'Tier 1', name: '3D 雕塑 / 手绘人偶', category: '3D Sculpture',  tagline: 'AI 生成 3D · AR 预览 · 选姿势/釉色', fromPrice: 100, bg: '#FFE8F0', emoji: '🗿', imageLine: 'figurine' },
+  { slug: 'memorial-keepsake',    href: '/products/memorial-keepsake',    tier: 'Tier 3', name: '陶瓷 Urn / 纪念品',  category: 'Ceramic Urn',   tagline: '10+ 釉色 · 表面处理 · 刻印', fromPrice: 120, bg: '#FFE8D6', emoji: '🏺', imageLine: 'urn' },
+  { slug: 'textile-art',          href: '/products/textile-art',          tier: 'Tier 1', name: '羊毛毡定制肖像',     category: 'Wool Felt',     tagline: '实时 3D 预览 · 50+ 羊毛色 · 4 周交付', fromPrice: 150, bg: '#FFF3B0', emoji: '🐑', imageLine: 'wool-felt' },
+  { slug: '2d-portrait-art',      href: '/products/2d-portrait-art',      tier: 'Tier 2', name: '手绘油画/水彩肖像',  category: 'Hand-painted',  tagline: '欧洲艺术家签约池 · 风格/构图/背景', fromPrice: 120, bg: '#FFF1D6', emoji: '🖼️', imageLine: 'painting' },
+  { slug: 'wearable-jewelry',     href: '/products/wearable-jewelry',     tier: 'Tier 2', name: '高级树脂首饰',      category: 'Resin Jewelry', tagline: '925银链 · 嵌入毛发/骨灰/金箔', fromPrice: 80,  bg: '#F0E8FF', emoji: '💎', imageLine: 'jewelry' },
+  { slug: 'phone-cases',          href: '/products/phone-cases',          tier: 'Tier 2', name: '宠物定制手机壳',     category: 'Phone Case',    tagline: '全机型 · 9H 钢化玻璃喷印 · 5-7 天到货', fromPrice: 25,  bg: '#FFE0E6', emoji: '📱', imageLine: 'phone-case' },
+  { slug: 'apparel-tops',         href: '/products/apparel-tops',         tier: 'Tier 2', name: '宠物刺绣 T 恤/卫衣', category: 'Pet Apparel',   tagline: '高密度机绣 · 100% 纯棉 · 5-7 天到货', fromPrice: 39,  bg: '#E8FFE8', emoji: '👕', imageLine: 'apparel' },
 ];

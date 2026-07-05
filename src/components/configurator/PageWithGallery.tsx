@@ -8,14 +8,20 @@ import { type ProductLineKey } from '@/components/ProductImage';
 import { type ProductType } from '@/components/configurator/ProductPreview3D';
 
 interface ProductItem {
-  product_group_id: string;
+  /** v8 schema: kebab-case URL slug */
+  handle: string;
+  /** v8 schema: SKU-like ID */
+  product_id?: string;
   category: string;
+  l1_category?: string;
   pet_type?: string;
   item_count: number;
   files: string[];
   description: string;
   visible_text?: string;
   main_image?: string;
+  image_paths?: string[];
+  main_image_path?: string;
 }
 
 // 3D 预览 — client-only（避免 SSR）

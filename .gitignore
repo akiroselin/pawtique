@@ -13,3 +13,15 @@ customization-research/
 # TypeScript incremental build cache
 *.tsbuildinfo
 tsconfig.tsbuildinfo
+
+# Build/test cache & scratch dirs
+cache/
+scripts/ci_cache/
+
+# One-off CSV / JSON product drafts
+pawtique_shopify_*.csv
+public/products/captions_*.json
+public/products/product_descriptions_v*.json
+public/products/product_groups_v*.json
+public/products/product_lines_v*.json
+public/products/shopify_products_v*.csv

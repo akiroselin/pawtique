@@ -1,13 +1,17 @@
 interface ProductItem {
-  product_group_id: string;
+  /** v8 schema: kebab-case URL slug (e.g., "pendant-necklace") */
+  handle: string;
+  /** v8 schema: SKU-like ID (e.g., "WJ-PENDANT") */
+  product_id?: string;
   category: string;
+  l1_category?: string;
   pet_type?: string;
   item_count: number;
   files: string[];
   description: string;
   visible_text?: string;
   main_image?: string;
-  /** 直接给定的 webp 路径（v6 数据的 image_paths 字段） */
+  /** 直接给定的 webp 路径（v8 数据的 image_paths 字段） */
   image_paths?: string[];
   main_image_path?: string;
   features?: string[];
@@ -70,7 +74,7 @@ export default function Gallery({
           }));
           return (
             <a
-              key={p.product_group_id}
+              key={p.handle || p.product_id}
               href={`/gallery-viewer?d=${fileListParam}`}
               className="group block bg-white rounded-2xl border-2 border-yellow/30 hover:border-yellow-dark overflow-hidden transition-all hover:-translate-y-1 hover:shadow-lg"
               title={p.description}

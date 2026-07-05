@@ -2,11 +2,11 @@ import PageWithGallery from '@/components/configurator/PageWithGallery';
 import productsData from '../../../../products-data.json';
 
 export default function AIArtPage() {
-  // AI 增强艺术画借用 painting 类别的产品作为案例展示（都是图像类作品）
-  const products = productsData.product_lines.painting || [];
+  // AI 增强艺术画借用 2D Portrait Art 类别的产品作为案例展示（都是图像类作品）
+  const products = productsData.product_lines['2D Portrait Art'] || [];
   return (
     <PageWithGallery
-      slug="painting"
+      slug="2d-portrait-art"
       productType="sandstone"
       products={products}
       configurator={{

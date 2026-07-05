@@ -2,11 +2,13 @@ import PageWithGallery from '@/components/configurator/PageWithGallery';
 import productsData from '../../../../products-data.json';
 
 export default function PhoneCasePage() {
+  // v8 schema: product_lines keyed by L1 display name
+  const products = productsData.product_lines['Phone Cases'] || [];
   return (
     <PageWithGallery
-      slug="phone-case"
+      slug="phone-cases"
       productType="phone-case"
-      products={productsData.product_lines['phone-case'] || []}
+      products={products}
       configurator={{
         title: '宠物定制手机壳',
         emoji: '📱',

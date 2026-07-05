@@ -1,58 +1,67 @@
 {
   "summary": {
-    "total_products": 34,
-    "total_files": 226,
+    "total_products": 35,
+    "total_files": 225,
     "by_slug": {
-      "jewelry": 8,
-      "apparel": 10,
-      "painting": 6,
-      "urn": 5,
-      "phone-case": 2,
-      "figurine": 2,
-      "wool-felt": 1
+      "Wearable Jewelry": 3,
+      "Wearable Accessories": 4,
+      "Apparel — Tops": 2,
+      "Apparel — Bags": 2,
+      "Apparel — Headwear & Face": 2,
+      "Lifestyle & Décor": 5,
+      "2D Portrait Art": 2,
+      "3D Portrait & Figurine": 7,
+      "Textile Art": 1,
+      "Phone Cases": 2,
+      "Memorial Display": 2,
+      "Memorial Keepsake": 3
     },
-    "method": "v6 product lines from caption-based clustering"
+    "method": "v8 schema: 12 L1 categories × 35 products, kebab-case handles, 225 variations",
+    "total_categories": 12
   },
   "product_lines": {
-    "jewelry": [
+    "Wearable Jewelry": [
       {
-        "product_group_id": "L001",
-        "category": "Pendant Necklace (Engraved)",
+        "product_id": "WJ-PENDANT",
+        "handle": "pendant-necklace",
+        "category": "Pendant",
+        "l1_category": "Wearable Jewelry",
         "pet_type": "猫狗通用",
-        "item_count": 20,
+        "item_count": 32,
         "files": [
-          "IMG_6539.JPG",
-          "IMG_6827.JPG",
-          "IMG_6828.JPG",
-          "IMG_8535.JPG",
-          "IMG_8538.JPG",
-          "IMG_8548.JPG",
-          "IMG_8576.JPG",
-          "IMG_8603.JPG",
-          "IMG_8607.JPG",
-          "IMG_8836.JPG",
-          "IMG_8837.JPG",
-          "IMG_8873.JPG",
-          "IMG_8888.JPG",
-          "IMG_8889.JPG",
-          "IMG_9017.JPG",
-          "IMG_9018.JPG",
-          "IMG_9019.JPG",
-          "IMG_9020.JPG",
-          "IMG_9043.JPG",
-          "IMG_9045.JPG"
+          "img-6539.webp",
+          "img-6827.webp",
+          "img-6828.webp",
+          "img-8535.webp",
+          "img-8538.webp",
+          "img-8548.webp",
+          "img-8576.webp",
+          "img-8603.webp",
+          "img-8607.webp",
+          "img-8836.webp",
+          "img-8837.webp",
+          "img-8873.webp",
+          "img-8888.webp",
+          "img-8889.webp",
+          "img-9017.webp",
+          "img-9018.webp",
+          "img-9019.webp",
+          "img-9020.webp",
+          "img-9043.webp",
+          "img-9045.webp",
+          "img-8579.webp",
+          "img-8580.webp",
+          "img-8582.webp",
+          "img-8609.webp",
+          "img-8610.webp",
+          "img-9026.webp",
+          "img-8577.webp",
+          "img-8578.webp",
+          "img-8872.webp",
+          "img-8874.webp",
+          "img-8575.webp",
+          "img-8581.webp"
         ],
-        "description": "Handcrafted from sterling silver, this pendant necklace transforms your cat's portrait into a wearable keepsake that keeps them close wherever you go. Each piece is lovingly engraved or hand-painted b",
-        "descriptions": [
-          "A handcrafted sterling silver pendant featuring an intimate paw-in-hand engraving, honoring the unbreakable bond between beloved companions and their humans forever.",
-          "Two exquisite silver pendants, deeply engraved to immortalise your beloved cat and dog — a timeless keepsake that keeps their spirit forever close to your heart.",
-          "A hand-finished silver keepsake immortalizes your cherished companion with a finely etched portrait on the front and a tender message engraved on the back.",
-          "A whimsical hand-painted glass cat charm, delicately crafted to capture the soulful gaze of a beloved tabby — a keepsake that keeps treasured memories close to the heart.",
-          "A hand-painted resin cat keepsake hangs delicately from a gold bangle, capturing your companion's charm in every brushstroke — a wearable tribute that keeps them close."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_6539.JPG",
-        "main_image_path": "/products-studio/jewelry/img-6539.webp",
         "image_paths": [
           "/products-studio/jewelry/img-6539.webp",
           "/products-studio/jewelry/img-6827.webp",
@@ -73,7 +82,32 @@
           "/products-studio/jewelry/img-9019.webp",
           "/products-studio/jewelry/img-9020.webp",
           "/products-studio/jewelry/img-9043.webp",
-          "/products-studio/jewelry/img-9045.webp"
+          "/products-studio/jewelry/img-9045.webp",
+          "/products-studio/jewelry/img-8579.webp",
+          "/products-studio/jewelry/img-8580.webp",
+          "/products-studio/jewelry/img-8582.webp",
+          "/products-studio/jewelry/img-8609.webp",
+          "/products-studio/jewelry/img-8610.webp",
+          "/products-studio/jewelry/img-9026.webp",
+          "/products-studio/jewelry/img-8577.webp",
+          "/products-studio/jewelry/img-8578.webp",
+          "/products-studio/jewelry/img-8872.webp",
+          "/products-studio/jewelry/img-8874.webp",
+          "/products-studio/jewelry/img-8575.webp",
+          "/products-studio/jewelry/img-8581.webp"
+        ],
+        "main_image": "img-6539.webp",
+        "main_image_path": "/products-studio/jewelry/img-6539.webp",
+        "description": "Handcrafted from sterling silver, this pendant necklace transforms your cat's portrait into a wearable keepsake that keeps them close wherever you go. Each piece is lovingly engraved or hand-painted b",
+        "descriptions": [
+          "A handcrafted sterling silver pendant featuring an intimate paw-in-hand engraving, honoring the unbreakable bond between beloved companions and their humans forever.",
+          "Two exquisite silver pendants, deeply engraved to immortalise your beloved cat and dog — a timeless keepsake that keeps their spirit forever close to your heart.",
+          "A hand-finished silver keepsake immortalizes your cherished companion with a finely etched portrait on the front and a tender message engraved on the back.",
+          "A whimsical hand-painted glass cat charm, delicately crafted to capture the soulful gaze of a beloved tabby — a keepsake that keeps treasured memories close to the heart.",
+          "A hand-painted resin cat keepsake hangs delicately from a gold bangle, capturing your companion's charm in every brushstroke — a wearable tribute that keeps them close.",
+          "A hand-finished rose gold locket cradling your beloved companion's likeness, turning every heartbeat into a quiet tribute kept close to yours.",
+          "A keepsake as unique as the soul it celebrates — this hand-finished sterling locket cradles your beloved companion's portrait, keeping their gentle gaze forever close to your heart.",
+          "A luminous round pendant cradles your beloved companion's likeness beneath glass, a quiet keepsake to keep them forever close to your heart."
         ],
         "features": [
           "Crafted from premium sterling silver",
@@ -84,42 +118,119 @@
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
         ],
+        "visible_text": "",
         "from_price": null
       },
       {
-        "product_group_id": "L002",
-        "category": "Leather Keychain",
+        "product_id": "WJ-EARRINGS",
+        "handle": "earrings",
+        "category": "Earrings",
+        "l1_category": "Wearable Jewelry",
+        "pet_type": "猫狗通用",
+        "item_count": 7,
+        "files": [
+          "img-8595.webp",
+          "img-8596.webp",
+          "img-8597.webp",
+          "img-8601.webp",
+          "img-8602.webp",
+          "img-8599.webp",
+          "img-8600.webp"
+        ],
+        "image_paths": [
+          "/products-studio/jewelry/img-8595.webp",
+          "/products-studio/jewelry/img-8596.webp",
+          "/products-studio/jewelry/img-8597.webp",
+          "/products-studio/jewelry/img-8601.webp",
+          "/products-studio/jewelry/img-8602.webp",
+          "/products-studio/jewelry/img-8599.webp",
+          "/products-studio/jewelry/img-8600.webp"
+        ],
+        "main_image": "img-8595.webp",
+        "main_image_path": "/products-studio/jewelry/img-8595.webp",
+        "description": "Handcrafted from resin, this earrings transforms your cat's portrait into a wearable keepsake that keeps them close wherever you go. Each piece is lovingly engraved or hand-painted by pawtique's artis",
+        "descriptions": [
+          "Whimsical hand-finished earrings featuring your pet's portrait, turning beloved memories into wearable keepsakes crafted with European charm and playful soul.",
+          "Charming hand-finished dangle earrings featuring your beloved Dalmatian's portrait, a keepsake that keeps your spotted companion close with every graceful turn of the head.",
+          "Whimsical ghost-paw stud earrings handcrafted in sterling silver, capturing the playful spirit of your beloved companion in a keepsake worn close to your heart.",
+          "Custom-crafted clip-on earrings featuring your beloved pet's portrait, a heartwarming keepsake to carry their gentle presence wherever your day unfolds.",
+          "Hand-painted to capture your poodle's joyful spirit, these delicate dangle earrings turn a beloved portrait into wearable art — a charming keepsake for every devoted pet parent."
+        ],
+        "features": [
+          "Crafted from premium resin",
+          "Playful, joy-sparking design",
+          "Available in 5 unique designs",
+          "Custom-made from your pet's photo",
+          "Free European shipping on orders over £50",
+          "30-day happiness guarantee"
+        ],
+        "visible_text": "",
+        "from_price": null
+      },
+      {
+        "product_id": "WJ-RING",
+        "handle": "pet-ring",
+        "category": "Pet Ring",
+        "l1_category": "Wearable Jewelry",
+        "pet_type": "猫狗通用",
+        "item_count": 3,
+        "files": [
+          "img-8793.webp",
+          "img-9046.webp",
+          "img-9047.webp"
+        ],
+        "image_paths": [
+          "/products-studio/jewelry/img-8793.webp",
+          "/products-studio/jewelry/img-9046.webp",
+          "/products-studio/jewelry/img-9047.webp"
+        ],
+        "main_image": "img-8793.webp",
+        "main_image_path": "/products-studio/jewelry/img-8793.webp",
+        "description": "Handcrafted from sterling silver, this ring transforms your cat's portrait into a wearable keepsake that keeps them close wherever you go. Each piece is lovingly engraved or hand-painted by pawtique's",
+        "descriptions": [
+          "Handcrafted pawtique keepsake frames your companion's golden paw prints beside name and date, a timeless tribute to unconditional love that endures forever.",
+          "A bespoke silver ring handcrafted with your pet's sweet face preserved forever, keeping their loving gaze close to your heart with every gesture.",
+          "A handcrafted sterling silver ring featuring three delicately engraved tabby cat portraits, with a hidden inner inscription for a tender, personal tribute.",
+          "Two beloved companions immortalized side by side in hand-engraved sterling silver — a quietly luxurious tribute that keeps their whiskers and watchful eyes forever close."
+        ],
+        "features": [
+          "Crafted from premium sterling silver",
+          "Hand-finished with heartfelt craftsmanship",
+          "Available in 4 unique designs",
+          "Custom-made from your pet's photo",
+          "Free European shipping on orders over £50",
+          "30-day happiness guarantee"
+        ],
+        "visible_text": "",
+        "from_price": null
+      }
+    ],
+    "Wearable Accessories": [
+      {
+        "product_id": "WA-FUR-KEEPSAKE",
+        "handle": "fur-crystal-keepsake",
+        "category": "Fur / Crystal Keepsake",
+        "l1_category": "Wearable Accessories",
         "pet_type": "猫狗通用",
         "item_count": 16,
         "files": [
-          "IMG_8507.JPG",
-          "IMG_8509.JPG",
-          "IMG_8536.JPG",
-          "IMG_8537.JPG",
-          "IMG_8699.JPG",
-          "IMG_8700.JPG",
-          "IMG_8785.JPG",
-          "IMG_8786.JPG",
-          "IMG_8788.JPG",
-          "IMG_8789.JPG",
-          "IMG_8790.JPG",
-          "IMG_8791.JPG",
-          "IMG_8792.JPG",
-          "IMG_9023.JPG",
-          "IMG_9024.JPG",
-          "IMG_9044.JPG"
+          "img-8507.webp",
+          "img-8509.webp",
+          "img-8536.webp",
+          "img-8537.webp",
+          "img-8699.webp",
+          "img-8700.webp",
+          "img-8785.webp",
+          "img-8786.webp",
+          "img-8788.webp",
+          "img-8789.webp",
+          "img-8790.webp",
+          "img-8791.webp",
+          "img-8792.webp",
+          "img-9023.webp",
+          "img-9024.webp",
+          "img-9044.webp"
         ],
-        "description": "Handcrafted from leather, this leather keychain transforms your cat's portrait into a wearable keepsake that keeps them close wherever you go. Each piece is lovingly engraved or hand-painted by pawtiq",
-        "descriptions": [
-          "A luminous pawtique keepsake cradles your companion's golden fur within an elegant dog silhouette, transforming a treasured memory into a wearable heirloom of love.",
-          "A handcrafted pawtique keepsake that cradles a beloved dog's fur within a crystal-clear Corgi silhouette, preserving cherished memories with playful European artistry.",
-          "Six charming glass cat figurines hold a secret place within — a tiny hollow waiting to cradle the fur of your beloved companion, keeping their memory close forever.",
-          "A delicate handcrafted cat keepsake holds your beloved companion's fur close to your heart — a timeless pawtique tribute to cherished memories.",
-          "A charming transparent cat keepsake cradling your pet's softest memories, handcrafted to turn every stray whisker into a treasured heirloom gift."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8507.JPG",
-        "main_image_path": "/products-studio/figurine/img-8507.webp",
         "image_paths": [
           "/products-studio/figurine/img-8507.webp",
           "/products-studio/figurine/img-8509.webp",
@@ -138,6 +249,16 @@
           "/products-studio/jewelry/img-9024.webp",
           "/products-studio/jewelry/img-9044.webp"
         ],
+        "main_image": "img-8507.webp",
+        "main_image_path": "/products-studio/figurine/img-8507.webp",
+        "description": "Handcrafted from leather, this leather keychain transforms your cat's portrait into a wearable keepsake that keeps them close wherever you go. Each piece is lovingly engraved or hand-painted by pawtiq",
+        "descriptions": [
+          "A luminous pawtique keepsake cradles your companion's golden fur within an elegant dog silhouette, transforming a treasured memory into a wearable heirloom of love.",
+          "A handcrafted pawtique keepsake that cradles a beloved dog's fur within a crystal-clear Corgi silhouette, preserving cherished memories with playful European artistry.",
+          "Six charming glass cat figurines hold a secret place within — a tiny hollow waiting to cradle the fur of your beloved companion, keeping their memory close forever.",
+          "A delicate handcrafted cat keepsake holds your beloved companion's fur close to your heart — a timeless pawtique tribute to cherished memories.",
+          "A charming transparent cat keepsake cradling your pet's softest memories, handcrafted to turn every stray whisker into a treasured heirloom gift."
+        ],
         "features": [
           "Crafted from premium leather",
           "Hand-finished with heartfelt craftsmanship",
@@ -147,255 +268,158 @@
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
         ],
+        "visible_text": "",
         "from_price": null
       },
       {
-        "product_group_id": "L015",
-        "category": "Round Pendant Necklace",
+        "product_id": "WA-KEYCHAIN",
+        "handle": "pet-portrait-keychain",
+        "category": "Pet Portrait Keychain",
+        "l1_category": "Wearable Accessories",
         "pet_type": "猫狗通用",
-        "item_count": 6,
+        "item_count": 8,
         "files": [
-          "IMG_8579.JPG",
-          "IMG_8580.JPG",
-          "IMG_8582.JPG",
-          "IMG_8609.JPG",
-          "IMG_8610.JPG",
-          "IMG_9026.JPG"
+          "img-6540.webp",
+          "img-8492.webp",
+          "img-8493.webp",
+          "img-8606.webp",
+          "img-8731.webp",
+          "img-8732.webp",
+          "img-8787.webp",
+          "img-9025.webp"
         ],
-        "description": "Handcrafted from sterling silver, this round pendant necklace transforms your dog's portrait into a wearable keepsake that keeps them close wherever you go. Each piece is lovingly engraved or hand-pai",
-        "descriptions": [
-          "A hand-finished rose gold locket cradling your beloved companion's likeness, turning every heartbeat into a quiet tribute kept close to yours.",
-          "A keepsake as unique as the soul it celebrates — this hand-finished sterling locket cradles your beloved companion's portrait, keeping their gentle gaze forever close to your heart.",
-          "A luminous round pendant cradles your beloved companion's likeness beneath glass, a quiet keepsake to keep them forever close to your heart.",
-          "A beautifully engraved round gold-tone pendant capturing the soulful gaze of a beloved companion, handcrafted by pawtique to keep cherished memories close to your heart forever.",
-          "A handcrafted sterling silver keepsake capturing your beloved companion's portrait, keeping their joyful spirit close to your heart every single day."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8579.JPG",
-        "main_image_path": "/products-studio/jewelry/img-8579.webp",
         "image_paths": [
-          "/products-studio/jewelry/img-8579.webp",
-          "/products-studio/jewelry/img-8580.webp",
-          "/products-studio/jewelry/img-8582.webp",
-          "/products-studio/jewelry/img-8609.webp",
-          "/products-studio/jewelry/img-8610.webp",
-          "/products-studio/jewelry/img-9026.webp"
+          "/products-studio/jewelry/img-6540.webp",
+          "/products-studio/jewelry/img-8492.webp",
+          "/products-studio/jewelry/img-8493.webp",
+          "/products-studio/jewelry/img-8606.webp",
+          "/products-studio/jewelry/img-8731.webp",
+          "/products-studio/jewelry/img-8732.webp",
+          "/products-studio/jewelry/img-8787.webp",
+          "/products-studio/jewelry/img-9025.webp"
+        ],
+        "main_image": "img-6540.webp",
+        "main_image_path": "/products-studio/jewelry/img-6540.webp",
+        "description": "Handcrafted from acrylic, this pet portrait keychain transforms your cat's portrait into a wearable keepsake that keeps them close wherever you go. Each piece is lovingly engraved or hand-painted by p",
+        "descriptions": [
+          "A timeless pawtique keepsake captures the tender bond between a beloved companion and the hand that cherished them, keeping precious memories close wherever life leads.",
+          "A beautifully handcrafted leather keychain featuring your beloved pet's portrait in delicate relief, keeping their loving presence close wherever life takes you.",
+          "A tender keepsake carrying your companion's likeness, hand-sculpted and painted with love — a small daily reminder of the bond that time cannot fade.",
+          "A handcrafted wool felt keepsake capturing your poodle's signature curls and gentle gaze, bringing their beloved presence to every step you take.",
+          "A whisper-soft keepsake holding forever close, this hand-finished plush carries your beloved companion in a tender embrace — a small treasure of devotion."
         ],
         "features": [
-          "Crafted from premium sterling silver",
+          "Crafted from premium acrylic",
           "Hand-finished with heartfelt craftsmanship",
-          "Available in 6 unique designs",
-          "Custom-made from your pet's photo",
-          "Free European shipping on orders over £50",
-          "30-day happiness guarantee"
-        ],
-        "from_price": null
-      },
-      {
-        "product_group_id": "L017",
-        "category": "Earrings",
-        "pet_type": "猫狗通用",
-        "item_count": 5,
-        "files": [
-          "IMG_8595.JPG",
-          "IMG_8596.JPG",
-          "IMG_8597.JPG",
-          "IMG_8601.JPG",
-          "IMG_8602.JPG"
-        ],
-        "description": "Handcrafted from resin, this earrings transforms your cat's portrait into a wearable keepsake that keeps them close wherever you go. Each piece is lovingly engraved or hand-painted by pawtique's artis",
-        "descriptions": [
-          "Whimsical hand-finished earrings featuring your pet's portrait, turning beloved memories into wearable keepsakes crafted with European charm and playful soul.",
-          "Charming hand-finished dangle earrings featuring your beloved Dalmatian's portrait, a keepsake that keeps your spotted companion close with every graceful turn of the head.",
-          "Whimsical ghost-paw stud earrings handcrafted in sterling silver, capturing the playful spirit of your beloved companion in a keepsake worn close to your heart.",
-          "Custom-crafted clip-on earrings featuring your beloved pet's portrait, a heartwarming keepsake to carry their gentle presence wherever your day unfolds.",
-          "Hand-painted to capture your poodle's joyful spirit, these delicate dangle earrings turn a beloved portrait into wearable art — a charming keepsake for every devoted pet parent."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8595.JPG",
-        "main_image_path": "/products-studio/jewelry/img-8595.webp",
-        "image_paths": [
-          "/products-studio/jewelry/img-8595.webp",
-          "/products-studio/jewelry/img-8596.webp",
-          "/products-studio/jewelry/img-8597.webp",
-          "/products-studio/jewelry/img-8601.webp",
-          "/products-studio/jewelry/img-8602.webp"
-        ],
-        "features": [
-          "Crafted from premium resin",
           "Playful, joy-sparking design",
-          "Available in 5 unique designs",
+          "Available in 12 unique designs",
           "Custom-made from your pet's photo",
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
-        ],
-        "from_price": null
-      },
-      {
-        "product_group_id": "L022",
-        "category": "Ring",
-        "pet_type": "猫狗通用",
-        "item_count": 4,
-        "files": [
-          "IMG_8634.JPG",
-          "IMG_8793.PNG",
-          "IMG_9046.JPG",
-          "IMG_9047.JPG"
-        ],
-        "description": "Handcrafted from sterling silver, this ring transforms your cat's portrait into a wearable keepsake that keeps them close wherever you go. Each piece is lovingly engraved or hand-painted by pawtique's",
-        "descriptions": [
-          "Handcrafted pawtique keepsake frames your companion's golden paw prints beside name and date, a timeless tribute to unconditional love that endures forever.",
-          "A bespoke silver ring handcrafted with your pet's sweet face preserved forever, keeping their loving gaze close to your heart with every gesture.",
-          "A handcrafted sterling silver ring featuring three delicately engraved tabby cat portraits, with a hidden inner inscription for a tender, personal tribute.",
-          "Two beloved companions immortalized side by side in hand-engraved sterling silver — a quietly luxurious tribute that keeps their whiskers and watchful eyes forever close."
         ],
         "visible_text": "",
-        "main_image": "IMG_8634.JPG",
-        "main_image_path": "/products-studio/urn/img-8634.webp",
-        "image_paths": [
-          "/products-studio/urn/img-8634.webp",
-          "/products-studio/jewelry/img-8793.webp",
-          "/products-studio/jewelry/img-9046.webp",
-          "/products-studio/jewelry/img-9047.webp"
-        ],
-        "features": [
-          "Crafted from premium sterling silver",
-          "Hand-finished with heartfelt craftsmanship",
-          "Available in 4 unique designs",
-          "Custom-made from your pet's photo",
-          "Free European shipping on orders over £50",
-          "30-day happiness guarantee"
-        ],
         "from_price": null
       },
       {
-        "product_group_id": "L027",
-        "category": "Floating Locket Pendant",
+        "product_id": "WA-WOOL-FELT",
+        "handle": "wool-felt-keepsake",
+        "category": "Wool Felt Keepsake",
+        "l1_category": "Wearable Accessories",
         "pet_type": "猫狗通用",
         "item_count": 2,
         "files": [
-          "IMG_8577.JPG",
-          "IMG_8578.JPG"
+          "img-8583.webp",
+          "img-8733.webp"
         ],
-        "description": "Handcrafted from sterling silver, this floating locket pendant transforms your beloved pet's portrait into a wearable keepsake that keeps them close wherever you go. Each piece is lovingly engraved or",
-        "descriptions": [
-          "A delicate floating locket cradles an engraved cat keepsake, transforming treasured memories into wearable art for those who hold their companions close forever.",
-          "A handcrafted sterling silver locket cradling a tender portrait of a beloved companion, keeping their spirit close to your heart every single day."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8577.JPG",
-        "main_image_path": "/products-studio/jewelry/img-8577.webp",
         "image_paths": [
-          "/products-studio/jewelry/img-8577.webp",
-          "/products-studio/jewelry/img-8578.webp"
+          "/products-studio/wool-felt/img-8583.webp",
+          "/products-studio/jewelry/img-8733.webp"
+        ],
+        "main_image": "img-8583.webp",
+        "main_image_path": "/products-studio/wool-felt/img-8583.webp",
+        "description": "Handcrafted from acrylic, this pet portrait keychain transforms your cat's portrait into a wearable keepsake that keeps them close wherever you go. Each piece is lovingly engraved or hand-painted by p",
+        "descriptions": [
+          "A timeless pawtique keepsake captures the tender bond between a beloved companion and the hand that cherished them, keeping precious memories close wherever life leads.",
+          "A beautifully handcrafted leather keychain featuring your beloved pet's portrait in delicate relief, keeping their loving presence close wherever life takes you.",
+          "A tender keepsake carrying your companion's likeness, hand-sculpted and painted with love — a small daily reminder of the bond that time cannot fade.",
+          "A handcrafted wool felt keepsake capturing your poodle's signature curls and gentle gaze, bringing their beloved presence to every step you take.",
+          "A whisper-soft keepsake holding forever close, this hand-finished plush carries your beloved companion in a tender embrace — a small treasure of devotion."
         ],
         "features": [
-          "Crafted from premium sterling silver",
+          "Crafted from premium acrylic",
           "Hand-finished with heartfelt craftsmanship",
-          "Available in 2 unique designs",
+          "Playful, joy-sparking design",
+          "Available in 12 unique designs",
           "Custom-made from your pet's photo",
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
         ],
+        "visible_text": "",
         "from_price": null
       },
       {
-        "product_group_id": "L029",
-        "category": "Heart Pendant Necklace",
+        "product_id": "WA-PLUSH",
+        "handle": "plush-keepsake",
+        "category": "Plush Keepsake",
+        "l1_category": "Wearable Accessories",
         "pet_type": "猫狗通用",
         "item_count": 2,
         "files": [
-          "IMG_8872.JPG",
-          "IMG_8874.JPG"
+          "img-8584.webp",
+          "img-8734.webp"
         ],
-        "description": "Handcrafted from sterling silver, this heart pendant necklace transforms your beloved pet's portrait into a wearable keepsake that keeps them close wherever you go. Each piece is lovingly engraved or ",
-        "descriptions": [
-          "A graceful silver heart whispers \"No longer by my side... But Forever in my Heart,\" paired with a handcrafted angel wing and shimmering crystal — a tender keepsake honoring beloved companions.",
-          "Keep your beloved companion eternally close with this handcrafted heart pendant, featuring a delicate angel wing charm and the tender engraving \"No longer by my side, but forever in my heart.\""
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8872.JPG",
-        "main_image_path": "/products-studio/jewelry/img-8872.webp",
         "image_paths": [
-          "/products-studio/jewelry/img-8872.webp",
-          "/products-studio/jewelry/img-8874.webp"
+          "/products-studio/apparel/img-8584.webp",
+          "/products-studio/jewelry/img-8734.webp"
+        ],
+        "main_image": "img-8584.webp",
+        "main_image_path": "/products-studio/apparel/img-8584.webp",
+        "description": "Handcrafted from acrylic, this pet portrait keychain transforms your cat's portrait into a wearable keepsake that keeps them close wherever you go. Each piece is lovingly engraved or hand-painted by p",
+        "descriptions": [
+          "A timeless pawtique keepsake captures the tender bond between a beloved companion and the hand that cherished them, keeping precious memories close wherever life leads.",
+          "A beautifully handcrafted leather keychain featuring your beloved pet's portrait in delicate relief, keeping their loving presence close wherever life takes you.",
+          "A tender keepsake carrying your companion's likeness, hand-sculpted and painted with love — a small daily reminder of the bond that time cannot fade.",
+          "A handcrafted wool felt keepsake capturing your poodle's signature curls and gentle gaze, bringing their beloved presence to every step you take.",
+          "A whisper-soft keepsake holding forever close, this hand-finished plush carries your beloved companion in a tender embrace — a small treasure of devotion."
         ],
         "features": [
-          "Crafted from premium sterling silver",
+          "Crafted from premium acrylic",
           "Hand-finished with heartfelt craftsmanship",
-          "Available in 2 unique designs",
+          "Playful, joy-sparking design",
+          "Available in 12 unique designs",
           "Custom-made from your pet's photo",
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
         ],
-        "from_price": null
-      },
-      {
-        "product_group_id": "L030",
-        "category": "Locket Pendant",
-        "pet_type": "猫狗通用",
-        "item_count": 2,
-        "files": [
-          "IMG_8575.JPG",
-          "IMG_8581.JPG"
-        ],
-        "description": "Handcrafted from rose gold toned metal, this locket pendant transforms your cat's portrait into a wearable keepsake that keeps them close wherever you go. Each piece is lovingly engraved or hand-paint",
-        "descriptions": [
-          "A keepsake rose-gold locket featuring a tender engraved portrait of a beloved cat with its paw raised, honoring the playful spirit that lives forever in your heart.",
-          "A handcrafted round locket cradles a treasured strand of fur and a delicately engraved portrait, keeping your beloved companion's memory beautifully close to your heart forever."
-        ],
         "visible_text": "",
-        "main_image": "IMG_8575.JPG",
-        "main_image_path": "/products-studio/jewelry/img-8575.webp",
-        "image_paths": [
-          "/products-studio/jewelry/img-8575.webp",
-          "/products-studio/jewelry/img-8581.webp"
-        ],
-        "features": [
-          "Crafted from premium rose gold toned metal",
-          "Hand-finished with heartfelt craftsmanship",
-          "Available in 2 unique designs",
-          "Custom-made from your pet's photo",
-          "Free European shipping on orders over £50",
-          "30-day happiness guarantee"
-        ],
         "from_price": null
       }
     ],
-    "apparel": [
+    "Apparel — Tops": [
       {
-        "product_group_id": "L003",
-        "category": "Graphic T-shirt",
+        "product_id": "AT-TSHIRT",
+        "handle": "pet-graphic-tshirt",
+        "category": "Pet Graphic T-shirt",
+        "l1_category": "Apparel — Tops",
         "pet_type": "猫狗通用",
         "item_count": 15,
         "files": [
-          "IMG_8656.JPG",
-          "IMG_8657.JPG",
-          "IMG_8680.JPG",
-          "IMG_8681.JPG",
-          "IMG_8682.JPG",
-          "IMG_8683.JPG",
-          "IMG_8684.JPG",
-          "IMG_8702.JPG",
-          "IMG_8703.JPG",
-          "IMG_8704.JPG",
-          "IMG_8735.JPG",
-          "IMG_8761.JPG",
-          "IMG_8762.JPG",
-          "IMG_8861.JPG",
-          "IMG_8862.JPG"
+          "img-8656.webp",
+          "img-8657.webp",
+          "img-8680.webp",
+          "img-8681.webp",
+          "img-8682.webp",
+          "img-8683.webp",
+          "img-8684.webp",
+          "img-8702.webp",
+          "img-8703.webp",
+          "img-8704.webp",
+          "img-8735.webp",
+          "img-8761.webp",
+          "img-8762.webp",
+          "img-8861.webp",
+          "img-8862.webp"
         ],
-        "description": "Wear your cat's love with this graphic t-shirt — printed in vivid detail on soft, breathable fabric for all-day comfort. Every design is custom-printed from your pet's photo, transforming everyday clo",
-        "descriptions": [
-          "Handcrafted with your beloved companion's portrait, this soft cotton tee transforms cherished memories into wearable art — a heartfelt keepsake made just for devoted pet lovers.",
-          "A handcrafted personalized tee that transforms your fur family into wearable art, turning every casual outing into a heartwarming tribute to the moments that matter most.",
-          "A handcrafted keepsake tee featuring your beloved cat's portrait — a heartfelt way to carry their spirit close, woven with love from pawtique's European atelier.",
-          "A bespoke cotton tee showcasing your beloved cats in a whimsical comic design, handcrafted by pawtique to keep their memory vivid and their spirit forever close to your heart.",
-          "A heartfelt tribute tee featuring a hand-painted corgi portrait — keep the loyal spirit of your beloved companion close, worn proudly in pawtique's premium European comfort cotton."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8656.JPG",
-        "main_image_path": "/products-studio/apparel/img-8656.webp",
         "image_paths": [
           "/products-studio/apparel/img-8656.webp",
           "/products-studio/apparel/img-8657.webp",
@@ -413,6 +437,16 @@
           "/products-studio/apparel/img-8861.webp",
           "/products-studio/apparel/img-8862.webp"
         ],
+        "main_image": "img-8656.webp",
+        "main_image_path": "/products-studio/apparel/img-8656.webp",
+        "description": "Wear your cat's love with this graphic t-shirt — printed in vivid detail on soft, breathable fabric for all-day comfort. Every design is custom-printed from your pet's photo, transforming everyday clo",
+        "descriptions": [
+          "Handcrafted with your beloved companion's portrait, this soft cotton tee transforms cherished memories into wearable art — a heartfelt keepsake made just for devoted pet lovers.",
+          "A handcrafted personalized tee that transforms your fur family into wearable art, turning every casual outing into a heartwarming tribute to the moments that matter most.",
+          "A handcrafted keepsake tee featuring your beloved cat's portrait — a heartfelt way to carry their spirit close, woven with love from pawtique's European atelier.",
+          "A bespoke cotton tee showcasing your beloved cats in a whimsical comic design, handcrafted by pawtique to keep their memory vivid and their spirit forever close to your heart.",
+          "A heartfelt tribute tee featuring a hand-painted corgi portrait — keep the loyal spirit of your beloved companion close, worn proudly in pawtique's premium European comfort cotton."
+        ],
         "features": [
           "Crafted from premium cotton",
           "Playful, joy-sparking design",
@@ -422,39 +456,63 @@
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
         ],
+        "visible_text": "",
         "from_price": null
       },
       {
-        "product_group_id": "L005",
-        "category": "Tote Bag",
+        "product_id": "AT-SOCKS",
+        "handle": "custom-pet-socks",
+        "category": "Custom Pet Socks",
+        "l1_category": "Apparel — Tops",
+        "pet_type": "猫狗通用",
+        "item_count": 1,
+        "files": [
+          "img-8794.webp"
+        ],
+        "image_paths": [
+          "/products-studio/apparel/img-8794.webp"
+        ],
+        "main_image": "img-8794.webp",
+        "main_image_path": "/products-studio/apparel/img-8794.webp",
+        "description": "Wear your beloved pet's love with this custom socks — printed in vivid detail on soft, breathable fabric for all-day comfort. Every design is custom-printed from your pet's photo, transforming everyda",
+        "descriptions": [
+          "Wrap every step in laughter and love with custom photo-print socks that turn a beloved face into wearable joy — a heartfelt, playful keepsake."
+        ],
+        "features": [
+          "Crafted from premium cotton",
+          "Playful, joy-sparking design",
+          "Available in 1 unique designs",
+          "Custom-made from your pet's photo",
+          "Free European shipping on orders over £50",
+          "30-day happiness guarantee"
+        ],
+        "visible_text": "",
+        "from_price": null
+      }
+    ],
+    "Apparel — Bags": [
+      {
+        "product_id": "AB-TOTE",
+        "handle": "pet-tote-bag",
+        "category": "Pet Tote Bag",
+        "l1_category": "Apparel — Bags",
         "pet_type": "猫狗通用",
         "item_count": 13,
         "files": [
-          "IMG_8620.JPG",
-          "IMG_8621.JPG",
-          "IMG_8623.JPG",
-          "IMG_8625.JPG",
-          "IMG_8627.JPG",
-          "IMG_8628.JPG",
-          "IMG_8630.JPG",
-          "IMG_8631.JPG",
-          "IMG_8632.JPG",
-          "IMG_8658.JPG",
-          "IMG_8755.JPG",
-          "IMG_8756.JPG",
-          "IMG_8757.JPG"
+          "img-8620.webp",
+          "img-8621.webp",
+          "img-8623.webp",
+          "img-8625.webp",
+          "img-8627.webp",
+          "img-8628.webp",
+          "img-8630.webp",
+          "img-8631.webp",
+          "img-8632.webp",
+          "img-8658.webp",
+          "img-8755.webp",
+          "img-8756.webp",
+          "img-8757.webp"
         ],
-        "description": "Wear your cat's love with this tote bag — printed in vivid detail on soft, breathable fabric for all-day comfort. Every design is custom-printed from your pet's photo, transforming everyday clothing i",
-        "descriptions": [
-          "Carry your beloved companion wherever you go with this handcrafted canvas tote, printed with their iconic face — a heartfelt tribute for devoted cat lovers.",
-          "A handcrafted tote bag carrying the joyful face of your beloved companion — keep their warmth close wherever life takes you.",
-          "A whimsical tote featuring an adorable bunny crowned with garden roses, blending artful charm with everyday practicality — a heartwarming companion for the pet lover always on the go.",
-          "Carry your companion's radiant smile wherever you go with this handcrafted pawtique tote, a heartfelt keepsake celebrating the unbreakable bond you share.",
-          "Carry your loyal companion wherever you go with this handcrafted tote, beautifully printed with your pet's portrait — a heartwarming everyday tribute."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8620.JPG",
-        "main_image_path": "/products-studio/apparel/img-8620.webp",
         "image_paths": [
           "/products-studio/apparel/img-8620.webp",
           "/products-studio/apparel/img-8621.webp",
@@ -470,6 +528,16 @@
           "/products-studio/apparel/img-8756.webp",
           "/products-studio/apparel/img-8757.webp"
         ],
+        "main_image": "img-8620.webp",
+        "main_image_path": "/products-studio/apparel/img-8620.webp",
+        "description": "Wear your cat's love with this tote bag — printed in vivid detail on soft, breathable fabric for all-day comfort. Every design is custom-printed from your pet's photo, transforming everyday clothing i",
+        "descriptions": [
+          "Carry your beloved companion wherever you go with this handcrafted canvas tote, printed with their iconic face — a heartfelt tribute for devoted cat lovers.",
+          "A handcrafted tote bag carrying the joyful face of your beloved companion — keep their warmth close wherever life takes you.",
+          "A whimsical tote featuring an adorable bunny crowned with garden roses, blending artful charm with everyday practicality — a heartwarming companion for the pet lover always on the go.",
+          "Carry your companion's radiant smile wherever you go with this handcrafted pawtique tote, a heartfelt keepsake celebrating the unbreakable bond you share.",
+          "Carry your loyal companion wherever you go with this handcrafted tote, beautifully printed with your pet's portrait — a heartwarming everyday tribute."
+        ],
         "features": [
           "Crafted from premium cotton",
           "Hand-finished with heartfelt craftsmanship",
@@ -479,339 +547,28 @@
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
         ],
-        "from_price": null
-      },
-      {
-        "product_group_id": "L010",
-        "category": "Cap",
-        "pet_type": "猫狗通用",
-        "item_count": 8,
-        "files": [
-          "IMG_8666.JPG",
-          "IMG_8667.JPG",
-          "IMG_8668.JPG",
-          "IMG_8670.JPG",
-          "IMG_8673.JPG",
-          "IMG_8675.JPG",
-          "IMG_8676.JPG",
-          "IMG_8677.JPG"
-        ],
-        "description": "Wear your dog's love with this cap — printed in vivid detail on soft, breathable fabric for all-day comfort. Every design is custom-printed from your pet's photo, transforming everyday clothing into a",
-        "descriptions": [
-          "A hand-stitched portrait cap celebrating your bulldog's signature smooshed-face charm, turning every errand into a heartwarming tribute to your loyal companion.",
-          "A heartfelt tribute captured in thread, this charcoal cap honors your beloved companion with a custom-embroidered portrait, keeping their memory close with every wear.",
-          "A denim baseball cap hand-embroidered with your pet's portrait, a wearable keepsake that keeps their loyal gaze close to your heart wherever you go.",
-          "Carry your loyal companion wherever you go with this handcrafted cap, featuring a beautifully embroidered portrait that honors the unforgettable bond you shared.",
-          "A hand-embroidered portrait of your Jack Russell transforms this washed cotton cap into a wearable keepsake, keeping their curious spirit close on every sunny walk."
-        ],
         "visible_text": "",
-        "main_image": "IMG_8666.JPG",
-        "main_image_path": "/products-studio/apparel/img-8666.webp",
-        "image_paths": [
-          "/products-studio/apparel/img-8666.webp",
-          "/products-studio/apparel/img-8667.webp",
-          "/products-studio/apparel/img-8668.webp",
-          "/products-studio/apparel/img-8670.webp",
-          "/products-studio/apparel/img-8673.webp",
-          "/products-studio/apparel/img-8675.webp",
-          "/products-studio/apparel/img-8676.webp",
-          "/products-studio/apparel/img-8677.webp"
-        ],
-        "features": [
-          "Crafted from premium cotton",
-          "Hand-finished with heartfelt craftsmanship",
-          "Playful, joy-sparking design",
-          "Available in 8 unique designs",
-          "Custom-made from your pet's photo",
-          "Free European shipping on orders over £50",
-          "30-day happiness guarantee"
-        ],
         "from_price": null
       },
       {
-        "product_group_id": "L012",
-        "category": "Stamp / Seal",
-        "pet_type": "猫狗通用",
-        "item_count": 8,
-        "files": [
-          "IMG_7613.JPG",
-          "IMG_7614.JPG",
-          "IMG_8510.JPG",
-          "IMG_8611.JPG",
-          "IMG_8612.JPG",
-          "IMG_8613.JPG",
-          "IMG_8614.JPG",
-          "IMG_8615.JPG"
-        ],
-        "description": "Make every card, gift wrap, or note a personal tribute with this stamp / seal — featuring your cat's portrait pressed into a custom rubber design. Each stamp is precision-engraved for crisp impression",
-        "descriptions": [
-          "Keep your beloved cat close with pawtique's handcrafted custom photo stamps, transforming treasured memories into keepsake imprints you'll cherish forever.",
-          "A hand-finished custom stamp captures your beloved companion's likeness in a single press, transforming every memory keepsake into an everlasting tribute worthy of pawtique devotion.",
-          "Turn every beloved cat's face into a signature keepsake stamp, crafted in cheerful yellow for whimsical memory keeping that lasts a lifetime.",
-          "A hand-finished ceramic keepsake featuring your beloved tabby immortalised through ultra-fine custom engraving, transforming every sip into a tender reminder of unconditional love.",
-          "Preserve your beloved companion's likeness with pawtique's handcrafted crystal-clear portrait stamps, each delicately detailed to honor the unique spirit of every cherished pet."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_7613.JPG",
-        "main_image_path": "/products-studio/jewelry/img-7613.webp",
-        "image_paths": [
-          "/products-studio/jewelry/img-7613.webp",
-          "/products-studio/jewelry/img-7614.webp",
-          "/products-studio/jewelry/img-8510.webp",
-          "/products-studio/jewelry/img-8611.webp",
-          "/products-studio/jewelry/img-8612.webp",
-          "/products-studio/jewelry/img-8613.webp",
-          "/products-studio/jewelry/img-8614.webp",
-          "/products-studio/jewelry/img-8615.webp"
-        ],
-        "features": [
-          "Crafted from premium resin",
-          "Playful, joy-sparking design",
-          "Warm, comforting presence",
-          "Available in 8 unique designs",
-          "Custom-made from your pet's photo",
-          "Free European shipping on orders over £50",
-          "30-day happiness guarantee"
-        ],
-        "from_price": null
-      },
-      {
-        "product_group_id": "L016",
-        "category": "Pillow / Cushion",
-        "pet_type": "猫狗通用",
-        "item_count": 6,
-        "files": [
-          "IMG_8252.JPG",
-          "IMG_8678.JPG",
-          "IMG_8679.JPG",
-          "IMG_8710.JPG",
-          "IMG_8758.JPG",
-          "IMG_8760.JPG"
-        ],
-        "description": "Transform your living space with this pillow / cushion — a heartwarming keepsake that turns memories of your cat into a daily source of comfort. Each piece is hand-finished using cotton and built to l",
-        "descriptions": [
-          "A custom-shaped cuddle pillow featuring your beloved ginger companion, handcrafted to preserve their playful spirit in soft, huggable form.",
-          "A charming hand-finished plush mat transforms your beloved companion's portrait into cozy art, bringing warmth and playful character to any room of your home.",
-          "A hand-finished plush round mat transforms your beloved companion into a soft, huggable keepsake, bringing heartfelt warmth to every corner of your home.",
-          "A heartfelt keepsake cushion shaped to your pet's silhouette, handcrafted in cotton to cradle every memory close to home.",
-          "A cuddly keepsake pillow personalized with your pet's portrait, handcrafted to keep their loving gaze close through every quiet moment of comfort."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8252.JPG",
-        "main_image_path": "/products-studio/apparel/img-8252.webp",
-        "image_paths": [
-          "/products-studio/apparel/img-8252.webp",
-          "/products-studio/apparel/img-8678.webp",
-          "/products-studio/apparel/img-8679.webp",
-          "/products-studio/apparel/img-8710.webp",
-          "/products-studio/apparel/img-8758.webp",
-          "/products-studio/apparel/img-8760.webp"
-        ],
-        "features": [
-          "Crafted from premium cotton",
-          "Playful, joy-sparking design",
-          "Warm, comforting presence",
-          "Available in 6 unique designs",
-          "Custom-made from your pet's photo",
-          "Free European shipping on orders over £50",
-          "30-day happiness guarantee"
-        ],
-        "from_price": null
-      },
-      {
-        "product_group_id": "L019",
-        "category": "Stationery",
-        "pet_type": "猫狗通用",
-        "item_count": 5,
-        "files": [
-          "IMG_8520.JPG",
-          "IMG_8526.PNG",
-          "IMG_8528.JPG",
-          "IMG_8858.JPG",
-          "IMG_8998.JPG"
-        ],
-        "description": "Honor your cat's memory with this stationery — a thoughtful keepsake that turns everyday moments into lasting tributes. Each piece is hand-finished with attention to detail and made to last through ye",
-        "descriptions": [
-          "A hand-illustrated cat memo card, lovingly designed to celebrate your feline companion with every handwritten note — a purr-fect keepsake gift.",
-          "A handcrafted walnut memory box cradles a beloved portrait above twin vials, offering a tender keepsake to hold the pawprints and moments of a cherished companion forever close.",
-          "A curated gallery of sixteen handcrafted engraving templates, each carrying heartfelt words and paw prints to honor the bond you shared with your beloved companion.",
-          "Preserve every treasured moment with pawtique's handcrafted pet memorial album, where vibrant full-color printing and complimentary design bring your companion's story to life.",
-          "Elevate your brand correspondence with pawtique's custom-printed envelopes, where refined craftsmanship meets heartfelt storytelling for businesses that treasure every connection."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8520.JPG",
-        "main_image_path": "/products-studio/apparel/img-8520.webp",
-        "image_paths": [
-          "/products-studio/apparel/img-8520.webp",
-          "/products-studio/urn/img-8526.webp",
-          "/products-studio/jewelry/img-8528.webp",
-          "/products-studio/apparel/img-8858.webp",
-          "/products-studio/apparel/img-8998.webp"
-        ],
-        "features": [
-          "Crafted from premium paper",
-          "Hand-finished with heartfelt craftsmanship",
-          "Playful, joy-sparking design",
-          "Available in 5 unique designs",
-          "Custom-made from your pet's photo",
-          "Free European shipping on orders over £50",
-          "30-day happiness guarantee"
-        ],
-        "from_price": null
-      },
-      {
-        "product_group_id": "L024",
-        "category": "Tumbler",
+        "product_id": "AB-CROSSBODY",
+        "handle": "crossbody-bag",
+        "category": "Pet Crossbody Bag",
+        "l1_category": "Apparel — Bags",
         "pet_type": "猫狗通用",
         "item_count": 3,
         "files": [
-          "IMG_8651.JPG",
-          "IMG_8652.JPG",
-          "IMG_8653.PNG"
+          "img-8624.webp",
+          "img-8766.webp",
+          "img-8939.webp"
         ],
-        "description": "Transform your living space with this tumbler — a heartwarming keepsake that turns memories of your dog into a daily source of comfort. Each piece is hand-finished using stainless steel and built to l",
-        "descriptions": [
-          "A playful, hand-finished tumbler duo that keeps every sip close to the one who filled your days with wagging joy.",
-          "Sip in style with this hand-painted tumbler celebrating your beloved companion, a charming everyday companion for devoted pet parents who carry their memories everywhere.",
-          "Sip in style with a hand-finished pawtique tumbler, custom-printed with your beloved companion's portrait for everyday warmth and joy."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8651.JPG",
-        "main_image_path": "/products-studio/apparel/img-8651.webp",
         "image_paths": [
-          "/products-studio/apparel/img-8651.webp",
-          "/products-studio/apparel/img-8652.webp",
-          "/products-studio/apparel/img-8653.webp"
+          "/products-studio/apparel/img-8624.webp",
+          "/products-studio/painting/img-8766.webp",
+          "/products-studio/painting/img-8939.webp"
         ],
-        "features": [
-          "Crafted from premium stainless steel",
-          "Playful, joy-sparking design",
-          "Available in 3 unique designs",
-          "Custom-made from your pet's photo",
-          "Free European shipping on orders over £50",
-          "30-day happiness guarantee"
-        ],
-        "from_price": null
-      },
-      {
-        "product_group_id": "L025",
-        "category": "Bone-shaped Accessory",
-        "pet_type": "猫狗通用",
-        "item_count": 3,
-        "files": [
-          "IMG_9033.JPG",
-          "IMG_9034.JPG",
-          "IMG_9035.JPG"
-        ],
-        "description": "Carry your beloved pet's spirit everywhere with this bone-shaped accessory — a playful, functional accessory designed for daily walks and outdoor adventures. Each piece is crafted from durable materia",
-        "descriptions": [
-          "A handcrafted blush bone-shaped keepsake engraved with your companion's name and a playful paw print — a charming heirloom for every cherished walk together.",
-          "Carry love wherever you walk — this bone-shaped bag dispenser, personalized with Lucky's name, keeps every stroll effortless, tidy, and filled with devotion.",
-          "A refined bone-shaped leather dispenser, hand-finished with your pet's name, transforms every walk into a quiet tribute to the bond you share."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_9033.JPG",
-        "main_image_path": "/products-studio/jewelry/img-9033.webp",
-        "image_paths": [
-          "/products-studio/jewelry/img-9033.webp",
-          "/products-studio/jewelry/img-9034.webp",
-          "/products-studio/jewelry/img-9035.webp"
-        ],
-        "features": [
-          "Crafted from premium faux leather",
-          "Playful, joy-sparking design",
-          "Warm, comforting presence",
-          "Available in 3 unique designs",
-          "Custom-made from your pet's photo",
-          "Free European shipping on orders over £50",
-          "30-day happiness guarantee"
-        ],
-        "from_price": null
-      },
-      {
-        "product_group_id": "L031",
-        "category": "Face Mask",
-        "pet_type": "猫狗通用",
-        "item_count": 2,
-        "files": [
-          "IMG_8626.JPG",
-          "IMG_8629.JPG"
-        ],
-        "description": "Wear your cat's love with this face mask — printed in vivid detail on soft, breathable fabric for all-day comfort. Every design is custom-printed from your pet's photo, transforming everyday clothing ",
-        "descriptions": [
-          "Carry your beloved companion's loving gaze everywhere you go with this handcrafted face mask, printed with their radiant portrait for a tender, everyday keepsake.",
-          "Handcrafted keepsake face mask featuring your beloved cat's portrait in soft, breathable cotton — a charming tribute from pawtique."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8626.JPG",
-        "main_image_path": "/products-studio/apparel/img-8626.webp",
-        "image_paths": [
-          "/products-studio/apparel/img-8626.webp",
-          "/products-studio/apparel/img-8629.webp"
-        ],
-        "features": [
-          "Crafted from premium polyester",
-          "Playful, joy-sparking design",
-          "Joyful, heartwarming design",
-          "Available in 2 unique designs",
-          "Custom-made from your pet's photo",
-          "Free European shipping on orders over £50",
-          "30-day happiness guarantee"
-        ],
-        "from_price": null
-      },
-      {
-        "product_group_id": "L034",
-        "category": "Custom Socks",
-        "pet_type": "猫狗通用",
-        "item_count": 1,
-        "files": [
-          "IMG_8794.JPG"
-        ],
-        "description": "Wear your beloved pet's love with this custom socks — printed in vivid detail on soft, breathable fabric for all-day comfort. Every design is custom-printed from your pet's photo, transforming everyda",
-        "descriptions": [
-          "Wrap every step in laughter and love with custom photo-print socks that turn a beloved face into wearable joy — a heartfelt, playful keepsake."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8794.JPG",
-        "main_image_path": "/products-studio/apparel/img-8794.webp",
-        "image_paths": [
-          "/products-studio/apparel/img-8794.webp"
-        ],
-        "features": [
-          "Crafted from premium cotton",
-          "Playful, joy-sparking design",
-          "Available in 1 unique designs",
-          "Custom-made from your pet's photo",
-          "Free European shipping on orders over £50",
-          "30-day happiness guarantee"
-        ],
-        "from_price": null
-      }
-    ],
-    "painting": [
-      {
-        "product_group_id": "L004",
-        "category": "Canvas Pet Portrait",
-        "pet_type": "猫狗通用",
-        "item_count": 15,
-        "files": [
-          "IMG_8531.JPG",
-          "IMG_8624.JPG",
-          "IMG_8712.JPG",
-          "IMG_8713.JPG",
-          "IMG_8763.JPG",
-          "IMG_8765.JPG",
-          "IMG_8766.JPG",
-          "IMG_8767.JPG",
-          "IMG_8768.JPG",
-          "IMG_8859.JPG",
-          "IMG_8938.JPG",
-          "IMG_8939.JPG",
-          "IMG_8944.JPG",
-          "IMG_8946.JPG",
-          "IMG_9032.JPG"
-        ],
+        "main_image": "img-8624.webp",
+        "main_image_path": "/products-studio/apparel/img-8624.webp",
         "description": "This canvas pet portrait transforms your favorite photo into a timeless work of art, hand-painted by pawtique's portrait artists who specialize in capturing the soul of cats. Each piece is crafted on ",
         "descriptions": [
           "A hand-painted sandstone relief captures your beloved companion's gentle expression in timeless three-dimensional artistry, turning cherished memories into a keepsake treasure for your home.",
@@ -819,26 +576,6 @@
           "A heartfelt hand-painted keepsake that transforms your beloved companion's most cherished moment into timeless wall art, preserving their unique spirit forever.",
           "A soulful, hand-painted tribute capturing those luminous blue eyes and gentle expression forever — a pawtique heirloom made from your beloved companion's own photograph.",
           "A joyful hand-painted portrait capturing your cat's brightest personality, framed by blooming roses in a signature pawtique palette that turns memory into art."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8531.JPG",
-        "main_image_path": "/products-studio/painting/img-8531.webp",
-        "image_paths": [
-          "/products-studio/painting/img-8531.webp",
-          "/products-studio/apparel/img-8624.webp",
-          "/products-studio/painting/img-8712.webp",
-          "/products-studio/painting/img-8713.webp",
-          "/products-studio/painting/img-8763.webp",
-          "/products-studio/painting/img-8765.webp",
-          "/products-studio/painting/img-8766.webp",
-          "/products-studio/painting/img-8767.webp",
-          "/products-studio/painting/img-8768.webp",
-          "/products-studio/apparel/img-8859.webp",
-          "/products-studio/painting/img-8938.webp",
-          "/products-studio/painting/img-8939.webp",
-          "/products-studio/painting/img-8944.webp",
-          "/products-studio/painting/img-8946.webp",
-          "/products-studio/urn/img-9032.webp"
         ],
         "features": [
           "Crafted from premium paper",
@@ -849,126 +586,527 @@
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
         ],
-        "from_price": null
-      },
-      {
-        "product_group_id": "L008",
-        "category": "Pet Portrait Keychain",
-        "pet_type": "猫狗通用",
-        "item_count": 12,
-        "files": [
-          "IMG_6540.JPG",
-          "IMG_8492.JPG",
-          "IMG_8493.JPG",
-          "IMG_8583.JPG",
-          "IMG_8584.JPG",
-          "IMG_8606.JPG",
-          "IMG_8731.JPG",
-          "IMG_8732.JPG",
-          "IMG_8733.JPG",
-          "IMG_8734.JPG",
-          "IMG_8787.JPG",
-          "IMG_9025.JPG"
-        ],
-        "description": "Handcrafted from acrylic, this pet portrait keychain transforms your cat's portrait into a wearable keepsake that keeps them close wherever you go. Each piece is lovingly engraved or hand-painted by p",
-        "descriptions": [
-          "A timeless pawtique keepsake captures the tender bond between a beloved companion and the hand that cherished them, keeping precious memories close wherever life leads.",
-          "A beautifully handcrafted leather keychain featuring your beloved pet's portrait in delicate relief, keeping their loving presence close wherever life takes you.",
-          "A tender keepsake carrying your companion's likeness, hand-sculpted and painted with love — a small daily reminder of the bond that time cannot fade.",
-          "A handcrafted wool felt keepsake capturing your poodle's signature curls and gentle gaze, bringing their beloved presence to every step you take.",
-          "A whisper-soft keepsake holding forever close, this hand-finished plush carries your beloved companion in a tender embrace — a small treasure of devotion."
-        ],
         "visible_text": "",
-        "main_image": "IMG_6540.JPG",
-        "main_image_path": "/products-studio/jewelry/img-6540.webp",
+        "from_price": null
+      }
+    ],
+    "Apparel — Headwear & Face": [
+      {
+        "product_id": "AH-CAP",
+        "handle": "pet-cap",
+        "category": "Pet Cap",
+        "l1_category": "Apparel — Headwear & Face",
+        "pet_type": "猫狗通用",
+        "item_count": 8,
+        "files": [
+          "img-8666.webp",
+          "img-8667.webp",
+          "img-8668.webp",
+          "img-8670.webp",
+          "img-8673.webp",
+          "img-8675.webp",
+          "img-8676.webp",
+          "img-8677.webp"
+        ],
         "image_paths": [
-          "/products-studio/jewelry/img-6540.webp",
-          "/products-studio/jewelry/img-8492.webp",
-          "/products-studio/jewelry/img-8493.webp",
-          "/products-studio/wool-felt/img-8583.webp",
-          "/products-studio/apparel/img-8584.webp",
-          "/products-studio/jewelry/img-8606.webp",
-          "/products-studio/jewelry/img-8731.webp",
-          "/products-studio/jewelry/img-8732.webp",
-          "/products-studio/jewelry/img-8733.webp",
-          "/products-studio/jewelry/img-8734.webp",
-          "/products-studio/jewelry/img-8787.webp",
-          "/products-studio/jewelry/img-9025.webp"
+          "/products-studio/apparel/img-8666.webp",
+          "/products-studio/apparel/img-8667.webp",
+          "/products-studio/apparel/img-8668.webp",
+          "/products-studio/apparel/img-8670.webp",
+          "/products-studio/apparel/img-8673.webp",
+          "/products-studio/apparel/img-8675.webp",
+          "/products-studio/apparel/img-8676.webp",
+          "/products-studio/apparel/img-8677.webp"
+        ],
+        "main_image": "img-8666.webp",
+        "main_image_path": "/products-studio/apparel/img-8666.webp",
+        "description": "Wear your dog's love with this cap — printed in vivid detail on soft, breathable fabric for all-day comfort. Every design is custom-printed from your pet's photo, transforming everyday clothing into a",
+        "descriptions": [
+          "A hand-stitched portrait cap celebrating your bulldog's signature smooshed-face charm, turning every errand into a heartwarming tribute to your loyal companion.",
+          "A heartfelt tribute captured in thread, this charcoal cap honors your beloved companion with a custom-embroidered portrait, keeping their memory close with every wear.",
+          "A denim baseball cap hand-embroidered with your pet's portrait, a wearable keepsake that keeps their loyal gaze close to your heart wherever you go.",
+          "Carry your loyal companion wherever you go with this handcrafted cap, featuring a beautifully embroidered portrait that honors the unforgettable bond you shared.",
+          "A hand-embroidered portrait of your Jack Russell transforms this washed cotton cap into a wearable keepsake, keeping their curious spirit close on every sunny walk."
         ],
         "features": [
-          "Crafted from premium acrylic",
+          "Crafted from premium cotton",
           "Hand-finished with heartfelt craftsmanship",
           "Playful, joy-sparking design",
-          "Available in 12 unique designs",
+          "Available in 8 unique designs",
           "Custom-made from your pet's photo",
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
         ],
+        "visible_text": "",
         "from_price": null
       },
       {
-        "product_group_id": "L018",
-        "category": "Pet Portrait",
+        "product_id": "AH-MASK",
+        "handle": "pet-face-mask",
+        "category": "Pet Face Mask",
+        "l1_category": "Apparel — Headwear & Face",
         "pet_type": "猫狗通用",
-        "item_count": 5,
+        "item_count": 2,
         "files": [
-          "IMG_7342.JPG",
-          "IMG_8523.PNG",
-          "IMG_8599.JPG",
-          "IMG_8600.JPG",
-          "IMG_8940.JPG"
+          "img-8626.webp",
+          "img-8629.webp"
         ],
-        "description": "This pet portrait transforms your favorite photo into a timeless work of art, hand-painted by pawtique's portrait artists who specialize in capturing the soul of beloved pets. Each piece is crafted on",
-        "descriptions": [
-          "A heartwarming duo of custom cat standees, hand-finished in soft amber tones — a keepsake that keeps your two furry companions close on every shelf.",
-          "A whimsical keepsake that brings your beloved companion back into your living room through voice and motion-activated holographic magic, turning memories into moments of joy.",
-          "Handcrafted resin puppy stud earrings capturing your beloved companion's sweet expression, a delightful keepsake gift for dog lovers who carry their furry friend close.",
-          "Handcrafted resin stud earrings capture your beloved puppy's likeness in charming detail, a heartfelt keepsake that keeps their sweet spirit close wherever you go.",
-          "A whimsical handcrafted night light bringing the beloved Tom and Jerry duo to life, casting a warm golden glow that turns any nursery into a cozy haven of childhood wonder."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_7342.JPG",
-        "main_image_path": "/products-studio/figurine/img-7342.webp",
         "image_paths": [
-          "/products-studio/figurine/img-7342.webp",
-          "/products-studio/figurine/img-8523.webp",
-          "/products-studio/jewelry/img-8599.webp",
-          "/products-studio/jewelry/img-8600.webp",
-          "/products-studio/apparel/img-8940.webp"
+          "/products-studio/apparel/img-8626.webp",
+          "/products-studio/apparel/img-8629.webp"
+        ],
+        "main_image": "img-8626.webp",
+        "main_image_path": "/products-studio/apparel/img-8626.webp",
+        "description": "Wear your cat's love with this face mask — printed in vivid detail on soft, breathable fabric for all-day comfort. Every design is custom-printed from your pet's photo, transforming everyday clothing ",
+        "descriptions": [
+          "Carry your beloved companion's loving gaze everywhere you go with this handcrafted face mask, printed with their radiant portrait for a tender, everyday keepsake.",
+          "Handcrafted keepsake face mask featuring your beloved cat's portrait in soft, breathable cotton — a charming tribute from pawtique."
         ],
         "features": [
-          "Crafted from premium acrylic",
+          "Crafted from premium polyester",
+          "Playful, joy-sparking design",
+          "Joyful, heartwarming design",
+          "Available in 2 unique designs",
+          "Custom-made from your pet's photo",
+          "Free European shipping on orders over £50",
+          "30-day happiness guarantee"
+        ],
+        "visible_text": "",
+        "from_price": null
+      }
+    ],
+    "Lifestyle & Décor": [
+      {
+        "product_id": "LD-STAMP",
+        "handle": "pet-stamp-seal",
+        "category": "Pet Stamp / Seal",
+        "l1_category": "Lifestyle & Décor",
+        "pet_type": "猫狗通用",
+        "item_count": 8,
+        "files": [
+          "img-7613.webp",
+          "img-7614.webp",
+          "img-8510.webp",
+          "img-8611.webp",
+          "img-8612.webp",
+          "img-8613.webp",
+          "img-8614.webp",
+          "img-8615.webp"
+        ],
+        "image_paths": [
+          "/products-studio/jewelry/img-7613.webp",
+          "/products-studio/jewelry/img-7614.webp",
+          "/products-studio/jewelry/img-8510.webp",
+          "/products-studio/jewelry/img-8611.webp",
+          "/products-studio/jewelry/img-8612.webp",
+          "/products-studio/jewelry/img-8613.webp",
+          "/products-studio/jewelry/img-8614.webp",
+          "/products-studio/jewelry/img-8615.webp"
+        ],
+        "main_image": "img-7613.webp",
+        "main_image_path": "/products-studio/jewelry/img-7613.webp",
+        "description": "Make every card, gift wrap, or note a personal tribute with this stamp / seal — featuring your cat's portrait pressed into a custom rubber design. Each stamp is precision-engraved for crisp impression",
+        "descriptions": [
+          "Keep your beloved cat close with pawtique's handcrafted custom photo stamps, transforming treasured memories into keepsake imprints you'll cherish forever.",
+          "A hand-finished custom stamp captures your beloved companion's likeness in a single press, transforming every memory keepsake into an everlasting tribute worthy of pawtique devotion.",
+          "Turn every beloved cat's face into a signature keepsake stamp, crafted in cheerful yellow for whimsical memory keeping that lasts a lifetime.",
+          "A hand-finished ceramic keepsake featuring your beloved tabby immortalised through ultra-fine custom engraving, transforming every sip into a tender reminder of unconditional love.",
+          "Preserve your beloved companion's likeness with pawtique's handcrafted crystal-clear portrait stamps, each delicately detailed to honor the unique spirit of every cherished pet."
+        ],
+        "features": [
+          "Crafted from premium resin",
+          "Playful, joy-sparking design",
+          "Warm, comforting presence",
+          "Available in 8 unique designs",
+          "Custom-made from your pet's photo",
+          "Free European shipping on orders over £50",
+          "30-day happiness guarantee"
+        ],
+        "visible_text": "",
+        "from_price": null
+      },
+      {
+        "product_id": "LD-PILLOW",
+        "handle": "pet-pillow-cushion",
+        "category": "Pet Pillow / Cushion",
+        "l1_category": "Lifestyle & Décor",
+        "pet_type": "猫狗通用",
+        "item_count": 6,
+        "files": [
+          "img-8252.webp",
+          "img-8678.webp",
+          "img-8679.webp",
+          "img-8710.webp",
+          "img-8758.webp",
+          "img-8760.webp"
+        ],
+        "image_paths": [
+          "/products-studio/apparel/img-8252.webp",
+          "/products-studio/apparel/img-8678.webp",
+          "/products-studio/apparel/img-8679.webp",
+          "/products-studio/apparel/img-8710.webp",
+          "/products-studio/apparel/img-8758.webp",
+          "/products-studio/apparel/img-8760.webp"
+        ],
+        "main_image": "img-8252.webp",
+        "main_image_path": "/products-studio/apparel/img-8252.webp",
+        "description": "Transform your living space with this pillow / cushion — a heartwarming keepsake that turns memories of your cat into a daily source of comfort. Each piece is hand-finished using cotton and built to l",
+        "descriptions": [
+          "A custom-shaped cuddle pillow featuring your beloved ginger companion, handcrafted to preserve their playful spirit in soft, huggable form.",
+          "A charming hand-finished plush mat transforms your beloved companion's portrait into cozy art, bringing warmth and playful character to any room of your home.",
+          "A hand-finished plush round mat transforms your beloved companion into a soft, huggable keepsake, bringing heartfelt warmth to every corner of your home.",
+          "A heartfelt keepsake cushion shaped to your pet's silhouette, handcrafted in cotton to cradle every memory close to home.",
+          "A cuddly keepsake pillow personalized with your pet's portrait, handcrafted to keep their loving gaze close through every quiet moment of comfort."
+        ],
+        "features": [
+          "Crafted from premium cotton",
+          "Playful, joy-sparking design",
+          "Warm, comforting presence",
+          "Available in 6 unique designs",
+          "Custom-made from your pet's photo",
+          "Free European shipping on orders over £50",
+          "30-day happiness guarantee"
+        ],
+        "visible_text": "",
+        "from_price": null
+      },
+      {
+        "product_id": "LD-BONE",
+        "handle": "bone-shaped-accessory",
+        "category": "Bone-shaped Accessory",
+        "l1_category": "Lifestyle & Décor",
+        "pet_type": "猫狗通用",
+        "item_count": 3,
+        "files": [
+          "img-9033.webp",
+          "img-9034.webp",
+          "img-9035.webp"
+        ],
+        "image_paths": [
+          "/products-studio/jewelry/img-9033.webp",
+          "/products-studio/jewelry/img-9034.webp",
+          "/products-studio/jewelry/img-9035.webp"
+        ],
+        "main_image": "img-9033.webp",
+        "main_image_path": "/products-studio/jewelry/img-9033.webp",
+        "description": "Carry your beloved pet's spirit everywhere with this bone-shaped accessory — a playful, functional accessory designed for daily walks and outdoor adventures. Each piece is crafted from durable materia",
+        "descriptions": [
+          "A handcrafted blush bone-shaped keepsake engraved with your companion's name and a playful paw print — a charming heirloom for every cherished walk together.",
+          "Carry love wherever you walk — this bone-shaped bag dispenser, personalized with Lucky's name, keeps every stroll effortless, tidy, and filled with devotion.",
+          "A refined bone-shaped leather dispenser, hand-finished with your pet's name, transforms every walk into a quiet tribute to the bond you share."
+        ],
+        "features": [
+          "Crafted from premium faux leather",
+          "Playful, joy-sparking design",
+          "Warm, comforting presence",
+          "Available in 3 unique designs",
+          "Custom-made from your pet's photo",
+          "Free European shipping on orders over £50",
+          "30-day happiness guarantee"
+        ],
+        "visible_text": "",
+        "from_price": null
+      },
+      {
+        "product_id": "LD-STATIONERY",
+        "handle": "pet-stationery",
+        "category": "Pet Stationery",
+        "l1_category": "Lifestyle & Décor",
+        "pet_type": "猫狗通用",
+        "item_count": 3,
+        "files": [
+          "img-8520.webp",
+          "img-8858.webp",
+          "img-8998.webp"
+        ],
+        "image_paths": [
+          "/products-studio/apparel/img-8520.webp",
+          "/products-studio/apparel/img-8858.webp",
+          "/products-studio/apparel/img-8998.webp"
+        ],
+        "main_image": "img-8520.webp",
+        "main_image_path": "/products-studio/apparel/img-8520.webp",
+        "description": "Honor your cat's memory with this stationery — a thoughtful keepsake that turns everyday moments into lasting tributes. Each piece is hand-finished with attention to detail and made to last through ye",
+        "descriptions": [
+          "A hand-illustrated cat memo card, lovingly designed to celebrate your feline companion with every handwritten note — a purr-fect keepsake gift.",
+          "A handcrafted walnut memory box cradles a beloved portrait above twin vials, offering a tender keepsake to hold the pawprints and moments of a cherished companion forever close.",
+          "A curated gallery of sixteen handcrafted engraving templates, each carrying heartfelt words and paw prints to honor the bond you shared with your beloved companion.",
+          "Preserve every treasured moment with pawtique's handcrafted pet memorial album, where vibrant full-color printing and complimentary design bring your companion's story to life.",
+          "Elevate your brand correspondence with pawtique's custom-printed envelopes, where refined craftsmanship meets heartfelt storytelling for businesses that treasure every connection."
+        ],
+        "features": [
+          "Crafted from premium paper",
+          "Hand-finished with heartfelt craftsmanship",
           "Playful, joy-sparking design",
           "Available in 5 unique designs",
           "Custom-made from your pet's photo",
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
         ],
+        "visible_text": "",
         "from_price": null
       },
       {
-        "product_group_id": "L023",
-        "category": "Wool Felt Portrait",
+        "product_id": "LD-TUMBLER",
+        "handle": "pet-tumbler",
+        "category": "Pet Tumbler",
+        "l1_category": "Lifestyle & Décor",
         "pet_type": "猫狗通用",
         "item_count": 3,
         "files": [
-          "IMG_8585.JPG",
-          "IMG_8586.JPG",
-          "IMG_8665.JPG"
+          "img-8651.webp",
+          "img-8652.webp",
+          "img-8653.webp"
         ],
+        "image_paths": [
+          "/products-studio/apparel/img-8651.webp",
+          "/products-studio/apparel/img-8652.webp",
+          "/products-studio/apparel/img-8653.webp"
+        ],
+        "main_image": "img-8651.webp",
+        "main_image_path": "/products-studio/apparel/img-8651.webp",
+        "description": "Transform your living space with this tumbler — a heartwarming keepsake that turns memories of your dog into a daily source of comfort. Each piece is hand-finished using stainless steel and built to l",
+        "descriptions": [
+          "A playful, hand-finished tumbler duo that keeps every sip close to the one who filled your days with wagging joy.",
+          "Sip in style with this hand-painted tumbler celebrating your beloved companion, a charming everyday companion for devoted pet parents who carry their memories everywhere.",
+          "Sip in style with a hand-finished pawtique tumbler, custom-printed with your beloved companion's portrait for everyday warmth and joy."
+        ],
+        "features": [
+          "Crafted from premium stainless steel",
+          "Playful, joy-sparking design",
+          "Available in 3 unique designs",
+          "Custom-made from your pet's photo",
+          "Free European shipping on orders over £50",
+          "30-day happiness guarantee"
+        ],
+        "visible_text": "",
+        "from_price": null
+      }
+    ],
+    "2D Portrait Art": [
+      {
+        "product_id": "PA-CANVAS",
+        "handle": "canvas-pet-portrait",
+        "category": "Canvas Pet Portrait",
+        "l1_category": "2D Portrait Art",
+        "pet_type": "猫狗通用",
+        "item_count": 12,
+        "files": [
+          "img-8531.webp",
+          "img-8712.webp",
+          "img-8713.webp",
+          "img-8763.webp",
+          "img-8765.webp",
+          "img-8767.webp",
+          "img-8768.webp",
+          "img-8859.webp",
+          "img-8938.webp",
+          "img-8944.webp",
+          "img-8946.webp",
+          "img-9032.webp"
+        ],
+        "image_paths": [
+          "/products-studio/painting/img-8531.webp",
+          "/products-studio/painting/img-8712.webp",
+          "/products-studio/painting/img-8713.webp",
+          "/products-studio/painting/img-8763.webp",
+          "/products-studio/painting/img-8765.webp",
+          "/products-studio/painting/img-8767.webp",
+          "/products-studio/painting/img-8768.webp",
+          "/products-studio/apparel/img-8859.webp",
+          "/products-studio/painting/img-8938.webp",
+          "/products-studio/painting/img-8944.webp",
+          "/products-studio/painting/img-8946.webp",
+          "/products-studio/urn/img-9032.webp"
+        ],
+        "main_image": "img-8531.webp",
+        "main_image_path": "/products-studio/painting/img-8531.webp",
+        "description": "This canvas pet portrait transforms your favorite photo into a timeless work of art, hand-painted by pawtique's portrait artists who specialize in capturing the soul of cats. Each piece is crafted on ",
+        "descriptions": [
+          "A hand-painted sandstone relief captures your beloved companion's gentle expression in timeless three-dimensional artistry, turning cherished memories into a keepsake treasure for your home.",
+          "A hand-finished crossbody bag featuring your beloved pet's portrait, turning every outing into a heartfelt tribute wrapped in playful charm.",
+          "A heartfelt hand-painted keepsake that transforms your beloved companion's most cherished moment into timeless wall art, preserving their unique spirit forever.",
+          "A soulful, hand-painted tribute capturing those luminous blue eyes and gentle expression forever — a pawtique heirloom made from your beloved companion's own photograph.",
+          "A joyful hand-painted portrait capturing your cat's brightest personality, framed by blooming roses in a signature pawtique palette that turns memory into art."
+        ],
+        "features": [
+          "Crafted from premium paper",
+          "Hand-finished with heartfelt craftsmanship",
+          "Playful, joy-sparking design",
+          "Available in 15 unique designs",
+          "Custom-made from your pet's photo",
+          "Free European shipping on orders over £50",
+          "30-day happiness guarantee"
+        ],
+        "visible_text": "",
+        "from_price": null
+      },
+      {
+        "product_id": "PA-WATERCOLOR",
+        "handle": "watercolor-pet-portrait",
+        "category": "Watercolor Pet Portrait",
+        "l1_category": "2D Portrait Art",
+        "pet_type": "猫狗通用",
+        "item_count": 2,
+        "files": [
+          "img-8717.webp",
+          "img-8764.webp"
+        ],
+        "image_paths": [
+          "/products-studio/painting/img-8717.webp",
+          "/products-studio/painting/img-8764.webp"
+        ],
+        "main_image": "img-8717.webp",
+        "main_image_path": "/products-studio/painting/img-8717.webp",
+        "description": "This watercolor pet portrait transforms your favorite photo into a timeless work of art, hand-painted by pawtique's portrait artists who specialize in capturing the soul of dogs. Each piece is crafted",
+        "descriptions": [
+          "A hand-painted watercolor portrait capturing every joyful whisker and that signature blue bow tie, turning your beloved companion into a timeless keepsake worthy of the finest European craftsmanship.",
+          "A tender hand-painted keepsake that captures your beloved companion in a sunlit garden of daisies, preserving their gentle spirit forever."
+        ],
+        "features": [
+          "Crafted from premium watercolor paper",
+          "Joyful, heartwarming design",
+          "Available in 2 unique designs",
+          "Custom-made from your pet's photo",
+          "Free European shipping on orders over £50",
+          "30-day happiness guarantee"
+        ],
+        "visible_text": "",
+        "from_price": null
+      }
+    ],
+    "3D Portrait & Figurine": [
+      {
+        "product_id": "PF-FIGURINE",
+        "handle": "hand-painted-figurine",
+        "category": "Hand-painted Pet Figurine",
+        "l1_category": "3D Portrait & Figurine",
+        "pet_type": "猫狗通用",
+        "item_count": 17,
+        "files": [
+          "img-6470.webp",
+          "img-6471.webp",
+          "img-6472.webp",
+          "img-6478.webp",
+          "img-8540.webp",
+          "img-8569.webp",
+          "img-8571.webp",
+          "img-8649.webp",
+          "img-8650.webp",
+          "img-8508.webp",
+          "img-8567.webp",
+          "img-8568.webp",
+          "img-8572.webp",
+          "img-8573.webp",
+          "img-8574.webp",
+          "img-8546.webp",
+          "img-8934.webp"
+        ],
+        "image_paths": [
+          "/products-studio/figurine/img-6470.webp",
+          "/products-studio/figurine/img-6471.webp",
+          "/products-studio/figurine/img-6472.webp",
+          "/products-studio/figurine/img-6478.webp",
+          "/products-studio/figurine/img-8540.webp",
+          "/products-studio/figurine/img-8569.webp",
+          "/products-studio/figurine/img-8571.webp",
+          "/products-studio/figurine/img-8649.webp",
+          "/products-studio/figurine/img-8650.webp",
+          "/products-studio/figurine/img-8508.webp",
+          "/products-studio/figurine/img-8567.webp",
+          "/products-studio/figurine/img-8568.webp",
+          "/products-studio/figurine/img-8572.webp",
+          "/products-studio/figurine/img-8573.webp",
+          "/products-studio/figurine/img-8574.webp",
+          "/products-studio/figurine/img-8546.webp",
+          "/products-studio/apparel/img-8934.webp"
+        ],
+        "main_image": "img-6470.webp",
+        "main_image_path": "/products-studio/figurine/img-6470.webp",
+        "description": "This hand-painted figurine captures the unique personality and posture of your cat in a hand-painted miniature you can hold in your hands. Each figurine is sculpted and painted by pawtique's master ar",
+        "descriptions": [
+          "Handcrafted with care and painted by hand, this golden retriever figurine captures the radiant warmth of a beloved companion, a timeless tribute for every devoted pet parent.",
+          "A tenderly hand-painted keepsake capturing the soulful gaze of your beloved companion — available in three sizes to honour every cherished memory with pawtique's signature craftsmanship.",
+          "A hand-finished keepsake capturing every whisker and warm glance of your beloved companion, preserving their spirit in exquisite sculptural detail for a lifetime of cherished memories.",
+          "A hand-painted tabby figurine capturing the quiet grace of a beloved companion, lovingly crafted to keep treasured memories close forever.",
+          "Hand-crafted with your beloved companion's portrait, this delightful bobble figurine brings a lifetime of warm smiles to any shelf or desk.",
+          "A heartwarming collection of hand-painted dog breed figurines, each capturing the unique spirit and charm of beloved companions, perfect for keeping their memory close forever.",
+          "A hand-painted black pug figurine captures the joyful spirit of a beloved companion, bringing warmth and personality to any shelf or memorial space.",
+          "A charming hand-painted schnauzer figurine, dressed in a cheerful pink and yellow sweater, handcrafted with love to honour the spirited companions who brighten our days."
+        ],
+        "features": [
+          "Crafted from premium resin",
+          "Hand-finished with heartfelt craftsmanship",
+          "Warm, comforting presence",
+          "Available in 9 unique designs",
+          "Custom-made from your pet's photo",
+          "Free European shipping on orders over £50",
+          "30-day happiness guarantee"
+        ],
+        "visible_text": "",
+        "from_price": null
+      },
+      {
+        "product_id": "PF-3D-RELIEF",
+        "handle": "3d-relief-pet-portrait",
+        "category": "3D Relief Pet Portrait",
+        "l1_category": "3D Portrait & Figurine",
+        "pet_type": "猫狗通用",
+        "item_count": 3,
+        "files": [
+          "img-8547.webp",
+          "img-8616.webp",
+          "img-8743.webp"
+        ],
+        "image_paths": [
+          "/products-studio/figurine/img-8547.webp",
+          "/products-studio/jewelry/img-8616.webp",
+          "/products-studio/figurine/img-8743.webp"
+        ],
+        "main_image": "img-8547.webp",
+        "main_image_path": "/products-studio/figurine/img-8547.webp",
+        "description": "This 3d relief pet portrait transforms your favorite photo into a timeless work of art, hand-painted by pawtique's portrait artists who specialize in capturing the soul of cats. Each piece is crafted ",
+        "descriptions": [
+          "A hand-painted 3D relief medallion transforms your beloved companion into a keepsake treasure, capturing their spirit in sculptural warmth and charm.",
+          "A luminous glass-dome keepsake preserves your beloved tabby's gaze in stunning etched detail, softly glowing from within to honor the quiet companionship you shared forever.",
+          "A bespoke crystal keepsake immortalizes cherished loved ones in luminous 3D detail, transforming treasured memories into timeless heirloom art for the home."
+        ],
+        "features": [
+          "Crafted from premium resin",
+          "Hand-finished with heartfelt craftsmanship",
+          "Playful, joy-sparking design",
+          "Available in 3 unique designs",
+          "Custom-made from your pet's photo",
+          "Free European shipping on orders over £50",
+          "30-day happiness guarantee"
+        ],
+        "visible_text": "",
+        "from_price": null
+      },
+      {
+        "product_id": "PF-WOOL-FELT",
+        "handle": "wool-felt-portrait",
+        "category": "Wool Felt Portrait",
+        "l1_category": "3D Portrait & Figurine",
+        "pet_type": "猫狗通用",
+        "item_count": 3,
+        "files": [
+          "img-8585.webp",
+          "img-8586.webp",
+          "img-8665.webp"
+        ],
+        "image_paths": [
+          "/products-studio/wool-felt/img-8585.webp",
+          "/products-studio/wool-felt/img-8586.webp",
+          "/products-studio/wool-felt/img-8665.webp"
+        ],
+        "main_image": "img-8585.webp",
+        "main_image_path": "/products-studio/wool-felt/img-8585.webp",
         "description": "This wool felt portrait transforms your favorite photo into a timeless work of art, hand-painted by pawtique's portrait artists who specialize in capturing the soul of dogs. Each piece is crafted on p",
         "descriptions": [
           "Handmade with love, each charming poodle charm captures a treasured companion's spirit in soft wool felt — a heartfelt keepsake to carry every day.",
           "A lovingly sculpted wool felt keepsake capturing every soft curl and warm gaze of your beloved poodle — a tender tribute from pawtique to hold their memory close, always.",
           "Hand-felted with patient artistry, this lifelike chihuahua captures a beloved companion's spirit in soft wool, a tender heirloom for devoted pet parents."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8585.JPG",
-        "main_image_path": "/products-studio/wool-felt/img-8585.webp",
-        "image_paths": [
-          "/products-studio/wool-felt/img-8585.webp",
-          "/products-studio/wool-felt/img-8586.webp",
-          "/products-studio/wool-felt/img-8665.webp"
         ],
         "features": [
           "Crafted from premium wool felt",
@@ -979,148 +1117,62 @@
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
         ],
-        "from_price": null
-      },
-      {
-        "product_group_id": "L026",
-        "category": "3D Relief Pet Portrait",
-        "pet_type": "猫狗通用",
-        "item_count": 3,
-        "files": [
-          "IMG_8547.JPG",
-          "IMG_8616.JPG",
-          "IMG_8743.JPG"
-        ],
-        "description": "This 3d relief pet portrait transforms your favorite photo into a timeless work of art, hand-painted by pawtique's portrait artists who specialize in capturing the soul of cats. Each piece is crafted ",
-        "descriptions": [
-          "A hand-painted 3D relief medallion transforms your beloved companion into a keepsake treasure, capturing their spirit in sculptural warmth and charm.",
-          "A luminous glass-dome keepsake preserves your beloved tabby's gaze in stunning etched detail, softly glowing from within to honor the quiet companionship you shared forever.",
-          "A bespoke crystal keepsake immortalizes cherished loved ones in luminous 3D detail, transforming treasured memories into timeless heirloom art for the home."
-        ],
         "visible_text": "",
-        "main_image": "IMG_8547.JPG",
-        "main_image_path": "/products-studio/figurine/img-8547.webp",
-        "image_paths": [
-          "/products-studio/figurine/img-8547.webp",
-          "/products-studio/jewelry/img-8616.webp",
-          "/products-studio/figurine/img-8743.webp"
-        ],
-        "features": [
-          "Crafted from premium resin",
-          "Hand-finished with heartfelt craftsmanship",
-          "Playful, joy-sparking design",
-          "Available in 3 unique designs",
-          "Custom-made from your pet's photo",
-          "Free European shipping on orders over £50",
-          "30-day happiness guarantee"
-        ],
         "from_price": null
       },
       {
-        "product_group_id": "L028",
-        "category": "Watercolor Pet Portrait",
+        "product_id": "PF-STANDEE",
+        "handle": "custom-pet-standee",
+        "category": "Custom Pet Standee",
+        "l1_category": "3D Portrait & Figurine",
         "pet_type": "猫狗通用",
         "item_count": 2,
         "files": [
-          "IMG_8717.JPG",
-          "IMG_8764.JPG"
+          "img-7342.webp",
+          "img-8523.webp"
         ],
-        "description": "This watercolor pet portrait transforms your favorite photo into a timeless work of art, hand-painted by pawtique's portrait artists who specialize in capturing the soul of dogs. Each piece is crafted",
-        "descriptions": [
-          "A hand-painted watercolor portrait capturing every joyful whisker and that signature blue bow tie, turning your beloved companion into a timeless keepsake worthy of the finest European craftsmanship.",
-          "A tender hand-painted keepsake that captures your beloved companion in a sunlit garden of daisies, preserving their gentle spirit forever."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8717.JPG",
-        "main_image_path": "/products-studio/painting/img-8717.webp",
         "image_paths": [
-          "/products-studio/painting/img-8717.webp",
-          "/products-studio/painting/img-8764.webp"
+          "/products-studio/figurine/img-7342.webp",
+          "/products-studio/figurine/img-8523.webp"
+        ],
+        "main_image": "img-7342.webp",
+        "main_image_path": "/products-studio/figurine/img-7342.webp",
+        "description": "This pet portrait transforms your favorite photo into a timeless work of art, hand-painted by pawtique's portrait artists who specialize in capturing the soul of beloved pets. Each piece is crafted on",
+        "descriptions": [
+          "A heartwarming duo of custom cat standees, hand-finished in soft amber tones — a keepsake that keeps your two furry companions close on every shelf.",
+          "A whimsical keepsake that brings your beloved companion back into your living room through voice and motion-activated holographic magic, turning memories into moments of joy.",
+          "Handcrafted resin puppy stud earrings capturing your beloved companion's sweet expression, a delightful keepsake gift for dog lovers who carry their furry friend close.",
+          "Handcrafted resin stud earrings capture your beloved puppy's likeness in charming detail, a heartfelt keepsake that keeps their sweet spirit close wherever you go.",
+          "A whimsical handcrafted night light bringing the beloved Tom and Jerry duo to life, casting a warm golden glow that turns any nursery into a cozy haven of childhood wonder."
         ],
         "features": [
-          "Crafted from premium watercolor paper",
-          "Joyful, heartwarming design",
-          "Available in 2 unique designs",
+          "Crafted from premium acrylic",
+          "Playful, joy-sparking design",
+          "Available in 5 unique designs",
           "Custom-made from your pet's photo",
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
         ],
-        "from_price": null
-      }
-    ],
-    "urn": [
-      {
-        "product_group_id": "L006",
-        "category": "Memorial Frame",
-        "pet_type": "猫狗通用",
-        "item_count": 13,
-        "files": [
-          "IMG_8477.JPG",
-          "IMG_8478.JPG",
-          "IMG_8494.JPG",
-          "IMG_8522.JPG",
-          "IMG_8527.JPG",
-          "IMG_8530.PNG",
-          "IMG_8648.JPG",
-          "IMG_8716.JPG",
-          "IMG_8826.JPG",
-          "IMG_8827.JPG",
-          "IMG_8828.JPG",
-          "IMG_8988.JPG",
-          "IMG_9036.JPG"
-        ],
-        "description": "Transform your living space with this memorial frame — a heartwarming keepsake that turns memories of your cat into a daily source of comfort. Each piece is hand-finished using wood and built to last,",
-        "descriptions": [
-          "A handcrafted memorial frame capturing Mini's golden paw prints alongside her radiant blue-eyed gaze, turning cherished memories into timeless keepsake art.",
-          "A hand-finished keepsake frame immortalising your companion's paw prints in luxurious gold, complete with complimentary portrait prints — a tender heirloom crafted by pawtique.",
-          "A handcrafted wooden frame set paired with a pet-safe ink kit, transforming your beloved companion's paw print into a keepsake that lives beside their favourite photograph forever.",
-          "A handcrafted wooden keepsake frame shaped like a beloved poodle, ready to hold treasured memories and honor the gentle spirit of your faithful companion forever.",
-          "A handcrafted wooden memorial box featuring a custom photo lid and two corked glass vials, designed to hold your pet's fur, tooth, or claw close to heart."
-        ],
         "visible_text": "",
-        "main_image": "IMG_8477.JPG",
-        "main_image_path": "/products-studio/apparel/img-8477.webp",
-        "image_paths": [
-          "/products-studio/apparel/img-8477.webp",
-          "/products-studio/apparel/img-8478.webp",
-          "/products-studio/apparel/img-8494.webp",
-          "/products-studio/figurine/img-8522.webp",
-          "/products-studio/urn/img-8527.webp",
-          "/products-studio/jewelry/img-8530.webp",
-          "/products-studio/figurine/img-8648.webp",
-          "/products-studio/painting/img-8716.webp",
-          "/products-studio/apparel/img-8826.webp",
-          "/products-studio/apparel/img-8827.webp",
-          "/products-studio/apparel/img-8828.webp",
-          "/products-studio/painting/img-8988.webp",
-          "/products-studio/apparel/img-9036.webp"
-        ],
-        "features": [
-          "Crafted from premium wood",
-          "Hand-finished with heartfelt craftsmanship",
-          "Warm, comforting presence",
-          "Available in 13 unique designs",
-          "Custom-made from your pet's photo",
-          "Free European shipping on orders over £50",
-          "30-day happiness guarantee"
-        ],
         "from_price": null
       },
       {
-        "product_group_id": "L011",
-        "category": "Magnet",
+        "product_id": "PF-RESIN-KEEPSAKE",
+        "handle": "resin-keepsake",
+        "category": "Resin Keepsake",
+        "l1_category": "3D Portrait & Figurine",
         "pet_type": "猫狗通用",
-        "item_count": 8,
+        "item_count": 2,
         "files": [
-          "IMG_8545.JPG",
-          "IMG_8546.JPG",
-          "IMG_8562.JPG",
-          "IMG_8563.JPG",
-          "IMG_8698.JPG",
-          "IMG_8701.JPG",
-          "IMG_8934.JPG",
-          "IMG_9031.JPG"
+          "img-8545.webp",
+          "img-8701.webp"
         ],
+        "image_paths": [
+          "/products-studio/apparel/img-8545.webp",
+          "/products-studio/figurine/img-8701.webp"
+        ],
+        "main_image": "img-8545.webp",
+        "main_image_path": "/products-studio/apparel/img-8545.webp",
         "description": "Brighten your fridge or any metal surface with this magnet — a playful 3D tribute to your cat that's as heartwarming as it is functional. Each magnet is hand-finished with vibrant detail and made from",
         "descriptions": [
           "A handcrafted resin keepsake transforming your beloved companions into a lasting tribute, celebrating the unbreakable bond between dog and cat with premium European artistry.",
@@ -1128,19 +1180,6 @@
           "Hand-finished acrylic magnets printed from your pet's own photo, turning every fridge into a heartwarming gallery of the companions you hold dear.",
           "A whimsical collection of hand-finished acrylic magnets featuring beloved feline companions, each piece capturing a cherished memory to brighten the heart of every pet lover's home.",
           "A handcrafted resin cat companion cradling golden memory fibers beside a delicate reed vase — a keepsake that turns remembrance into a warm, scented daily ritual."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8545.JPG",
-        "main_image_path": "/products-studio/apparel/img-8545.webp",
-        "image_paths": [
-          "/products-studio/apparel/img-8545.webp",
-          "/products-studio/figurine/img-8546.webp",
-          "/products-studio/apparel/img-8562.webp",
-          "/products-studio/apparel/img-8563.webp",
-          "/products-studio/apparel/img-8698.webp",
-          "/products-studio/figurine/img-8701.webp",
-          "/products-studio/apparel/img-8934.webp",
-          "/products-studio/apparel/img-9031.webp"
         ],
         "features": [
           "Crafted from premium resin",
@@ -1151,148 +1190,142 @@
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
         ],
+        "visible_text": "",
         "from_price": null
       },
       {
-        "product_group_id": "L013",
-        "category": "Memorial Urn",
+        "product_id": "PF-NIGHT-LIGHT",
+        "handle": "pet-night-light",
+        "category": "Pet Memorial Night Light",
+        "l1_category": "3D Portrait & Figurine",
         "pet_type": "猫狗通用",
-        "item_count": 6,
+        "item_count": 1,
         "files": [
-          "IMG_8486.JPG",
-          "IMG_8487.JPG",
-          "IMG_8488.JPG",
-          "IMG_8489.JPG",
-          "IMG_8490.JPG",
-          "IMG_8491.JPG"
+          "img-8940.webp"
         ],
-        "description": "Transform your living space with this memorial urn — a heartwarming keepsake that turns memories of your beloved pet into a daily source of comfort. Each piece is hand-finished using ceramic and built",
-        "descriptions": [
-          "A hand-painted ceramic memorial urn cradles your companion's portrait within tender paw and heart motifs, keeping their joyful spirit close beside you always.",
-          "Hand-painted ceramic memorial keepsake cradling your beloved companion's portrait, finished with delicate paw prints and a heart, a tender heirloom for remembrance.",
-          "Handcrafted ceramic memorial urn featuring a custom pet portrait window and delicate paw print lid, cradling precious memories of your beloved companion with European artisan warmth.",
-          "A hand-painted pawtique memorial urn cradled gently in loving hands, keeping your companion's smile close forever. Glazed soft-pink paw prints frame their portrait.",
-          "Hand-painted ceramic memorial urn cradles your beloved companion's portrait within tender pink paw and heart motifs, offering a serene keepsake that honors a lifetime of unconditional love."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8486.JPG",
-        "main_image_path": "/products-studio/urn/img-8486.webp",
         "image_paths": [
-          "/products-studio/urn/img-8486.webp",
-          "/products-studio/urn/img-8487.webp",
-          "/products-studio/urn/img-8488.webp",
-          "/products-studio/urn/img-8489.webp",
-          "/products-studio/urn/img-8490.webp",
-          "/products-studio/urn/img-8491.webp"
+          "/products-studio/apparel/img-8940.webp"
+        ],
+        "main_image": "img-8940.webp",
+        "main_image_path": "/products-studio/apparel/img-8940.webp",
+        "description": "This pet portrait transforms your favorite photo into a timeless work of art, hand-painted by pawtique's portrait artists who specialize in capturing the soul of beloved pets. Each piece is crafted on",
+        "descriptions": [
+          "A heartwarming duo of custom cat standees, hand-finished in soft amber tones — a keepsake that keeps your two furry companions close on every shelf.",
+          "A whimsical keepsake that brings your beloved companion back into your living room through voice and motion-activated holographic magic, turning memories into moments of joy.",
+          "Handcrafted resin puppy stud earrings capturing your beloved companion's sweet expression, a delightful keepsake gift for dog lovers who carry their furry friend close.",
+          "Handcrafted resin stud earrings capture your beloved puppy's likeness in charming detail, a heartfelt keepsake that keeps their sweet spirit close wherever you go.",
+          "A whimsical handcrafted night light bringing the beloved Tom and Jerry duo to life, casting a warm golden glow that turns any nursery into a cozy haven of childhood wonder."
         ],
         "features": [
-          "Crafted from premium ceramic",
-          "Hand-finished with heartfelt craftsmanship",
-          "Warm, comforting presence",
-          "Available in 6 unique designs",
+          "Crafted from premium acrylic",
+          "Playful, joy-sparking design",
+          "Available in 5 unique designs",
           "Custom-made from your pet's photo",
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
         ],
+        "visible_text": "",
         "from_price": null
       },
       {
-        "product_group_id": "L020",
-        "category": "Memorial Plaque",
+        "product_id": "PF-RESIN-VASE",
+        "handle": "resin-vase",
+        "category": "Resin Vase",
+        "l1_category": "3D Portrait & Figurine",
+        "pet_type": "猫狗通用",
+        "item_count": 1,
+        "files": [
+          "img-8698.webp"
+        ],
+        "image_paths": [
+          "/products-studio/apparel/img-8698.webp"
+        ],
+        "main_image": "img-8698.webp",
+        "main_image_path": "/products-studio/apparel/img-8698.webp",
+        "description": "Brighten your fridge or any metal surface with this magnet — a playful 3D tribute to your cat that's as heartwarming as it is functional. Each magnet is hand-finished with vibrant detail and made from",
+        "descriptions": [
+          "A handcrafted resin keepsake transforming your beloved companions into a lasting tribute, celebrating the unbreakable bond between dog and cat with premium European artistry.",
+          "A hand-painted pawtique keepsake capturing the unbreakable bond between a little girl and her loyal border collie, forever frozen in tender three-dimensional detail.",
+          "Hand-finished acrylic magnets printed from your pet's own photo, turning every fridge into a heartwarming gallery of the companions you hold dear.",
+          "A whimsical collection of hand-finished acrylic magnets featuring beloved feline companions, each piece capturing a cherished memory to brighten the heart of every pet lover's home.",
+          "A handcrafted resin cat companion cradling golden memory fibers beside a delicate reed vase — a keepsake that turns remembrance into a warm, scented daily ritual."
+        ],
+        "features": [
+          "Crafted from premium resin",
+          "Playful, joy-sparking design",
+          "Joyful, heartwarming design",
+          "Available in 8 unique designs",
+          "Custom-made from your pet's photo",
+          "Free European shipping on orders over £50",
+          "30-day happiness guarantee"
+        ],
+        "visible_text": "",
+        "from_price": null
+      }
+    ],
+    "Textile Art": [
+      {
+        "product_id": "TA-BLANKET",
+        "handle": "pet-blanket-throw",
+        "category": "Pet Blanket / Throw",
+        "l1_category": "Textile Art",
         "pet_type": "猫狗通用",
         "item_count": 4,
         "files": [
-          "IMG_8525.JPG",
-          "IMG_8635.JPG",
-          "IMG_9002.JPG",
-          "IMG_9003.JPG"
+          "img-8518.webp",
+          "img-8519.webp",
+          "img-8769.webp",
+          "img-8770.webp"
         ],
-        "description": "Transform your living space with this memorial plaque — a heartwarming keepsake that turns memories of your cat into a daily source of comfort. Each piece is hand-finished using wood and built to last",
-        "descriptions": [
-          "A handcrafted wooden memorial plaque featuring a glowing candle, cross, and paw print detail — a touching tribute to honor a beloved companion's paw prints on your heart forever.",
-          "A timeless wooden keepsake preserving Anan's golden paw prints alongside a meaningful date — a heartfelt tribute crafted by pawtique to honor the bond you share forever.",
-          "A timeless slate keepsake etched with your beloved companion's likeness, honoring every whisker and memory in artisan-crafted stone.",
-          "Crafted from natural slate with a beautifully detailed portrait engraving, this elegant memorial plaque honors your beloved companion with timeless European craftsmanship that lasts forever."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8525.JPG",
-        "main_image_path": "/products-studio/urn/img-8525.webp",
         "image_paths": [
-          "/products-studio/urn/img-8525.webp",
-          "/products-studio/urn/img-8635.webp",
-          "/products-studio/urn/img-9002.webp",
-          "/products-studio/urn/img-9003.webp"
+          "/products-studio/wool-felt/img-8518.webp",
+          "/products-studio/apparel/img-8519.webp",
+          "/products-studio/apparel/img-8769.webp",
+          "/products-studio/wool-felt/img-8770.webp"
+        ],
+        "main_image": "img-8518.webp",
+        "main_image_path": "/products-studio/wool-felt/img-8518.webp",
+        "description": "Transform your living space with this blanket / throw — a heartwarming keepsake that turns memories of your dog into a daily source of comfort. Each piece is hand-finished using wool felt and built to",
+        "descriptions": [
+          "Wrap yourself in tender memories with this handcrafted wool blanket, lovingly printed with your pet's portrait for a keepsake that warms the heart every single day.",
+          "Wrapped in softness and stitched with love, this handcrafted fleece blanket carries your companion's gentle gaze into every peaceful moment of rest.",
+          "Wrap your beloved companion in tender warmth with this handcrafted fleece blanket, featuring their very own portrait framed in a charming apple motif — a keepsake cuddle.",
+          "A handcrafted wool felt blanket printed with your beloved pet's portrait, turning cozy snuggle time into a daily celebration of the bond you share forever."
         ],
         "features": [
-          "Crafted from premium wood",
-          "Hand-finished with heartfelt craftsmanship",
+          "Crafted from premium wool felt",
+          "Playful, joy-sparking design",
           "Available in 4 unique designs",
           "Custom-made from your pet's photo",
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
         ],
-        "from_price": null
-      },
-      {
-        "product_group_id": "L033",
-        "category": "Memorial Shadow Box",
-        "pet_type": "猫狗通用",
-        "item_count": 1,
-        "files": [
-          "IMG_8633.JPG"
-        ],
-        "description": "Transform your living space with this memorial shadow box — a heartwarming keepsake that turns memories of your beloved pet into a daily source of comfort. Each piece is hand-finished using wood and b",
-        "descriptions": [
-          "A handcrafted shadow box cradles Anan's golden paw prints beneath glass, framed in warm timber with heart and love details — a tender heirloom to honor a cherished companion."
-        ],
         "visible_text": "",
-        "main_image": "IMG_8633.JPG",
-        "main_image_path": "/products-studio/urn/img-8633.webp",
-        "image_paths": [
-          "/products-studio/urn/img-8633.webp"
-        ],
-        "features": [
-          "Crafted from premium wood",
-          "Hand-finished with heartfelt craftsmanship",
-          "Available in 1 unique designs",
-          "Custom-made from your pet's photo",
-          "Free European shipping on orders over £50",
-          "30-day happiness guarantee"
-        ],
         "from_price": null
       }
     ],
-    "phone-case": [
+    "Phone Cases": [
       {
-        "product_group_id": "L007",
-        "category": "Collage Phone Case",
+        "product_id": "PC-COLLAGE",
+        "handle": "collage-phone-case",
+        "category": "Collage Pet Phone Case",
+        "l1_category": "Phone Cases",
         "pet_type": "猫狗通用",
         "item_count": 12,
         "files": [
-          "IMG_8636.PNG",
-          "IMG_8637.JPG",
-          "IMG_8638.JPG",
-          "IMG_8639.JPG",
-          "IMG_8640.JPG",
-          "IMG_8641.JPG",
-          "IMG_8642.JPG",
-          "IMG_8643.JPG",
-          "IMG_8644.JPG",
-          "IMG_8645.JPG",
-          "IMG_8646.JPG",
-          "IMG_8647.PNG"
+          "img-8636.webp",
+          "img-8637.webp",
+          "img-8638.webp",
+          "img-8639.webp",
+          "img-8640.webp",
+          "img-8641.webp",
+          "img-8642.webp",
+          "img-8643.webp",
+          "img-8644.webp",
+          "img-8645.webp",
+          "img-8646.webp",
+          "img-8647.webp"
         ],
-        "description": "This collage phone case wraps your phone in the playful spirit of your cat, with a custom-printed design that's as protective as it is personal. Each case is precision-fit and made from durable materi",
-        "descriptions": [
-          "Hand-illustrated portraits of your beloved companions dance across crystal-clear TPU, transforming everyday protection into a treasured keepsake that celebrates every wag and whisker.",
-          "A hand-crafted keepsake case celebrating your unique bond — featuring your Frenchie's playful portraits alongside a charming illustrated avatar, transforming every glance at your phone into a heartfelt moment.",
-          "A delightfully playful collage of beloved companions captured on a crystal-clear case, turning every glance at your phone into a joyful reunion with furry friends who brighten each day.",
-          "A handcrafted keepsake case layered with your pet's most charming moments, turning every glance at your phone into a warm hug from home.",
-          "A joyful collage of beloved companions wrapped around your phone, where every glance reminds you that kindness, happiness, and their love travel with you everywhere."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8636.PNG",
-        "main_image_path": "/products-studio/phone-case/img-8636.webp",
         "image_paths": [
           "/products-studio/phone-case/img-8636.webp",
           "/products-studio/phone-case/img-8637.webp",
@@ -1307,6 +1340,16 @@
           "/products-studio/phone-case/img-8646.webp",
           "/products-studio/phone-case/img-8647.webp"
         ],
+        "main_image": "img-8636.webp",
+        "main_image_path": "/products-studio/phone-case/img-8636.webp",
+        "description": "This collage phone case wraps your phone in the playful spirit of your cat, with a custom-printed design that's as protective as it is personal. Each case is precision-fit and made from durable materi",
+        "descriptions": [
+          "Hand-illustrated portraits of your beloved companions dance across crystal-clear TPU, transforming everyday protection into a treasured keepsake that celebrates every wag and whisker.",
+          "A hand-crafted keepsake case celebrating your unique bond — featuring your Frenchie's playful portraits alongside a charming illustrated avatar, transforming every glance at your phone into a heartfelt moment.",
+          "A delightfully playful collage of beloved companions captured on a crystal-clear case, turning every glance at your phone into a joyful reunion with furry friends who brighten each day.",
+          "A handcrafted keepsake case layered with your pet's most charming moments, turning every glance at your phone into a warm hug from home.",
+          "A joyful collage of beloved companions wrapped around your phone, where every glance reminds you that kindness, happiness, and their love travel with you everywhere."
+        ],
         "features": [
           "Crafted from premium resin",
           "Hand-finished with heartfelt craftsmanship",
@@ -1316,28 +1359,30 @@
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
         ],
+        "visible_text": "",
         "from_price": null
       },
       {
-        "product_group_id": "L032",
-        "category": "Phone Case",
+        "product_id": "PC-PLAIN",
+        "handle": "custom-phone-case",
+        "category": "Custom Pet Phone Case",
+        "l1_category": "Phone Cases",
         "pet_type": "猫狗通用",
         "item_count": 2,
         "files": [
-          "IMG_8718.JPG",
-          "IMG_8719.JPG"
+          "img-8718.webp",
+          "img-8719.webp"
         ],
+        "image_paths": [
+          "/products-studio/phone-case/img-8718.webp",
+          "/products-studio/phone-case/img-8719.webp"
+        ],
+        "main_image": "img-8718.webp",
+        "main_image_path": "/products-studio/phone-case/img-8718.webp",
         "description": "This phone case wraps your phone in the playful spirit of your cat, with a custom-printed design that's as protective as it is personal. Each case is precision-fit and made from durable materials that",
         "descriptions": [
           "A handcrafted pop socket featuring your pet's portrait, turning every phone glance into a tender moment that keeps your companion close, wherever life takes you.",
           "A bespoke phone grip featuring your beloved companion, transforming every glance into a heartwarming reminder of unconditional love — handcrafted by pawtique's artisans to keep their memory close."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8718.JPG",
-        "main_image_path": "/products-studio/phone-case/img-8718.webp",
-        "image_paths": [
-          "/products-studio/phone-case/img-8718.webp",
-          "/products-studio/phone-case/img-8719.webp"
         ],
         "features": [
           "Crafted from premium acrylic/tpu with suction cup",
@@ -1347,139 +1392,227 @@
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
         ],
+        "visible_text": "",
         "from_price": null
       }
     ],
-    "figurine": [
+    "Memorial Display": [
       {
-        "product_group_id": "L009",
-        "category": "Hand-painted Figurine (Other)",
+        "product_id": "MD-FRAME",
+        "handle": "memorial-frame",
+        "category": "Pet Memorial Frame",
+        "l1_category": "Memorial Display",
         "pet_type": "猫狗通用",
-        "item_count": 9,
+        "item_count": 12,
         "files": [
-          "IMG_6470.JPG",
-          "IMG_6471.JPG",
-          "IMG_6472.JPG",
-          "IMG_6478.JPG",
-          "IMG_8540.JPG",
-          "IMG_8569.JPG",
-          "IMG_8571.JPG",
-          "IMG_8649.JPG",
-          "IMG_8650.JPG"
+          "img-8477.webp",
+          "img-8478.webp",
+          "img-8494.webp",
+          "img-8522.webp",
+          "img-8530.webp",
+          "img-8648.webp",
+          "img-8716.webp",
+          "img-8826.webp",
+          "img-8828.webp",
+          "img-8988.webp",
+          "img-9036.webp",
+          "img-8634.webp"
         ],
-        "description": "This hand-painted figurine captures the unique personality and posture of your cat in a hand-painted miniature you can hold in your hands. Each figurine is sculpted and painted by pawtique's master ar",
-        "descriptions": [
-          "Handcrafted with care and painted by hand, this golden retriever figurine captures the radiant warmth of a beloved companion, a timeless tribute for every devoted pet parent.",
-          "A tenderly hand-painted keepsake capturing the soulful gaze of your beloved companion — available in three sizes to honour every cherished memory with pawtique's signature craftsmanship.",
-          "A hand-finished keepsake capturing every whisker and warm glance of your beloved companion, preserving their spirit in exquisite sculptural detail for a lifetime of cherished memories.",
-          "A hand-painted tabby figurine capturing the quiet grace of a beloved companion, lovingly crafted to keep treasured memories close forever.",
-          "Hand-crafted with your beloved companion's portrait, this delightful bobble figurine brings a lifetime of warm smiles to any shelf or desk."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_6470.JPG",
-        "main_image_path": "/products-studio/figurine/img-6470.webp",
         "image_paths": [
-          "/products-studio/figurine/img-6470.webp",
-          "/products-studio/figurine/img-6471.webp",
-          "/products-studio/figurine/img-6472.webp",
-          "/products-studio/figurine/img-6478.webp",
-          "/products-studio/figurine/img-8540.webp",
-          "/products-studio/figurine/img-8569.webp",
-          "/products-studio/figurine/img-8571.webp",
-          "/products-studio/figurine/img-8649.webp",
-          "/products-studio/figurine/img-8650.webp"
+          "/products-studio/apparel/img-8477.webp",
+          "/products-studio/apparel/img-8478.webp",
+          "/products-studio/apparel/img-8494.webp",
+          "/products-studio/figurine/img-8522.webp",
+          "/products-studio/jewelry/img-8530.webp",
+          "/products-studio/figurine/img-8648.webp",
+          "/products-studio/painting/img-8716.webp",
+          "/products-studio/apparel/img-8826.webp",
+          "/products-studio/apparel/img-8828.webp",
+          "/products-studio/painting/img-8988.webp",
+          "/products-studio/apparel/img-9036.webp",
+          "/products-studio/urn/img-8634.webp"
+        ],
+        "main_image": "img-8477.webp",
+        "main_image_path": "/products-studio/apparel/img-8477.webp",
+        "description": "Transform your living space with this memorial frame — a heartwarming keepsake that turns memories of your cat into a daily source of comfort. Each piece is hand-finished using wood and built to last,",
+        "descriptions": [
+          "A handcrafted memorial frame capturing Mini's golden paw prints alongside her radiant blue-eyed gaze, turning cherished memories into timeless keepsake art.",
+          "A hand-finished keepsake frame immortalising your companion's paw prints in luxurious gold, complete with complimentary portrait prints — a tender heirloom crafted by pawtique.",
+          "A handcrafted wooden frame set paired with a pet-safe ink kit, transforming your beloved companion's paw print into a keepsake that lives beside their favourite photograph forever.",
+          "A handcrafted wooden keepsake frame shaped like a beloved poodle, ready to hold treasured memories and honor the gentle spirit of your faithful companion forever.",
+          "A handcrafted wooden memorial box featuring a custom photo lid and two corked glass vials, designed to hold your pet's fur, tooth, or claw close to heart."
         ],
         "features": [
-          "Crafted from premium resin",
+          "Crafted from premium wood",
           "Hand-finished with heartfelt craftsmanship",
           "Warm, comforting presence",
-          "Available in 9 unique designs",
+          "Available in 13 unique designs",
           "Custom-made from your pet's photo",
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
         ],
+        "visible_text": "",
         "from_price": null
       },
       {
-        "product_group_id": "L014",
-        "category": "Hand-painted Dog Figurine",
+        "product_id": "MD-SHADOW-BOX",
+        "handle": "memorial-shadow-box",
+        "category": "Pet Memorial Shadow Box",
+        "l1_category": "Memorial Display",
         "pet_type": "猫狗通用",
-        "item_count": 6,
+        "item_count": 1,
         "files": [
-          "IMG_8508.JPG",
-          "IMG_8567.JPG",
-          "IMG_8568.JPG",
-          "IMG_8572.JPG",
-          "IMG_8573.JPG",
-          "IMG_8574.JPG"
+          "img-8633.webp"
         ],
-        "description": "This hand-painted dog figurine captures the unique personality and posture of your dog in a hand-painted miniature you can hold in your hands. Each figurine is sculpted and painted by pawtique's maste",
-        "descriptions": [
-          "A heartwarming collection of hand-painted dog breed figurines, each capturing the unique spirit and charm of beloved companions, perfect for keeping their memory close forever.",
-          "A hand-painted black pug figurine captures the joyful spirit of a beloved companion, bringing warmth and personality to any shelf or memorial space.",
-          "A charming hand-painted schnauzer figurine, dressed in a cheerful pink and yellow sweater, handcrafted with love to honour the spirited companions who brighten our days.",
-          "A pocket-sized tribute to your curious little companion — each hand-painted terrier captures that unmistakable spark of puppy mischief, lovingly crafted to keep their spirit close.",
-          "A delightful quartet of hand-painted pup figurines, each dressed in cozy sweaters, capturing the heartwarming charm every pet lover treasures on their shelf."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8508.JPG",
-        "main_image_path": "/products-studio/figurine/img-8508.webp",
         "image_paths": [
-          "/products-studio/figurine/img-8508.webp",
-          "/products-studio/figurine/img-8567.webp",
-          "/products-studio/figurine/img-8568.webp",
-          "/products-studio/figurine/img-8572.webp",
-          "/products-studio/figurine/img-8573.webp",
-          "/products-studio/figurine/img-8574.webp"
+          "/products-studio/urn/img-8633.webp"
+        ],
+        "main_image": "img-8633.webp",
+        "main_image_path": "/products-studio/urn/img-8633.webp",
+        "description": "Transform your living space with this memorial shadow box — a heartwarming keepsake that turns memories of your beloved pet into a daily source of comfort. Each piece is hand-finished using wood and b",
+        "descriptions": [
+          "A handcrafted shadow box cradles Anan's golden paw prints beneath glass, framed in warm timber with heart and love details — a tender heirloom to honor a cherished companion."
         ],
         "features": [
-          "Crafted from premium resin",
-          "Playful, joy-sparking design",
-          "Joyful, heartwarming design",
+          "Crafted from premium wood",
+          "Hand-finished with heartfelt craftsmanship",
+          "Available in 1 unique designs",
+          "Custom-made from your pet's photo",
+          "Free European shipping on orders over £50",
+          "30-day happiness guarantee"
+        ],
+        "visible_text": "",
+        "from_price": null
+      }
+    ],
+    "Memorial Keepsake": [
+      {
+        "product_id": "MK-URN",
+        "handle": "memorial-urn",
+        "category": "Pet Memorial Urn",
+        "l1_category": "Memorial Keepsake",
+        "pet_type": "猫狗通用",
+        "item_count": 9,
+        "files": [
+          "img-8486.webp",
+          "img-8487.webp",
+          "img-8488.webp",
+          "img-8489.webp",
+          "img-8490.webp",
+          "img-8491.webp",
+          "img-8527.webp",
+          "img-8827.webp",
+          "img-8526.webp"
+        ],
+        "image_paths": [
+          "/products-studio/urn/img-8486.webp",
+          "/products-studio/urn/img-8487.webp",
+          "/products-studio/urn/img-8488.webp",
+          "/products-studio/urn/img-8489.webp",
+          "/products-studio/urn/img-8490.webp",
+          "/products-studio/urn/img-8491.webp",
+          "/products-studio/urn/img-8527.webp",
+          "/products-studio/apparel/img-8827.webp",
+          "/products-studio/urn/img-8526.webp"
+        ],
+        "main_image": "img-8486.webp",
+        "main_image_path": "/products-studio/urn/img-8486.webp",
+        "description": "Transform your living space with this memorial urn — a heartwarming keepsake that turns memories of your beloved pet into a daily source of comfort. Each piece is hand-finished using ceramic and built",
+        "descriptions": [
+          "A hand-painted ceramic memorial urn cradles your companion's portrait within tender paw and heart motifs, keeping their joyful spirit close beside you always.",
+          "Hand-painted ceramic memorial keepsake cradling your beloved companion's portrait, finished with delicate paw prints and a heart, a tender heirloom for remembrance.",
+          "Handcrafted ceramic memorial urn featuring a custom pet portrait window and delicate paw print lid, cradling precious memories of your beloved companion with European artisan warmth.",
+          "A hand-painted pawtique memorial urn cradled gently in loving hands, keeping your companion's smile close forever. Glazed soft-pink paw prints frame their portrait.",
+          "Hand-painted ceramic memorial urn cradles your beloved companion's portrait within tender pink paw and heart motifs, offering a serene keepsake that honors a lifetime of unconditional love."
+        ],
+        "features": [
+          "Crafted from premium ceramic",
+          "Hand-finished with heartfelt craftsmanship",
+          "Warm, comforting presence",
           "Available in 6 unique designs",
           "Custom-made from your pet's photo",
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
         ],
+        "visible_text": "",
         "from_price": null
-      }
-    ],
-    "wool-felt": [
+      },
       {
-        "product_group_id": "L021",
-        "category": "Blanket / Throw",
+        "product_id": "MK-PLAQUE",
+        "handle": "memorial-plaque",
+        "category": "Pet Memorial Plaque",
+        "l1_category": "Memorial Keepsake",
         "pet_type": "猫狗通用",
         "item_count": 4,
         "files": [
-          "IMG_8518.JPG",
-          "IMG_8519.JPG",
-          "IMG_8769.JPG",
-          "IMG_8770.JPG"
+          "img-8525.webp",
+          "img-8635.webp",
+          "img-9002.webp",
+          "img-9003.webp"
         ],
-        "description": "Transform your living space with this blanket / throw — a heartwarming keepsake that turns memories of your dog into a daily source of comfort. Each piece is hand-finished using wool felt and built to",
-        "descriptions": [
-          "Wrap yourself in tender memories with this handcrafted wool blanket, lovingly printed with your pet's portrait for a keepsake that warms the heart every single day.",
-          "Wrapped in softness and stitched with love, this handcrafted fleece blanket carries your companion's gentle gaze into every peaceful moment of rest.",
-          "Wrap your beloved companion in tender warmth with this handcrafted fleece blanket, featuring their very own portrait framed in a charming apple motif — a keepsake cuddle.",
-          "A handcrafted wool felt blanket printed with your beloved pet's portrait, turning cozy snuggle time into a daily celebration of the bond you share forever."
-        ],
-        "visible_text": "",
-        "main_image": "IMG_8518.JPG",
-        "main_image_path": "/products-studio/wool-felt/img-8518.webp",
         "image_paths": [
-          "/products-studio/wool-felt/img-8518.webp",
-          "/products-studio/apparel/img-8519.webp",
-          "/products-studio/apparel/img-8769.webp",
-          "/products-studio/wool-felt/img-8770.webp"
+          "/products-studio/urn/img-8525.webp",
+          "/products-studio/urn/img-8635.webp",
+          "/products-studio/urn/img-9002.webp",
+          "/products-studio/urn/img-9003.webp"
+        ],
+        "main_image": "img-8525.webp",
+        "main_image_path": "/products-studio/urn/img-8525.webp",
+        "description": "Transform your living space with this memorial plaque — a heartwarming keepsake that turns memories of your cat into a daily source of comfort. Each piece is hand-finished using wood and built to last",
+        "descriptions": [
+          "A handcrafted wooden memorial plaque featuring a glowing candle, cross, and paw print detail — a touching tribute to honor a beloved companion's paw prints on your heart forever.",
+          "A timeless wooden keepsake preserving Anan's golden paw prints alongside a meaningful date — a heartfelt tribute crafted by pawtique to honor the bond you share forever.",
+          "A timeless slate keepsake etched with your beloved companion's likeness, honoring every whisker and memory in artisan-crafted stone.",
+          "Crafted from natural slate with a beautifully detailed portrait engraving, this elegant memorial plaque honors your beloved companion with timeless European craftsmanship that lasts forever."
         ],
         "features": [
-          "Crafted from premium wool felt",
-          "Playful, joy-sparking design",
+          "Crafted from premium wood",
+          "Hand-finished with heartfelt craftsmanship",
           "Available in 4 unique designs",
           "Custom-made from your pet's photo",
           "Free European shipping on orders over £50",
           "30-day happiness guarantee"
         ],
+        "visible_text": "",
+        "from_price": null
+      },
+      {
+        "product_id": "MK-MAGNET",
+        "handle": "pet-magnet",
+        "category": "Pet Memorial Magnet",
+        "l1_category": "Memorial Keepsake",
+        "pet_type": "猫狗通用",
+        "item_count": 3,
+        "files": [
+          "img-8562.webp",
+          "img-8563.webp",
+          "img-9031.webp"
+        ],
+        "image_paths": [
+          "/products-studio/apparel/img-8562.webp",
+          "/products-studio/apparel/img-8563.webp",
+          "/products-studio/apparel/img-9031.webp"
+        ],
+        "main_image": "img-8562.webp",
+        "main_image_path": "/products-studio/apparel/img-8562.webp",
+        "description": "Brighten your fridge or any metal surface with this magnet — a playful 3D tribute to your cat that's as heartwarming as it is functional. Each magnet is hand-finished with vibrant detail and made from",
+        "descriptions": [
+          "A handcrafted resin keepsake transforming your beloved companions into a lasting tribute, celebrating the unbreakable bond between dog and cat with premium European artistry.",
+          "A hand-painted pawtique keepsake capturing the unbreakable bond between a little girl and her loyal border collie, forever frozen in tender three-dimensional detail.",
+          "Hand-finished acrylic magnets printed from your pet's own photo, turning every fridge into a heartwarming gallery of the companions you hold dear.",
+          "A whimsical collection of hand-finished acrylic magnets featuring beloved feline companions, each piece capturing a cherished memory to brighten the heart of every pet lover's home.",
+          "A handcrafted resin cat companion cradling golden memory fibers beside a delicate reed vase — a keepsake that turns remembrance into a warm, scented daily ritual."
+        ],
+        "features": [
+          "Crafted from premium resin",
+          "Playful, joy-sparking design",
+          "Joyful, heartwarming design",
+          "Available in 8 unique designs",
+          "Custom-made from your pet's photo",
+          "Free European shipping on orders over £50",
+          "30-day happiness guarantee"
+        ],
+        "visible_text": "",
         "from_price": null
       }
     ]

@@ -2,11 +2,13 @@ import PageWithGallery from '@/components/configurator/PageWithGallery';
 import productsData from '../../../../products-data.json';
 
 export default function FigurinePage() {
+  // v8 schema: product_lines keyed by L1 display name
+  const products = productsData.product_lines['3D Portrait & Figurine'] || [];
   return (
     <PageWithGallery
-      slug="figurine"
+      slug="3d-portrait-figurine"
       productType="figurine"
-      products={productsData.product_lines.figurine || []}
+      products={products}
       configurator={{
         title: '3D 打印 / 陶瓷雕塑配置器',
         emoji: '🗿',

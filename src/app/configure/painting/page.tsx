@@ -2,12 +2,14 @@ import PageWithGallery from '@/components/configurator/PageWithGallery';
 import productsData from '../../../../products-data.json';
 
 export default function PaintingPage() {
+  // v8 schema: product_lines keyed by L1 display name
+  const products = productsData.product_lines['2D Portrait Art'] || [];
   return (
     <PageWithGallery
-      slug="painting"
+      slug="2d-portrait-art"
       productType="painting"
       frameColor="#8B5E3C"
-      products={productsData.product_lines.painting || []}
+      products={products}
       configurator={{
         title: '手绘油画 / 水彩肖像配置器',
         emoji: '🖼️',
