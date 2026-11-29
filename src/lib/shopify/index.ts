@@ -5,10 +5,11 @@
  * 网站产品 handle（products-data.json 里的 handle）= Shopify 商品 handle
  */
 
-// 容忍粘贴时带进来的空格、协议和结尾斜杠
-const domain = process.env.SHOPIFY_STORE_DOMAIN?.trim()
-  .replace(/^https?:\/\//i, '')
-  .replace(/\/.*$/, '');
+// 店铺域名是公开信息；环境变量里只要包含 xxx.myshopify.com 就用它，否则用默认店铺
+const DEFAULT_STORE_DOMAIN = 'pawtique-muskik8k.myshopify.com';
+const domain =
+  process.env.SHOPIFY_STORE_DOMAIN?.match(/[a-z0-9][a-z0-9-]*\.myshopify\.com/i)?.[0].toLowerCase() ??
+  DEFAULT_STORE_DOMAIN;
 const privateToken = process.env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN?.trim();
 const publicToken = process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN?.trim();
 const apiVersion = process.env.SHOPIFY_API_VERSION?.trim() || '2025-07';
