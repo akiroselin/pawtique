@@ -6,7 +6,8 @@
 
 ```bash
 # .env.local（本地）/ Vercel → Settings → Environment Variables（线上）
-SHOPIFY_STORE_DOMAIN=pawtique.myshopify.com
+# 可选，默认 pawtique-muskik8k.myshopify.com（见 src/lib/shopify/index.ts）
+SHOPIFY_STORE_DOMAIN=pawtique-muskik8k.myshopify.com
 # 推荐：私有 token（只在服务端使用）
 SHOPIFY_STOREFRONT_PRIVATE_TOKEN=xxxxxxxx
 # 或者：公开 token（两个都设时优先用私有 token）
