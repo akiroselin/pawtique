@@ -6,11 +6,18 @@
  */
 
 const domain = process.env.SHOPIFY_STORE_DOMAIN;
-const token = process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN;
+const privateToken = process.env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN;
+const publicToken = process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN;
 const apiVersion = process.env.SHOPIFY_API_VERSION || '2025-07';
 
 export function isShopifyConfigured(): boolean {
-  return Boolean(domain && token);
+  return Boolean(domain && (privateToken || publicToken));
+}
+
+function authHeaders(): Record<string, string> {
+  return privateToken
+    ? { 'Shopify-Storefront-Private-Token': privateToken }
+    : { 'X-Shopify-Storefront-Access-Token': publicToken! };
 }
 
 export interface Money {
@@ -68,13 +75,13 @@ export class ShopifyError extends Error {}
 
 async function storefront<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
   if (!isShopifyConfigured()) {
-    throw new ShopifyError('Shopify 未配置：缺少 SHOPIFY_STORE_DOMAIN / SHOPIFY_STOREFRONT_ACCESS_TOKEN');
+    throw new ShopifyError('Shopify 未配置：缺少 SHOPIFY_STORE_DOMAIN 或 Storefront token');
   }
   const res = await fetch(`https://${domain}/api/${apiVersion}/graphql.json`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'X-Shopify-Storefront-Access-Token': token!,
+      ...authHeaders(),
     },
     body: JSON.stringify({ query, variables }),
     cache: 'no-store',
