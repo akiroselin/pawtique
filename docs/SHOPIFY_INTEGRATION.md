@@ -7,16 +7,23 @@
 ```bash
 # .env.local（本地）/ Vercel → Settings → Environment Variables（线上）
 SHOPIFY_STORE_DOMAIN=pawtique.myshopify.com
+# 推荐：私有 token（只在服务端使用）
+SHOPIFY_STOREFRONT_PRIVATE_TOKEN=xxxxxxxx
+# 或者：公开 token（两个都设时优先用私有 token）
 SHOPIFY_STOREFRONT_ACCESS_TOKEN=xxxxxxxx
 # 可选，默认 2025-07
 SHOPIFY_API_VERSION=2025-07
 ```
 
-Token 获取：Shopify 后台 → 设置 → 应用和销售渠道 → 开发应用 → 创建应用 →
-配置 Storefront API 权限（至少勾选 `unauthenticated_read_product_listings`、
-`unauthenticated_write_checkouts`、`unauthenticated_read_checkouts`）→ 安装 → 复制 Storefront API access token。
+Token 获取（用 Shopify 官方的 Headless 销售渠道，不需要在 Dev Dashboard 建应用）：
 
-商品还需要发布到该应用对应的销售渠道，否则 Storefront API 查不到。
+1. Shopify App Store 搜索 **Headless**（开发者：Shopify），安装到店铺
+2. 后台 → 销售渠道 → Headless → **Create storefront**
+3. Storefront API → **Manage** 权限，至少勾选：读取商品（product listings）、读写购物车 / 结账（checkouts）
+4. 复制 **Private access token**（或 Public access token）
+5. 店铺域名：设置 → 域名，用 `xxx.myshopify.com` 那个
+
+商品还需要发布到 Headless 销售渠道（商品详情页 → 销售渠道），否则 Storefront API 查不到。
 
 未配置时网站照常运行：产品页显示「联系客服定制」，不显示购物车按钮。
 
