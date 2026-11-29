@@ -5,6 +5,7 @@ import {
   getCart,
   isShopifyConfigured,
   removeCartLine,
+  shopifyErrorCode,
   updateCartLine,
   type Cart,
   type CartAttribute,
@@ -35,7 +36,7 @@ function respond(cart: Cart | null) {
 
 function fail(err: unknown, message: string) {
   console.error(`[cart] ${message}`, err);
-  return NextResponse.json({ error: message }, { status: 502 });
+  return NextResponse.json({ error: message, code: shopifyErrorCode(err) }, { status: 502 });
 }
 
 function notConfigured() {

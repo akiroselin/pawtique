@@ -5,10 +5,13 @@
  * 网站产品 handle（products-data.json 里的 handle）= Shopify 商品 handle
  */
 
-const domain = process.env.SHOPIFY_STORE_DOMAIN;
-const privateToken = process.env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN;
-const publicToken = process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN;
-const apiVersion = process.env.SHOPIFY_API_VERSION || '2025-07';
+// 容忍粘贴时带进来的空格、协议和结尾斜杠
+const domain = process.env.SHOPIFY_STORE_DOMAIN?.trim()
+  .replace(/^https?:\/\//i, '')
+  .replace(/\/.*$/, '');
+const privateToken = process.env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN?.trim();
+const publicToken = process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN?.trim();
+const apiVersion = process.env.SHOPIFY_API_VERSION?.trim() || '2025-07';
 
 export function isShopifyConfigured(): boolean {
   return Boolean(domain && (privateToken || publicToken));
@@ -71,29 +74,52 @@ export interface CartLineInput {
   attributes?: CartAttribute[];
 }
 
-export class ShopifyError extends Error {}
+export class ShopifyError extends Error {
+  /** 不含密钥的错误类型，可以安全地返回给前端，用于排查配置问题 */
+  constructor(message: string, readonly code: string = 'SHOPIFY_ERROR') {
+    super(message);
+  }
+}
+
+type GraphQLError = { message: string; extensions?: { code?: string } };
 
 async function storefront<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
   if (!isShopifyConfigured()) {
-    throw new ShopifyError('Shopify 未配置：缺少 SHOPIFY_STORE_DOMAIN 或 Storefront token');
+    throw new ShopifyError('Shopify 未配置：缺少 SHOPIFY_STORE_DOMAIN 或 Storefront token', 'NOT_CONFIGURED');
   }
-  const res = await fetch(`https://${domain}/api/${apiVersion}/graphql.json`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...authHeaders(),
-    },
-    body: JSON.stringify({ query, variables }),
-    cache: 'no-store',
-  });
-  if (!res.ok) {
-    throw new ShopifyError(`Shopify Storefront API ${res.status}: ${await res.text()}`);
+  let res: Response;
+  try {
+    res = await fetch(`https://${domain}/api/${apiVersion}/graphql.json`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...authHeaders(),
+      },
+      body: JSON.stringify({ query, variables }),
+      cache: 'no-store',
+    });
+  } catch (err) {
+    throw new ShopifyError(`无法连接 ${domain}: ${(err as Error).message}`, 'NETWORK');
   }
-  const json = (await res.json()) as { data?: T; errors?: { message: string }[] };
-  if (json.errors?.length) {
-    throw new ShopifyError(json.errors.map((e) => e.message).join('; '));
+  const text = await res.text();
+  let json: { data?: T; errors?: GraphQLError[] } | null = null;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    // 非 JSON 响应（如 404 HTML 页面），下面按 HTTP 状态处理
   }
-  return json.data as T;
+  const errors = json?.errors ?? [];
+  if (!res.ok || errors.length) {
+    const gqlCode = errors.find((e) => e.extensions?.code)?.extensions?.code;
+    const code = [`HTTP_${res.status}`, gqlCode].filter(Boolean).join(':');
+    const detail = errors.map((e) => e.message).join('; ') || text.slice(0, 200);
+    throw new ShopifyError(`Shopify Storefront API ${res.status}: ${detail}`, code);
+  }
+  return json?.data as T;
+}
+
+export function shopifyErrorCode(err: unknown): string {
+  return err instanceof ShopifyError ? err.code : 'UNKNOWN';
 }
 
 const CART_FIELDS = `
