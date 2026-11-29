@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import CartButton from '@/components/shop/CartButton';
 
 export const metadata: Metadata = {
   title: 'PawTique · 为每一只宠物定制独一无二的纪念',
@@ -31,7 +32,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body className="bg-cream text-ink min-h-screen">{children}</body>
+      <body className="bg-cream text-ink min-h-screen">
+        {children}
+        <CartButton />
+      </body>
     </html>
   );
 }

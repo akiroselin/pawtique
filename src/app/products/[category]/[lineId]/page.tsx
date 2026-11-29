@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import productsData from '../../../../../products-data.json';
+import AddToCart from '@/components/shop/AddToCart';
 
 // kebab-case slug → L1 display name (matches keys in product_lines)
 const SLUG_TO_DISPLAY: Record<string, string> = {
@@ -126,6 +127,8 @@ export default function LineDetailPage({
               </ul>
             </div>
           )}
+
+          <AddToCart handle={line.handle} designCount={gallery.length} />
 
           <div className="flex items-center gap-3">
             <Link
