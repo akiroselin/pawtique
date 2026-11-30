@@ -30,9 +30,18 @@ Token 获取（用 Shopify 官方的 Headless 销售渠道，不需要在 Dev Da
 
 ## 商品对应规则
 
-`products-data.json` 里每个产品的 `handle` = Shopify 商品的 handle。
-例如 `/products/wearable-jewelry/pendant-necklace` 对应 Shopify handle `pendant-necklace`。
-Shopify 里找不到对应 handle 的产品，页面显示「暂未开放在线下单」。
+`products-data.json` 里每个产品的 `handle` 按下面顺序对应 Shopify 商品：
+
+1. `src/lib/shopify/handles.ts` 里的别名表（名字对不上但能明确对应的）
+2. 同名 handle
+3. 带后缀的 handle：`<handle>-lNNN`，例如 `canvas-pet-portrait` → `canvas-pet-portrait-l004`
+
+三种都找不到的产品，页面显示「暂未开放在线下单」。新增对应关系时在别名表里加一行即可。
+
+## 常见故障
+
+- 接口返回 `code: "NETWORK"`，日志里是 `Headers.append ... is an invalid header value`：token 变量里混进了换行或其他内容。代码只取第一段，但仍建议只粘贴 token 本身。
+- 点「去结账」落到 `/password`：Shopify 店铺开着密码保护（开发店无法关闭），需要选付费套餐后在 Online Store → Preferences 取消。
 
 ## 定制信息
 
