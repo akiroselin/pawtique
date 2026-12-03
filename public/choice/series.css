@@ -1,0 +1,61 @@
+.buyer-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:42px;align-items:start}
+.buyer-content{min-width:0}
+.series-sidebar{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 38px);overflow:auto;padding:38px 18px 22px 0;border-right:1px solid var(--line,#e8ece6)}
+.series-sidebar-title h2{margin:8px 0 7px;font-size:27px;letter-spacing:-.04em}
+.series-sidebar-title h2 span{font:500 20px Caveat;color:#879181;letter-spacing:0;margin-left:5px}
+.series-sidebar-title p{margin:0 0 20px;color:#929b90;font-size:11px;line-height:1.7}
+.series-sidebar-list{display:grid;gap:3px}
+.series-sidebar-item{display:grid;grid-template-columns:24px minmax(0,1fr) 14px;gap:8px;align-items:center;width:100%;padding:10px 8px;border-left:2px solid transparent;text-align:left;color:#667165;background:transparent;transition:background .18s ease,border-color .18s ease,color .18s ease}
+.series-sidebar-item:hover{background:#f7faf5;color:#303b32}
+.series-sidebar-item.selected{background:#edf1e9;border-left-color:#7e916f;color:#27332e}
+.series-sidebar-number{font:600 12px Caveat;color:#a0aa99;align-self:start;padding-top:1px}
+.series-sidebar-copy{min-width:0}
+.series-sidebar-copy b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:500;line-height:1.5}
+.series-sidebar-copy small{display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a0a99c;font-size:9px;line-height:1.4}
+.series-sidebar-item i{font:14px Caveat;color:#a3ad9c;opacity:0;transition:opacity .18s ease}
+.series-sidebar-item:hover i,.series-sidebar-item.selected i{opacity:1}
+.series-sidebar-reset{width:100%;margin-top:16px;padding:10px 9px;border:1px solid #dfe6da;color:#6e7d68;font-size:11px;text-align:left;background:#fff}
+.series-sidebar-reset:hover{background:#f7faf5}
+.series-sidebar-note{margin:42px 0 0 8px;font:500 21px/1.05 Caveat;color:#93a087;transform:rotate(-4deg)}
+.series-sidebar-note span{font:10px/1.7 'Noto Sans SC';color:#a4ad9a}
+.series-section{display:none;padding:54px 0 30px;border-top:1px solid var(--line,#e8ece6)}
+.series-heading{display:flex;justify-content:space-between;align-items:end;gap:28px}
+.series-heading h2{margin:8px 0 10px;font-size:clamp(28px,3vw,42px);letter-spacing:-.04em}
+.series-heading h2 span{font:500 24px Caveat;color:#879181;letter-spacing:0}
+.series-heading p{max-width:620px;margin:0;color:#788077;font-size:13px;line-height:1.8}
+.series-heading>button{border:0;background:transparent;color:#687460;font:500 14px Noto Sans SC;white-space:nowrap;cursor:pointer;padding:10px 0}
+.series-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px}
+.series-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:158px;padding:18px;border:1px solid #e3e8e0;background:linear-gradient(145deg,#fff 0%,#f7faf6 100%);color:#27302a;text-align:left;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,background .2s ease,color .2s ease}
+.series-card:hover,.series-card.selected{transform:translateY(-3px);background:#29332e;color:#fff;box-shadow:0 12px 28px #27332e18}
+.series-card .series-index{font:600 12px Caveat;color:#9aa796;letter-spacing:.08em}
+.series-card.selected .series-index,.series-card:hover .series-index{color:#cad5c7}
+.series-card h3{margin:12px 0 7px;font-size:16px;line-height:1.35;letter-spacing:-.02em}
+.series-card p{margin:0;color:#7e887d;font-size:11px;line-height:1.6}
+.series-card:hover p,.series-card.selected p{color:#d2dbd0}
+.series-card small{display:block;margin-top:14px;color:#a1aa9e;font-size:10px}
+.series-card .series-status{display:inline-flex;align-items:center;gap:5px;width:max-content;padding:4px 7px;border:1px solid #e0e6dc;font-size:10px;color:#788475;background:#fff}
+.series-card:hover .series-status,.series-card.selected .series-status{border-color:#738275;color:#e3ebe0;background:#344039}
+.series-card .series-status.ready:before{content:'●';color:#7f9b74;font-size:8px}
+.series-card .series-status.pending:before{content:'◌';color:#a3aa9d;font-size:12px}
+.series-card .series-status.service:before{content:'↗';color:#a8b8a2;font-size:11px}
+.series-active-note{grid-column:1/-1;margin-top:2px;padding:14px 16px;background:#f8faf7;color:#737e72;font-size:12px;line-height:1.65;border-left:2px solid #bccab7}
+.series-empty{grid-column:1/-1;min-height:150px;padding:32px;border:1px dashed #dce4da;background:#fafcf9;color:#687466;text-align:center}
+.series-empty b{display:block;color:#313a32;font-size:16px;margin-bottom:7px}
+.series-empty span{font:500 20px Caveat;color:#9aa997}
+@media(max-width:980px){.series-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1100px){.buyer-layout{grid-template-columns:190px minmax(0,1fr);gap:26px}.series-sidebar{padding-right:12px}.series-sidebar-copy b{font-size:10px}}
+@media(max-width:720px){.series-heading{display:block}.series-heading>button{margin-top:12px}.series-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.series-card{min-height:150px;padding:14px}.series-card h3{font-size:14px}}
+@media(max-width:700px){.buyer-layout{display:block}.series-sidebar{position:relative;top:auto;max-height:none;overflow:visible;padding:22px 0 15px;border-right:0;border-bottom:1px solid var(--line,#e8ece6)}.series-sidebar-title{display:flex;align-items:baseline;justify-content:space-between;gap:15px}.series-sidebar-title h2{font-size:22px;margin:0}.series-sidebar-title p{display:none}.series-sidebar-list{display:flex;gap:7px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:thin}.series-sidebar-item{flex:0 0 195px;border:1px solid #e3e8e0;border-left:1px solid #e3e8e0;padding:9px 8px}.series-sidebar-item.selected{border-color:#9caf92;background:#edf1e9}.series-sidebar-note{display:none}.series-sidebar-reset{width:auto;margin-top:9px;padding:7px 10px}.series-section{display:none}}
+@media(max-width:430px){.series-grid{grid-template-columns:1fr}.series-card{min-height:128px}}
+.series-chip{display:inline-block;max-width:150px;padding:4px 7px;border:1px solid #e1e6de;background:#f8faf7;color:#667264;font-size:10px;line-height:1.35}
+
+/* Product thumbnails must show the entire object. The base catalog rule used
+   cover/zoom, which could crop tall or wide products at the card edges. */
+.product-image{background:#fff!important;padding:14px;}
+.product-image img{object-fit:contain!important;transform:none!important;}
+.product-image:hover img{transform:none!important;}
+#viewer img{object-fit:contain!important;}
+
+/* Regular product taxonomy lives beside, but remains independent from, poetic series. */
+.regular-categories{border-top:1px solid #e8e8e8;margin-top:24px;padding-top:20px}.regular-categories-title h3{font-size:15px;font-weight:500;margin:7px 0 5px;color:#242424}.regular-categories-title h3 span{font:14px Caveat;color:#999;margin-left:5px}.regular-categories-title p{font-size:11px;color:#888;line-height:1.6;margin:0 0 12px}.regular-category-item{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;border-bottom:1px solid #eee;background:transparent;color:#555;padding:9px 0;text-align:left;font-size:12px;cursor:pointer}.regular-category-item small{font-size:10px;color:#999}.regular-category-item.selected{color:#111;font-weight:600}.regular-category-item.selected small{color:#555}@media(max-width:900px){.regular-categories{margin-top:18px;padding-top:16px}}
+.selection-focus{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;color:#6e716d;font-size:12px;letter-spacing:.04em}.selection-focus b{color:#181b19;font-size:11px;letter-spacing:.1em}.selection-focus span{padding:6px 10px;border:1px solid rgba(30,35,30,.16);border-radius:999px;background:rgba(255,255,255,.68)}.selection-focus i{font-style:normal;color:#aaa}.series-card[data-series="nature-art"] h3:after,.series-card[data-series="natural-materials"] h3:after,.series-card[data-series="nature-decor"] h3:after,.series-card[data-series="material-jewelry"] h3:after,.series-card[data-series="material-furniture"] h3:after,.series-card[data-series="handmade"] h3:after,.series-card[data-series="contemporary-art"] h3:after,.series-card[data-series="guofeng-art"] h3:after{content:'重点方向';display:inline-block;margin-left:8px;padding:4px 7px;border:1px solid rgba(42,67,52,.24);border-radius:999px;color:#56705b;font-size:10px;font-weight:500;vertical-align:middle}.series-sidebar-item[data-series="nature-art"] .series-sidebar-copy:after,.series-sidebar-item[data-series="natural-materials"] .series-sidebar-copy:after,.series-sidebar-item[data-series="nature-decor"] .series-sidebar-copy:after,.series-sidebar-item[data-series="material-jewelry"] .series-sidebar-copy:after,.series-sidebar-item[data-series="material-furniture"] .series-sidebar-copy:after,.series-sidebar-item[data-series="handmade"] .series-sidebar-copy:after,.series-sidebar-item[data-series="contemporary-art"] .series-sidebar-copy:after,.series-sidebar-item[data-series="guofeng-art"] .series-sidebar-copy:after{content:'重点方向';display:block;margin-top:3px;color:#6d806e;font-size:10px;letter-spacing:.04em}

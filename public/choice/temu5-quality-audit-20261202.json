@@ -1,0 +1,4830 @@
+{
+  "auditVersion": "strict-main-v2",
+  "date": "2026-12-02",
+  "scope": "productSet=temu5",
+  "rules": {
+    "main_no_text": true,
+    "main_no_graphic_or_collage": true,
+    "main_clean_white_background": true,
+    "main_single_subject_centered_with_margin": true,
+    "main_fully_visible": true,
+    "remove_duplicate_listing": true,
+    "preserve_assets_for_re_review": true
+  },
+  "scanned": 182,
+  "passed": 101,
+  "quarantined_before_dedupe": 81,
+  "quarantined_after_dedupe": 182,
+  "supplier_gate": {
+    "policy": "every active product needs a verified 1688 offer and at least one purchasable link",
+    "passed": 0,
+    "blocked": 207,
+    "blocked_products": [
+      {
+        "id": 102,
+        "name": "狗头造型戒指",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 104,
+        "name": "手工花朵装饰手杖",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 105,
+        "name": "兔子花朵刺绣头饰",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 107,
+        "name": "狗狗头像戒指",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 109,
+        "name": "彩虹编织宠物牵引绳",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 110,
+        "name": "毛线钩针羊驼花朵装饰品",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 111,
+        "name": "手工钩针圆形装饰盘子",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 113,
+        "name": "花卉图案装饰餐盘",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 116,
+        "name": "圣诞主题毛线围巾",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 124,
+        "name": "低多边形风格的白色狗雕塑",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 125,
+        "name": "低多边形风格的白色狗雕塑",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1001,
+        "name": "粉色花纹小茶壶",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1002,
+        "name": "黑色垂直条纹装饰条",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1003,
+        "name": "紫色垂直纹理装饰条",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1012,
+        "name": "绿色精灵帽玩偶",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1015,
+        "name": "绿色方框眼镜",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1016,
+        "name": "渐变色太阳镜",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1018,
+        "name": "绿色狗爪图案水瓶",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1021,
+        "name": "棕色纹理卡包",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1022,
+        "name": "蓝色羽毛装饰花束",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1023,
+        "name": "雕刻的螃蟹和鱼摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1027,
+        "name": "白色鹿雕塑摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1028,
+        "name": "手工编织圣诞帽挂件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1029,
+        "name": "紫色帽子和花朵编织品",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1030,
+        "name": "猫咪造型宠物猫砂盆",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1031,
+        "name": "几何造型的坐姿猎犬雕塑",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1034,
+        "name": "金色编织手持工具",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1035,
+        "name": "金色手持网状工具",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1039,
+        "name": "木柄扫帚",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1040,
+        "name": "天然材质扫帚",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1041,
+        "name": "天然材质扫帚",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1042,
+        "name": "白色鹿和猪造型摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1046,
+        "name": "粉色猪形状马桶装饰品",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1050,
+        "name": "白色小兔子造型摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1052,
+        "name": "蓝色驯鹿摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1056,
+        "name": "豹子造型陶瓷摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1057,
+        "name": "企鹅造型电子设备摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1058,
+        "name": "两只小狗玩耍的玩具",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1059,
+        "name": "泰迪熊玩偶睡觉",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1060,
+        "name": "米色小熊玩偶",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1063,
+        "name": "黑色巫师帽造型小摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1064,
+        "name": "黑色巫师帽造型小摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1065,
+        "name": "小动物造型玩偶摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1066,
+        "name": "黄色和白色小鸭子摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1067,
+        "name": "小鸭子和乌鸦造型摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1070,
+        "name": "白色小动物造型摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1071,
+        "name": "手工毛球花束",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1079,
+        "name": "马脸图案手机壳",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1082,
+        "name": "马脸图案手机壳",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1083,
+        "name": "白色小鸭子形状的刮板",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1088,
+        "name": "卡通造型袜子",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1093,
+        "name": "红色花朵花束",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1099,
+        "name": "毛线编织的小牛玩偶袜",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1106,
+        "name": "金色和青色戒指套装",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1108,
+        "name": "黄色小动物造型香薰瓶",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1111,
+        "name": "鹅造型抱枕/靠垫",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1112,
+        "name": "斑马图案动物造型连体衣",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1114,
+        "name": "小恐龙造型摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1118,
+        "name": "紫色花朵钩针编织项链",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1120,
+        "name": "木柄金属滤网漏勺",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1122,
+        "name": "白色带粉色把手的马克杯",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1124,
+        "name": "红色手套造型雕塑",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1125,
+        "name": "白色3D打印牙套/矫治器",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1127,
+        "name": "黑色羽毛装饰耳环",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1130,
+        "name": "狗狗宠物服装",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1137,
+        "name": "古典风格玻璃瓶",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1138,
+        "name": "毛球花束装饰摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1141,
+        "name": "粉色鱼摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1143,
+        "name": "紫色镜片太阳眼镜",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1148,
+        "name": "棕色羽毛梳子",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1150,
+        "name": "卡通造型袜子",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1153,
+        "name": "可爱的狐狸造型玩具",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1155,
+        "name": "黄色和绿色弯曲的抽象配件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1158,
+        "name": "多色斜挎包",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1160,
+        "name": "银色花朵造型耳夹",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1161,
+        "name": "猫咪造型吊床玩具",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1162,
+        "name": "银色几何造型耳环",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1163,
+        "name": "彩色天然石珠手链",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1164,
+        "name": "银色月亮造型手镯",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1165,
+        "name": "毛线动物挂件项链",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1166,
+        "name": "珍珠和玉石编织手链",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1167,
+        "name": "白色陶瓷抽象雕塑摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1168,
+        "name": "金色串珠手镯",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1169,
+        "name": "兔子和狐狸造型发绳",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1170,
+        "name": "紫色花朵装饰手杖",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1171,
+        "name": "红色鱼形胸针",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1172,
+        "name": "银色金属戒指/手镯",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1173,
+        "name": "银色狗狗吊坠项链",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1174,
+        "name": "珍珠花朵耳环",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1175,
+        "name": "透明水晶花朵装饰品",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1176,
+        "name": "金色龙形吊坠配底座",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1177,
+        "name": "红色纹理手镯饰品",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1179,
+        "name": "银色飞鸟造型耳饰",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1180,
+        "name": "银色飞鸟吊坠项链",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1181,
+        "name": "紫色吊坠花朵装饰品",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1182,
+        "name": "金色花朵造型项链",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 112,
+        "name": "陶土动物摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 114,
+        "name": "黑猫头犬雕塑",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 115,
+        "name": "手工毡制小精灵挂件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1005,
+        "name": "三只羊造型积木玩具",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1011,
+        "name": "猫咪头像吊坠",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1014,
+        "name": "宠物项圈",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1024,
+        "name": "鸟类插画图",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1084,
+        "name": "自然形状用具",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1089,
+        "name": "鸟形装饰品",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1090,
+        "name": "鸟形装饰品",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1107,
+        "name": "耳环",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1110,
+        "name": "宠物牵引绳扣件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1119,
+        "name": "钩针编织小包",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1132,
+        "name": "毛毡猫咪摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1139,
+        "name": "户外茶桌炉",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1140,
+        "name": "纳米喷雾机",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1142,
+        "name": "运动太阳镜",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1146,
+        "name": "现代风格边柜/展示柜",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1147,
+        "name": "天然材质刷子",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1152,
+        "name": "蓝色卡通鱼造型摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 101,
+        "name": "彩色钩针宠物项圈",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 103,
+        "name": "钩针编织项圈",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 106,
+        "name": "珍珠串饰配丝带装饰",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 108,
+        "name": "绿色毛毡花朵包",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 117,
+        "name": "猫咪造型纸巾盒",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 118,
+        "name": "米色兔子造型小雕塑",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 119,
+        "name": "低多边形鲸鱼模型",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 120,
+        "name": "两只卡通风格的狗的艺术画",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 121,
+        "name": "手工圣诞树装饰品",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 122,
+        "name": "低多边形风格的海洋艺术品",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 123,
+        "name": "低多边形风格的马模型",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1004,
+        "name": "泰迪鱼形状宠物玩具",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1006,
+        "name": "绿色圆形盆栽植物",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1007,
+        "name": "粉色毛球状手工制品",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1008,
+        "name": "白色棉质浴球或清洁用品",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1009,
+        "name": "淡蓝色毛球状装饰品",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1010,
+        "name": "便携式烧烤炉",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1013,
+        "name": "白色腰带式储物包",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1017,
+        "name": "黄色椭圆状带树的卡通图案",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1019,
+        "name": "印花休闲短裤",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1020,
+        "name": "复古风格怀表",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1025,
+        "name": "手工钩针小挂件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1026,
+        "name": "钩针编织花朵圆形装饰品",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1032,
+        "name": "竹制扫帚",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1033,
+        "name": "金色网状勺子",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1036,
+        "name": "卡通人物手持饮料的3D模型",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1037,
+        "name": "卡通人物手持饮料",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1038,
+        "name": "卡通人物手持饮品",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1043,
+        "name": "白色卡通幽灵造型摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1044,
+        "name": "白色小精灵造型摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1045,
+        "name": "白色小动物造型摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1047,
+        "name": "白色小圆球玩偶摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1048,
+        "name": "白色小动物造型摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1049,
+        "name": "白色小猫咪玩偶摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1051,
+        "name": "白色小鸭子3D模型摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1053,
+        "name": "白色驯鹿3D渲染模型",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1054,
+        "name": "现代抽象雕塑艺术品",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1055,
+        "name": "卡通形象与书籍摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1061,
+        "name": "白色兔子造型小玩偶",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1062,
+        "name": "白色兔子造型摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1068,
+        "name": "白色小动物造型摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1069,
+        "name": "白色小动物造型摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1072,
+        "name": "带花纹的陶瓷小瓶",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1073,
+        "name": "白色百合花束",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1074,
+        "name": "运动护颈支撑带",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1075,
+        "name": "红色草莓植物插画",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1076,
+        "name": "灰色小动物毛绒玩具",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1077,
+        "name": "可爱的马脸卡通图",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1078,
+        "name": "手机壳上的卡通小牛图案",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1080,
+        "name": "卡通马头手机壳",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1081,
+        "name": "手机壳上的马脸图案",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1085,
+        "name": "小熊造型的毛绒摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1086,
+        "name": "小猪造型的毛绒玩具",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1087,
+        "name": "浅绿色陶瓷花瓶",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1091,
+        "name": "棕色小鸟插画图",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1092,
+        "name": "小熊造型毛绒玩具",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1094,
+        "name": "白色雏菊花束",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1095,
+        "name": "粉色花朵特写",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1096,
+        "name": "粉色喇叭状花束",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1097,
+        "name": "粉白相间的花朵",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1098,
+        "name": "白色鸭子造型抱枕",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1100,
+        "name": "熊猫爪子造型袜子",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1101,
+        "name": "卡通粉色动物形象插画",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1102,
+        "name": "粉色卡通猪造型摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1103,
+        "name": "黄色卡通鸭子造型摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1104,
+        "name": "卡通造型的棕色动物雕塑",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1105,
+        "name": "白色百合花束",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1109,
+        "name": "粉色宠物胸背",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1113,
+        "name": "毛绒瓢虫造型玩偶",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1115,
+        "name": "美乐蒂图案针织收纳盒",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1116,
+        "name": "猫咪逗趣羽毛玩具",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1117,
+        "name": "彩色鱼形宠物玩具",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1121,
+        "name": "猫咪图案礼盒与茶杯套装",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1123,
+        "name": "竹编三层果盘架",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1126,
+        "name": "狗狗造型宠物背带",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1128,
+        "name": "彩虹编织宠物胸背",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1129,
+        "name": "印花牵引绳",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1131,
+        "name": "甜甜圈宠物窝",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1133,
+        "name": "卡通造型游泳圈玩具",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1134,
+        "name": "黑色网眼宠物胸背",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1135,
+        "name": "穿着毛衣的白色小狗",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1136,
+        "name": "宠物星形项圈",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1144,
+        "name": "低多边形海洋艺术品",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1145,
+        "name": "低多边形马模型",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1149,
+        "name": "猫咪贴纸4",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1151,
+        "name": "猫咪造型毛绒玩具集合",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1154,
+        "name": "木质钥匙扣挂件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1156,
+        "name": "香蕉回旋镖",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1157,
+        "name": "彩绘龙形装饰摆件",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1159,
+        "name": "红色草莓植物插画",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      },
+      {
+        "id": 1178,
+        "name": "银色飞鸟造型耳饰",
+        "missing": [
+          "missing_1688_supplier",
+          "missing_purchasable_link"
+        ]
+      }
+    ]
+  },
+  "duplicate_groups": [
+    {
+      "key": "天然材质扫帚",
+      "name": "天然材质扫帚",
+      "kept": 1040,
+      "removed": [
+        1041
+      ]
+    },
+    {
+      "key": "黑色巫师帽造型小摆件",
+      "name": "黑色巫师帽造型小摆件",
+      "kept": 1063,
+      "removed": [
+        1064
+      ]
+    },
+    {
+      "key": "马脸图案手机壳",
+      "name": "马脸图案手机壳",
+      "kept": 1079,
+      "removed": [
+        1082
+      ]
+    },
+    {
+      "key": "银色飞鸟造型耳饰",
+      "name": "银色飞鸟造型耳饰",
+      "kept": 1179,
+      "removed": [
+        1178
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "id": 1001,
+      "name": "粉色花纹小茶壶",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9053,
+        "corner_min": 255,
+        "sha256": "34f518e06d043aef"
+      }
+    },
+    {
+      "id": 1002,
+      "name": "黑色垂直条纹装饰条",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9435,
+        "corner_min": 255,
+        "sha256": "ef1b25ce8dcee59a"
+      }
+    },
+    {
+      "id": 1003,
+      "name": "紫色垂直纹理装饰条",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.878,
+        "corner_min": 255,
+        "sha256": "d43d57a9a58e5a03"
+      }
+    },
+    {
+      "id": 1012,
+      "name": "绿色精灵帽玩偶",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8951,
+        "corner_min": 255,
+        "sha256": "14b1a9119de3203d"
+      }
+    },
+    {
+      "id": 1015,
+      "name": "绿色方框眼镜",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9503,
+        "corner_min": 255,
+        "sha256": "f6577dc787c201b0"
+      }
+    },
+    {
+      "id": 1016,
+      "name": "渐变色太阳镜",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8803,
+        "corner_min": 255,
+        "sha256": "284a0318bbb04390"
+      }
+    },
+    {
+      "id": 1018,
+      "name": "绿色狗爪图案水瓶",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9155,
+        "corner_min": 255,
+        "sha256": "2324c64f8dde508d"
+      }
+    },
+    {
+      "id": 1021,
+      "name": "棕色纹理卡包",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8519,
+        "corner_min": 255,
+        "sha256": "6d0a53586f63d981"
+      }
+    },
+    {
+      "id": 1022,
+      "name": "蓝色羽毛装饰花束",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8444,
+        "corner_min": 255,
+        "sha256": "33ea7d9b7f4ab6d8"
+      }
+    },
+    {
+      "id": 1023,
+      "name": "雕刻的螃蟹和鱼摆件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.7868,
+        "corner_min": 255,
+        "sha256": "fb257157802c6795"
+      }
+    },
+    {
+      "id": 1027,
+      "name": "白色鹿雕塑摆件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9165,
+        "corner_min": 255,
+        "sha256": "3d55e823493d5d7a"
+      }
+    },
+    {
+      "id": 1028,
+      "name": "手工编织圣诞帽挂件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8353,
+        "corner_min": 255,
+        "sha256": "24d2730be3f0bb20"
+      }
+    },
+    {
+      "id": 1029,
+      "name": "紫色帽子和花朵编织品",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8187,
+        "corner_min": 255,
+        "sha256": "88df6f7695faa47c"
+      }
+    },
+    {
+      "id": 1030,
+      "name": "猫咪造型宠物猫砂盆",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          1000,
+          1000
+        ],
+        "white_fraction": 0.8638,
+        "corner_min": 248,
+        "sha256": "6d286807f56ff250"
+      }
+    },
+    {
+      "id": 1031,
+      "name": "几何造型的坐姿猎犬雕塑",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9256,
+        "corner_min": 255,
+        "sha256": "dd3b18f4ed5c8ce4"
+      }
+    },
+    {
+      "id": 1034,
+      "name": "金色编织手持工具",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9333,
+        "corner_min": 255,
+        "sha256": "0dc8a54c4df9c679"
+      }
+    },
+    {
+      "id": 1035,
+      "name": "金色手持网状工具",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9361,
+        "corner_min": 255,
+        "sha256": "1a5039b1b4543451"
+      }
+    },
+    {
+      "id": 1039,
+      "name": "木柄扫帚",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8517,
+        "corner_min": 255,
+        "sha256": "0c93f91f38206019"
+      }
+    },
+    {
+      "id": 1040,
+      "name": "天然材质扫帚",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.871,
+        "corner_min": 255,
+        "sha256": "17cdd5e5869bec0a"
+      }
+    },
+    {
+      "id": 1041,
+      "name": "天然材质扫帚",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8666,
+        "corner_min": 255,
+        "sha256": "f0401b1e48933a2c"
+      }
+    },
+    {
+      "id": 1042,
+      "name": "白色鹿和猪造型摆件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8776,
+        "corner_min": 255,
+        "sha256": "8dc994142eaab6a7"
+      }
+    },
+    {
+      "id": 1046,
+      "name": "粉色猪形状马桶装饰品",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8117,
+        "corner_min": 255,
+        "sha256": "f9d5690fa7eda329"
+      }
+    },
+    {
+      "id": 1050,
+      "name": "白色小兔子造型摆件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8616,
+        "corner_min": 255,
+        "sha256": "75bb8bd4a83f148f"
+      }
+    },
+    {
+      "id": 1052,
+      "name": "蓝色驯鹿摆件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8349,
+        "corner_min": 255,
+        "sha256": "37cb3521b61e5363"
+      }
+    },
+    {
+      "id": 1056,
+      "name": "豹子造型陶瓷摆件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8158,
+        "corner_min": 255,
+        "sha256": "38714fc4fdd70cab"
+      }
+    },
+    {
+      "id": 1057,
+      "name": "企鹅造型电子设备摆件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8696,
+        "corner_min": 255,
+        "sha256": "b82b71b92e38aa71"
+      }
+    },
+    {
+      "id": 1058,
+      "name": "两只小狗玩耍的玩具",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8686,
+        "corner_min": 255,
+        "sha256": "15789e4785a365a2"
+      }
+    },
+    {
+      "id": 1059,
+      "name": "泰迪熊玩偶睡觉",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8175,
+        "corner_min": 255,
+        "sha256": "1752469efc8d0f4b"
+      }
+    },
+    {
+      "id": 1060,
+      "name": "米色小熊玩偶",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.7902,
+        "corner_min": 255,
+        "sha256": "8deb56a8999d17e5"
+      }
+    },
+    {
+      "id": 1063,
+      "name": "黑色巫师帽造型小摆件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9029,
+        "corner_min": 255,
+        "sha256": "99f8f8048b49ca7a"
+      }
+    },
+    {
+      "id": 1064,
+      "name": "黑色巫师帽造型小摆件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8166,
+        "corner_min": 255,
+        "sha256": "f444ee89f46433ad"
+      }
+    },
+    {
+      "id": 1065,
+      "name": "小动物造型玩偶摆件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.906,
+        "corner_min": 255,
+        "sha256": "daa77ad774f033bb"
+      }
+    },
+    {
+      "id": 1066,
+      "name": "黄色和白色小鸭子摆件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8804,
+        "corner_min": 255,
+        "sha256": "d64f60d2016bc9b5"
+      }
+    },
+    {
+      "id": 1067,
+      "name": "小鸭子和乌鸦造型摆件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8459,
+        "corner_min": 255,
+        "sha256": "733fafe5b7ad50fa"
+      }
+    },
+    {
+      "id": 1070,
+      "name": "白色小动物造型摆件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8079,
+        "corner_min": 255,
+        "sha256": "d2746339bf05392a"
+      }
+    },
+    {
+      "id": 1071,
+      "name": "手工毛球花束",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8358,
+        "corner_min": 255,
+        "sha256": "6ea4bd404b2bc7f8"
+      }
+    },
+    {
+      "id": 1079,
+      "name": "马脸图案手机壳",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8837,
+        "corner_min": 255,
+        "sha256": "c4986cfa32f872ef"
+      }
+    },
+    {
+      "id": 1082,
+      "name": "马脸图案手机壳",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.878,
+        "corner_min": 255,
+        "sha256": "815d0105c94be994"
+      }
+    },
+    {
+      "id": 1083,
+      "name": "白色小鸭子形状的刮板",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8526,
+        "corner_min": 255,
+        "sha256": "1a53f25d080af777"
+      }
+    },
+    {
+      "id": 1088,
+      "name": "卡通造型袜子",
+      "status": "quarantined",
+      "reasons": [
+        "user_reported_overexposure_or_noncompliant_main"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9485,
+        "corner_min": 255,
+        "sha256": "77345331abe86e0d"
+      }
+    },
+    {
+      "id": 1093,
+      "name": "红色花朵花束",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8535,
+        "corner_min": 255,
+        "sha256": "06a3a29860359b85"
+      }
+    },
+    {
+      "id": 1099,
+      "name": "毛线编织的小牛玩偶袜",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          1254,
+          1254
+        ],
+        "white_fraction": 0.8762,
+        "corner_min": 253,
+        "sha256": "0b217a571017f689"
+      }
+    },
+    {
+      "id": 1106,
+      "name": "金色和青色戒指套装",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8501,
+        "corner_min": 255,
+        "sha256": "d7c06a98b76df626"
+      }
+    },
+    {
+      "id": 1108,
+      "name": "黄色小动物造型香薰瓶",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8453,
+        "corner_min": 255,
+        "sha256": "c575da32cfbb638e"
+      }
+    },
+    {
+      "id": 1111,
+      "name": "鹅造型抱枕/靠垫",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9019,
+        "corner_min": 255,
+        "sha256": "33d336bc161898b1"
+      }
+    },
+    {
+      "id": 1112,
+      "name": "斑马图案动物造型连体衣",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8576,
+        "corner_min": 255,
+        "sha256": "71e5fe9f632280a2"
+      }
+    },
+    {
+      "id": 1114,
+      "name": "小恐龙造型摆件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8653,
+        "corner_min": 255,
+        "sha256": "45c4a123a40dbf09"
+      }
+    },
+    {
+      "id": 1118,
+      "name": "紫色花朵钩针编织项链",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.7938,
+        "corner_min": 255,
+        "sha256": "76b41d343f926217"
+      }
+    },
+    {
+      "id": 1120,
+      "name": "木柄金属滤网漏勺",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8136,
+        "corner_min": 255,
+        "sha256": "6d5c141eff6d4d86"
+      }
+    },
+    {
+      "id": 1122,
+      "name": "白色带粉色把手的马克杯",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8553,
+        "corner_min": 255,
+        "sha256": "f1a362c5ee569ee1"
+      }
+    },
+    {
+      "id": 1124,
+      "name": "红色手套造型雕塑",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8728,
+        "corner_min": 255,
+        "sha256": "702e3d71ea46749f"
+      }
+    },
+    {
+      "id": 1125,
+      "name": "白色3D打印牙套/矫治器",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.809,
+        "corner_min": 255,
+        "sha256": "ce285abfc626d9b8"
+      }
+    },
+    {
+      "id": 1127,
+      "name": "黑色羽毛装饰耳环",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8824,
+        "corner_min": 255,
+        "sha256": "b75d68039db3615c"
+      }
+    },
+    {
+      "id": 1130,
+      "name": "狗狗宠物服装",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          1000,
+          1000
+        ],
+        "white_fraction": 0.7769,
+        "corner_min": 248,
+        "sha256": "0efb985810bfb6e2"
+      }
+    },
+    {
+      "id": 1137,
+      "name": "古典风格玻璃瓶",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9107,
+        "corner_min": 255,
+        "sha256": "eced2f87c4416dd1"
+      }
+    },
+    {
+      "id": 1138,
+      "name": "毛球花束装饰摆件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8178,
+        "corner_min": 255,
+        "sha256": "0a659a8b86a4985c"
+      }
+    },
+    {
+      "id": 1141,
+      "name": "粉色鱼摆件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.802,
+        "corner_min": 255,
+        "sha256": "94a67f7175cab302"
+      }
+    },
+    {
+      "id": 1143,
+      "name": "紫色镜片太阳眼镜",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9181,
+        "corner_min": 255,
+        "sha256": "4caf691332aa073d"
+      }
+    },
+    {
+      "id": 1148,
+      "name": "棕色羽毛梳子",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.806,
+        "corner_min": 255,
+        "sha256": "f3c9996f0ae46045"
+      }
+    },
+    {
+      "id": 1150,
+      "name": "卡通造型袜子",
+      "status": "quarantined",
+      "reasons": [
+        "user_reported_overexposure_or_noncompliant_main"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9485,
+        "corner_min": 255,
+        "sha256": "77345331abe86e0d"
+      }
+    },
+    {
+      "id": 1153,
+      "name": "可爱的狐狸造型玩具",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8351,
+        "corner_min": 255,
+        "sha256": "2ceee77cc0546a21"
+      }
+    },
+    {
+      "id": 1155,
+      "name": "黄色和绿色弯曲的抽象配件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8421,
+        "corner_min": 255,
+        "sha256": "91990578b20bb236"
+      }
+    },
+    {
+      "id": 1158,
+      "name": "多色斜挎包",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8698,
+        "corner_min": 255,
+        "sha256": "a4b3e28edbd2f1e9"
+      }
+    },
+    {
+      "id": 1160,
+      "name": "银色花朵造型耳夹",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8553,
+        "corner_min": 255,
+        "sha256": "0308360600c7ebc3"
+      }
+    },
+    {
+      "id": 1161,
+      "name": "猫咪造型吊床玩具",
+      "status": "quarantined",
+      "reasons": [
+        "main_scene_background"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          1000,
+          1000
+        ],
+        "white_fraction": 0.1617,
+        "corner_min": 248,
+        "sha256": "425b2c54f65157a1"
+      }
+    },
+    {
+      "id": 1162,
+      "name": "银色几何造型耳环",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9299,
+        "corner_min": 255,
+        "sha256": "7387039ae3a88246"
+      }
+    },
+    {
+      "id": 1163,
+      "name": "彩色天然石珠手链",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.7963,
+        "corner_min": 255,
+        "sha256": "8d0cb14212f081e0"
+      }
+    },
+    {
+      "id": 1164,
+      "name": "银色月亮造型手镯",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.906,
+        "corner_min": 255,
+        "sha256": "e0fc9ffc8bd9c4b8"
+      }
+    },
+    {
+      "id": 1165,
+      "name": "毛线动物挂件项链",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8872,
+        "corner_min": 255,
+        "sha256": "0460a83d3f8ec2b8"
+      }
+    },
+    {
+      "id": 1166,
+      "name": "珍珠和玉石编织手链",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8618,
+        "corner_min": 255,
+        "sha256": "8e3e07e859617de9"
+      }
+    },
+    {
+      "id": 1167,
+      "name": "白色陶瓷抽象雕塑摆件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9334,
+        "corner_min": 255,
+        "sha256": "65ecee3aa3570f6d"
+      }
+    },
+    {
+      "id": 1168,
+      "name": "金色串珠手镯",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8781,
+        "corner_min": 255,
+        "sha256": "83b83ca75199bfa3"
+      }
+    },
+    {
+      "id": 1169,
+      "name": "兔子和狐狸造型发绳",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8023,
+        "corner_min": 255,
+        "sha256": "891352ae906b87d4"
+      }
+    },
+    {
+      "id": 1170,
+      "name": "紫色花朵装饰手杖",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8617,
+        "corner_min": 255,
+        "sha256": "84cd6123d6a4142d"
+      }
+    },
+    {
+      "id": 1171,
+      "name": "红色鱼形胸针",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8487,
+        "corner_min": 255,
+        "sha256": "e32a895c9d902cfb"
+      }
+    },
+    {
+      "id": 1172,
+      "name": "银色金属戒指/手镯",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8104,
+        "corner_min": 255,
+        "sha256": "d3ce69a6458b7660"
+      }
+    },
+    {
+      "id": 1173,
+      "name": "银色狗狗吊坠项链",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.931,
+        "corner_min": 255,
+        "sha256": "e4b780cd4ab4bd71"
+      }
+    },
+    {
+      "id": 1174,
+      "name": "珍珠花朵耳环",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8063,
+        "corner_min": 255,
+        "sha256": "6933a1d2d1c6fc18"
+      }
+    },
+    {
+      "id": 1175,
+      "name": "透明水晶花朵装饰品",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8373,
+        "corner_min": 255,
+        "sha256": "61830ce9df76ee01"
+      }
+    },
+    {
+      "id": 1176,
+      "name": "金色龙形吊坠配底座",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.7957,
+        "corner_min": 255,
+        "sha256": "7987ba69bff9c572"
+      }
+    },
+    {
+      "id": 1177,
+      "name": "红色纹理手镯饰品",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8479,
+        "corner_min": 255,
+        "sha256": "5049a819de1c6eaa"
+      }
+    },
+    {
+      "id": 1179,
+      "name": "银色飞鸟造型耳饰",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.911,
+        "corner_min": 255,
+        "sha256": "f96298b391915fa6"
+      }
+    },
+    {
+      "id": 1180,
+      "name": "银色飞鸟吊坠项链",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8438,
+        "corner_min": 255,
+        "sha256": "a7719c36226f9265"
+      }
+    },
+    {
+      "id": 1181,
+      "name": "紫色吊坠花朵装饰品",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8848,
+        "corner_min": 255,
+        "sha256": "0668ae56339cbac6"
+      }
+    },
+    {
+      "id": 1182,
+      "name": "金色花朵造型项链",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8662,
+        "corner_min": 255,
+        "sha256": "de22330e7369414f"
+      }
+    },
+    {
+      "id": 1005,
+      "name": "三只羊造型积木玩具",
+      "status": "quarantined",
+      "reasons": [
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.7972,
+        "corner_min": 255,
+        "sha256": "4899e3ce2a8c1ab5"
+      }
+    },
+    {
+      "id": 1011,
+      "name": "猫咪头像吊坠",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9546,
+        "corner_min": 255,
+        "sha256": "e233b3914ee9d1cf"
+      }
+    },
+    {
+      "id": 1014,
+      "name": "宠物项圈",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          1000,
+          1000
+        ],
+        "white_fraction": 0.8406,
+        "corner_min": 248,
+        "sha256": "5ea897c9b2a2e997"
+      }
+    },
+    {
+      "id": 1024,
+      "name": "鸟类插画图",
+      "status": "quarantined",
+      "reasons": [
+        "bird_graphic_or_duplicate_listing",
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9207,
+        "corner_min": 255,
+        "sha256": "33a0b75368f3eff5"
+      }
+    },
+    {
+      "id": 1084,
+      "name": "自然形状用具",
+      "status": "quarantined",
+      "reasons": [
+        "misclassified_natural_shape_utensil"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9017,
+        "corner_min": 255,
+        "sha256": "33f6fd3d47fec096"
+      }
+    },
+    {
+      "id": 1089,
+      "name": "鸟形装饰品",
+      "status": "quarantined",
+      "reasons": [
+        "bird_graphic_or_duplicate_listing",
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.955,
+        "corner_min": 255,
+        "sha256": "0cdceb9aa44c8cd4"
+      }
+    },
+    {
+      "id": 1090,
+      "name": "鸟形装饰品",
+      "status": "quarantined",
+      "reasons": [
+        "bird_graphic_or_duplicate_listing",
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.955,
+        "corner_min": 255,
+        "sha256": "b070d45d28e7977a"
+      }
+    },
+    {
+      "id": 1107,
+      "name": "耳环",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9353,
+        "corner_min": 255,
+        "sha256": "12fc30c5de59bd3f"
+      }
+    },
+    {
+      "id": 1110,
+      "name": "宠物牵引绳扣件",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          1000,
+          1000
+        ],
+        "white_fraction": 0.8237,
+        "corner_min": 248,
+        "sha256": "21cd359286896bc4"
+      }
+    },
+    {
+      "id": 1119,
+      "name": "钩针编织小包",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8335,
+        "corner_min": 255,
+        "sha256": "955739f4910ad845"
+      }
+    },
+    {
+      "id": 1132,
+      "name": "毛毡猫咪摆件",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_multiple_products"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8649,
+        "corner_min": 255,
+        "sha256": "3fe33be540e84433"
+      }
+    },
+    {
+      "id": 1139,
+      "name": "户外茶桌炉",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8758,
+        "corner_min": 255,
+        "sha256": "50de43926bf0e9f4"
+      }
+    },
+    {
+      "id": 1140,
+      "name": "纳米喷雾机",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8493,
+        "corner_min": 255,
+        "sha256": "02e02db68b922cdf"
+      }
+    },
+    {
+      "id": 1142,
+      "name": "运动太阳镜",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8997,
+        "corner_min": 255,
+        "sha256": "1ce3463121ce07ae"
+      }
+    },
+    {
+      "id": 1146,
+      "name": "现代风格边柜/展示柜",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8164,
+        "corner_min": 255,
+        "sha256": "965963e2e73b9556"
+      }
+    },
+    {
+      "id": 1147,
+      "name": "天然材质刷子",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9601,
+        "corner_min": 255,
+        "sha256": "f81f089bd70d02d1"
+      }
+    },
+    {
+      "id": 1152,
+      "name": "蓝色卡通鱼造型摆件",
+      "status": "quarantined",
+      "reasons": [
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9222,
+        "corner_min": 255,
+        "sha256": "9d0822e84ed874e8"
+      }
+    },
+    {
+      "id": 1004,
+      "name": "泰迪鱼形状宠物玩具",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          1000,
+          1000
+        ],
+        "white_fraction": 0.8923,
+        "corner_min": 248,
+        "sha256": "74cfea85b4cf7b6b"
+      }
+    },
+    {
+      "id": 1006,
+      "name": "绿色圆形盆栽植物",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9083,
+        "corner_min": 255,
+        "sha256": "b1d40d4c337f6260"
+      }
+    },
+    {
+      "id": 1007,
+      "name": "粉色毛球状手工制品",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8997,
+        "corner_min": 255,
+        "sha256": "b07210337df442fe"
+      }
+    },
+    {
+      "id": 1008,
+      "name": "白色棉质浴球或清洁用品",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9134,
+        "corner_min": 255,
+        "sha256": "5dd374587d11445a"
+      }
+    },
+    {
+      "id": 1009,
+      "name": "淡蓝色毛球状装饰品",
+      "status": "quarantined",
+      "reasons": [
+        "main_background_not_clean_white",
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9026,
+        "corner_min": 255,
+        "sha256": "2acf3a88c5862f04"
+      }
+    },
+    {
+      "id": 1010,
+      "name": "便携式烧烤炉",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8094,
+        "corner_min": 255,
+        "sha256": "f0531c106d536f49"
+      }
+    },
+    {
+      "id": 1013,
+      "name": "白色腰带式储物包",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.857,
+        "corner_min": 255,
+        "sha256": "9e0f356dc4b993d2"
+      }
+    },
+    {
+      "id": 1017,
+      "name": "黄色椭圆状带树的卡通图案",
+      "status": "quarantined",
+      "reasons": [
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8432,
+        "corner_min": 255,
+        "sha256": "e61326b415acbeab"
+      }
+    },
+    {
+      "id": 1019,
+      "name": "印花休闲短裤",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8072,
+        "corner_min": 255,
+        "sha256": "c77a4bda3183fa7c"
+      }
+    },
+    {
+      "id": 1020,
+      "name": "复古风格怀表",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8178,
+        "corner_min": 255,
+        "sha256": "dad04296269a1ea4"
+      }
+    },
+    {
+      "id": 1025,
+      "name": "手工钩针小挂件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8922,
+        "corner_min": 255,
+        "sha256": "2860496afe258c2a"
+      }
+    },
+    {
+      "id": 1026,
+      "name": "钩针编织花朵圆形装饰品",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8472,
+        "corner_min": 255,
+        "sha256": "8f86ac97648d6885"
+      }
+    },
+    {
+      "id": 1032,
+      "name": "竹制扫帚",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9414,
+        "corner_min": 255,
+        "sha256": "5a85ca9d3ab1d11c"
+      }
+    },
+    {
+      "id": 1033,
+      "name": "金色网状勺子",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9011,
+        "corner_min": 255,
+        "sha256": "6b51afad972d419f"
+      }
+    },
+    {
+      "id": 1036,
+      "name": "卡通人物手持饮料的3D模型",
+      "status": "quarantined",
+      "reasons": [
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.7889,
+        "corner_min": 255,
+        "sha256": "13dfa92bccd6d186"
+      }
+    },
+    {
+      "id": 1037,
+      "name": "卡通人物手持饮料",
+      "status": "quarantined",
+      "reasons": [
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8408,
+        "corner_min": 255,
+        "sha256": "ad1d0a824384aeb4"
+      }
+    },
+    {
+      "id": 1038,
+      "name": "卡通人物手持饮品",
+      "status": "quarantined",
+      "reasons": [
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8462,
+        "corner_min": 255,
+        "sha256": "a8b048f2cf9eadc8"
+      }
+    },
+    {
+      "id": 1043,
+      "name": "白色卡通幽灵造型摆件",
+      "status": "quarantined",
+      "reasons": [
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8325,
+        "corner_min": 255,
+        "sha256": "f245f46cfd2eaef7"
+      }
+    },
+    {
+      "id": 1044,
+      "name": "白色小精灵造型摆件",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_multiple_products",
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.7815,
+        "corner_min": 255,
+        "sha256": "1c6c81a104b420e4"
+      }
+    },
+    {
+      "id": 1045,
+      "name": "白色小动物造型摆件",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_multiple_products"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8995,
+        "corner_min": 255,
+        "sha256": "abeeea1cb61425dc"
+      }
+    },
+    {
+      "id": 1047,
+      "name": "白色小圆球玩偶摆件",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_multiple_products"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.857,
+        "corner_min": 255,
+        "sha256": "3867a1199c60db37"
+      }
+    },
+    {
+      "id": 1048,
+      "name": "白色小动物造型摆件",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_multiple_products"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8861,
+        "corner_min": 255,
+        "sha256": "cc893c96a6c4d9c9"
+      }
+    },
+    {
+      "id": 1049,
+      "name": "白色小猫咪玩偶摆件",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_multiple_products",
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8319,
+        "corner_min": 255,
+        "sha256": "e9249c513916a9ab"
+      }
+    },
+    {
+      "id": 1051,
+      "name": "白色小鸭子3D模型摆件",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_multiple_products",
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.7794,
+        "corner_min": 255,
+        "sha256": "e3d90227b25e5e67"
+      }
+    },
+    {
+      "id": 1053,
+      "name": "白色驯鹿3D渲染模型",
+      "status": "quarantined",
+      "reasons": [
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.84,
+        "corner_min": 255,
+        "sha256": "c045028454196a12"
+      }
+    },
+    {
+      "id": 1054,
+      "name": "现代抽象雕塑艺术品",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9119,
+        "corner_min": 255,
+        "sha256": "6875b35efbce9f8d"
+      }
+    },
+    {
+      "id": 1055,
+      "name": "卡通形象与书籍摆件",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text",
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.839,
+        "corner_min": 255,
+        "sha256": "c7c15f6e7fc4cb92"
+      }
+    },
+    {
+      "id": 1061,
+      "name": "白色兔子造型小玩偶",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_multiple_products"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8041,
+        "corner_min": 255,
+        "sha256": "f54938166cc8f9b5"
+      }
+    },
+    {
+      "id": 1062,
+      "name": "白色兔子造型摆件",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_multiple_products"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8447,
+        "corner_min": 255,
+        "sha256": "ddc1bbb7a152cb9e"
+      }
+    },
+    {
+      "id": 1068,
+      "name": "白色小动物造型摆件",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_multiple_products"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8923,
+        "corner_min": 255,
+        "sha256": "1a6f3b337edea857"
+      }
+    },
+    {
+      "id": 1069,
+      "name": "白色小动物造型摆件",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_multiple_products"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9057,
+        "corner_min": 255,
+        "sha256": "ce03c95e26f564e0"
+      }
+    },
+    {
+      "id": 1072,
+      "name": "带花纹的陶瓷小瓶",
+      "status": "quarantined",
+      "reasons": [
+        "main_background_not_clean_white",
+        "main_contains_text",
+        "user_reported_overexposure_or_noncompliant_main"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8667,
+        "corner_min": 255,
+        "sha256": "915c38731f2d337f"
+      }
+    },
+    {
+      "id": 1073,
+      "name": "白色百合花束",
+      "status": "quarantined",
+      "reasons": [
+        "main_background_not_clean_white",
+        "main_subject_cropped_or_missing",
+        "main_subject_not_centered_with_margin",
+        "user_reported_overexposure_or_noncompliant_main"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8019,
+        "corner_min": 255,
+        "sha256": "f2562e045475b7cd"
+      }
+    },
+    {
+      "id": 1074,
+      "name": "运动护颈支撑带",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8058,
+        "corner_min": 255,
+        "sha256": "269f9f89ee90c702"
+      }
+    },
+    {
+      "id": 1075,
+      "name": "红色草莓植物插画",
+      "status": "quarantined",
+      "reasons": [
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8937,
+        "corner_min": 255,
+        "sha256": "57714dfca022ed3a"
+      }
+    },
+    {
+      "id": 1076,
+      "name": "灰色小动物毛绒玩具",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9537,
+        "corner_min": 255,
+        "sha256": "2e0bfb54fda6c5dc"
+      }
+    },
+    {
+      "id": 1077,
+      "name": "可爱的马脸卡通图",
+      "status": "quarantined",
+      "reasons": [
+        "main_is_graphic_or_collage",
+        "user_reported_overexposure_or_noncompliant_main"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9667,
+        "corner_min": 255,
+        "sha256": "40e2b9b49df5ba84"
+      }
+    },
+    {
+      "id": 1078,
+      "name": "手机壳上的卡通小牛图案",
+      "status": "quarantined",
+      "reasons": [
+        "main_is_graphic_or_collage",
+        "user_reported_overexposure_or_noncompliant_main"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.939,
+        "corner_min": 255,
+        "sha256": "e8230d5119d8171e"
+      }
+    },
+    {
+      "id": 1080,
+      "name": "卡通马头手机壳",
+      "status": "quarantined",
+      "reasons": [
+        "main_is_graphic_or_collage",
+        "user_reported_overexposure_or_noncompliant_main"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9692,
+        "corner_min": 255,
+        "sha256": "fd3a80ef04f9ec09"
+      }
+    },
+    {
+      "id": 1081,
+      "name": "手机壳上的马脸图案",
+      "status": "quarantined",
+      "reasons": [
+        "main_is_graphic_or_collage",
+        "user_reported_overexposure_or_noncompliant_main"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9391,
+        "corner_min": 255,
+        "sha256": "70d283f4089f598e"
+      }
+    },
+    {
+      "id": 1085,
+      "name": "小熊造型的毛绒摆件",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text",
+        "main_is_graphic_or_collage",
+        "user_reported_overexposure_or_noncompliant_main"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9678,
+        "corner_min": 255,
+        "sha256": "72f1f32f1f8298ca"
+      }
+    },
+    {
+      "id": 1086,
+      "name": "小猪造型的毛绒玩具",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          1254,
+          1254
+        ],
+        "white_fraction": 0.6415,
+        "corner_min": 254,
+        "sha256": "6d1681d97b111b2d"
+      }
+    },
+    {
+      "id": 1087,
+      "name": "浅绿色陶瓷花瓶",
+      "status": "quarantined",
+      "reasons": [
+        "main_background_not_clean_white",
+        "main_contains_text",
+        "user_reported_overexposure_or_noncompliant_main"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9685,
+        "corner_min": 255,
+        "sha256": "b72d3eb5935c711f"
+      }
+    },
+    {
+      "id": 1091,
+      "name": "棕色小鸟插画图",
+      "status": "quarantined",
+      "reasons": [
+        "bird_graphic_or_duplicate_listing",
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9554,
+        "corner_min": 255,
+        "sha256": "1072191b5c9732da"
+      }
+    },
+    {
+      "id": 1092,
+      "name": "小熊造型毛绒玩具",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text",
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.7957,
+        "corner_min": 255,
+        "sha256": "5dbf77ab423f8ce5"
+      }
+    },
+    {
+      "id": 1094,
+      "name": "白色雏菊花束",
+      "status": "quarantined",
+      "reasons": [
+        "main_background_not_clean_white",
+        "main_contains_text",
+        "user_reported_overexposure_or_noncompliant_main"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8706,
+        "corner_min": 255,
+        "sha256": "3bf8ed1dde1c88c7"
+      }
+    },
+    {
+      "id": 1095,
+      "name": "粉色花朵特写",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.7979,
+        "corner_min": 255,
+        "sha256": "e4296d0f06f668d3"
+      }
+    },
+    {
+      "id": 1096,
+      "name": "粉色喇叭状花束",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text",
+        "user_reported_overexposure_or_noncompliant_main"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8129,
+        "corner_min": 255,
+        "sha256": "ef382aa7fd35b65b"
+      }
+    },
+    {
+      "id": 1097,
+      "name": "粉白相间的花朵",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8632,
+        "corner_min": 255,
+        "sha256": "56c8023bf7f5b95e"
+      }
+    },
+    {
+      "id": 1098,
+      "name": "白色鸭子造型抱枕",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9929,
+        "corner_min": 255,
+        "sha256": "33abfab8fd45a0da"
+      }
+    },
+    {
+      "id": 1100,
+      "name": "熊猫爪子造型袜子",
+      "status": "quarantined",
+      "reasons": [
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          1254,
+          1254
+        ],
+        "white_fraction": 0.7622,
+        "corner_min": 254,
+        "sha256": "bd24532278f5374d"
+      }
+    },
+    {
+      "id": 1101,
+      "name": "卡通粉色动物形象插画",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text",
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8623,
+        "corner_min": 255,
+        "sha256": "c54d5b9bfe3c3edd"
+      }
+    },
+    {
+      "id": 1102,
+      "name": "粉色卡通猪造型摆件",
+      "status": "quarantined",
+      "reasons": [
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8531,
+        "corner_min": 255,
+        "sha256": "a51f4cce7c375bff"
+      }
+    },
+    {
+      "id": 1103,
+      "name": "黄色卡通鸭子造型摆件",
+      "status": "quarantined",
+      "reasons": [
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8462,
+        "corner_min": 255,
+        "sha256": "25c8ca05ac965dfb"
+      }
+    },
+    {
+      "id": 1104,
+      "name": "卡通造型的棕色动物雕塑",
+      "status": "quarantined",
+      "reasons": [
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8142,
+        "corner_min": 255,
+        "sha256": "7855c5aab23d1540"
+      }
+    },
+    {
+      "id": 1105,
+      "name": "白色百合花束",
+      "status": "quarantined",
+      "reasons": [
+        "main_background_not_clean_white",
+        "main_subject_cropped_or_missing",
+        "main_subject_not_centered_with_margin",
+        "user_reported_overexposure_or_noncompliant_main"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9171,
+        "corner_min": 255,
+        "sha256": "2a64219374533a70"
+      }
+    },
+    {
+      "id": 1109,
+      "name": "粉色宠物胸背",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          1000,
+          1000
+        ],
+        "white_fraction": 0.8766,
+        "corner_min": 248,
+        "sha256": "480de61f4ecd90b2"
+      }
+    },
+    {
+      "id": 1113,
+      "name": "毛绒瓢虫造型玩偶",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8571,
+        "corner_min": 255,
+        "sha256": "7f00a1e94d935e8c"
+      }
+    },
+    {
+      "id": 1115,
+      "name": "美乐蒂图案针织收纳盒",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8347,
+        "corner_min": 255,
+        "sha256": "55351c25e54d20b7"
+      }
+    },
+    {
+      "id": 1116,
+      "name": "猫咪逗趣羽毛玩具",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          1000,
+          1000
+        ],
+        "white_fraction": 0.8355,
+        "corner_min": 248,
+        "sha256": "e32d2dbb8b35dd67"
+      }
+    },
+    {
+      "id": 1117,
+      "name": "彩色鱼形宠物玩具",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          1000,
+          1000
+        ],
+        "white_fraction": 0.911,
+        "corner_min": 248,
+        "sha256": "8c48dca41d282667"
+      }
+    },
+    {
+      "id": 1121,
+      "name": "猫咪图案礼盒与茶杯套装",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8419,
+        "corner_min": 255,
+        "sha256": "6f6eb92b5590d985"
+      }
+    },
+    {
+      "id": 1123,
+      "name": "竹编三层果盘架",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8134,
+        "corner_min": 255,
+        "sha256": "00ebd250946ba9ca"
+      }
+    },
+    {
+      "id": 1126,
+      "name": "狗狗造型宠物背带",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          1000,
+          1000
+        ],
+        "white_fraction": 0.8512,
+        "corner_min": 248,
+        "sha256": "06b27b06586bcf0f"
+      }
+    },
+    {
+      "id": 1128,
+      "name": "彩虹编织宠物胸背",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          1000,
+          1000
+        ],
+        "white_fraction": 0.7835,
+        "corner_min": 248,
+        "sha256": "8bada54cdda3824f"
+      }
+    },
+    {
+      "id": 1129,
+      "name": "印花牵引绳",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          1000,
+          1000
+        ],
+        "white_fraction": 0.8933,
+        "corner_min": 248,
+        "sha256": "5748c65f16e36ed0"
+      }
+    },
+    {
+      "id": 1131,
+      "name": "甜甜圈宠物窝",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text",
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          1000,
+          1000
+        ],
+        "white_fraction": 0.8181,
+        "corner_min": 248,
+        "sha256": "e9b67736fb78b519"
+      }
+    },
+    {
+      "id": 1133,
+      "name": "卡通造型游泳圈玩具",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          1000,
+          1000
+        ],
+        "white_fraction": 0.8263,
+        "corner_min": 248,
+        "sha256": "64624c472f29ac1b"
+      }
+    },
+    {
+      "id": 1134,
+      "name": "黑色网眼宠物胸背",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          1000,
+          1000
+        ],
+        "white_fraction": 0.3567,
+        "corner_min": 248,
+        "sha256": "c7e606c589bbbeee"
+      }
+    },
+    {
+      "id": 1135,
+      "name": "穿着毛衣的白色小狗",
+      "status": "quarantined",
+      "reasons": [
+        "main_scene_background"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          1000,
+          1000
+        ],
+        "white_fraction": 0.174,
+        "corner_min": 248,
+        "sha256": "ae3e5489cc7264bf"
+      }
+    },
+    {
+      "id": 1136,
+      "name": "宠物星形项圈",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          1000,
+          1000
+        ],
+        "white_fraction": 0.7956,
+        "corner_min": 248,
+        "sha256": "761ae19e4f0d4f88"
+      }
+    },
+    {
+      "id": 1144,
+      "name": "低多边形海洋艺术品",
+      "status": "quarantined",
+      "reasons": [
+        "main_background_not_clean_white",
+        "main_contains_text",
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8144,
+        "corner_min": 255,
+        "sha256": "b34f683e67d294da"
+      }
+    },
+    {
+      "id": 1145,
+      "name": "低多边形马模型",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text",
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8083,
+        "corner_min": 255,
+        "sha256": "9a1addfa9be49c10"
+      }
+    },
+    {
+      "id": 1149,
+      "name": "猫咪贴纸4",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_multiple_products",
+        "main_subject_cropped_or_missing",
+        "vision_low_confidence"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9852,
+        "corner_min": 255,
+        "sha256": "c09d84bf5e525371"
+      }
+    },
+    {
+      "id": 1151,
+      "name": "猫咪造型毛绒玩具集合",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_multiple_products",
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8044,
+        "corner_min": 255,
+        "sha256": "5f50a2eca2c3f1be"
+      }
+    },
+    {
+      "id": 1154,
+      "name": "木质钥匙扣挂件",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_text"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8933,
+        "corner_min": 255,
+        "sha256": "1d635da852be550e"
+      }
+    },
+    {
+      "id": 1156,
+      "name": "香蕉回旋镖",
+      "status": "quarantined",
+      "reasons": [
+        "main_contains_multiple_products",
+        "main_contains_text",
+        "vision_low_confidence"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9893,
+        "corner_min": 255,
+        "sha256": "4fb5a1173250336b"
+      }
+    },
+    {
+      "id": 1157,
+      "name": "彩绘龙形装饰摆件",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8622,
+        "corner_min": 255,
+        "sha256": "f6191a8ec818c813"
+      }
+    },
+    {
+      "id": 1159,
+      "name": "红色草莓植物插画",
+      "status": "quarantined",
+      "reasons": [
+        "main_is_graphic_or_collage"
+      ],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.8937,
+        "corner_min": 255,
+        "sha256": "57714dfca022ed3a"
+      }
+    },
+    {
+      "id": 1178,
+      "name": "银色飞鸟造型耳饰",
+      "status": "passed",
+      "reasons": [],
+      "main": {
+        "exists": true,
+        "size": [
+          640,
+          640
+        ],
+        "white_fraction": 0.9317,
+        "corner_min": 255,
+        "sha256": "1201d2e87bd931a6"
+      }
+    }
+  ]
+}

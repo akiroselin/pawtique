@@ -1,0 +1,82 @@
+{
+  "reportVersion": "choice-compliant-publish-v1",
+  "date": "2026-12-02",
+  "scope": "/Users/muwusah/Downloads/同步空间/TEMU/产品-前台类目",
+  "catalogTotal": 207,
+  "temu5Scanned": 182,
+  "temu5ImagePassedBeforeDedupe": 101,
+  "temu5ImageEligibleAfterDuplicateQuarantine": 97,
+  "exactSourcePath1688Matches": [
+    {
+      "id": 1022,
+      "name": "蓝色羽毛装饰花束",
+      "sourcePath": "Home & Kitchen/Home Decor Products/reclassified__category_recheck_flower_vase_arrangement",
+      "1688_url": "https://detail.1688.com/offer/870328822446.html",
+      "supplierMetadataPresent": false,
+      "purchaseLinks": [],
+      "supplierGate": "blocked"
+    },
+    {
+      "id": 1027,
+      "name": "白色鹿雕塑摆件",
+      "sourcePath": "Home & Kitchen/Home Decor Products/recovered__all_origin_batch6_042_bird_decor",
+      "1688_url": "https://detail.1688.com/offer/769494702990.html",
+      "supplierMetadataPresent": false,
+      "purchaseLinks": [],
+      "supplierGate": "blocked"
+    },
+    {
+      "id": 1029,
+      "name": "紫色帽子和花朵编织品",
+      "sourcePath": "Home & Kitchen/Home Decor Products/recovered__category_recheck_002_crochet_flower_blanket",
+      "1688_url": "https://detail.1688.com/offer/1037337420003.html",
+      "supplierMetadataPresent": false,
+      "purchaseLinks": [],
+      "supplierGate": "blocked"
+    },
+    {
+      "id": 1030,
+      "name": "猫咪造型宠物猫砂盆",
+      "sourcePath": "Home & Kitchen/Home Decor Products/recovered__global_review_009_Toys & Games_Stuffed Animals & Plush Toys_自然形状用具__0936_cat_incense_holder",
+      "1688_url": "https://detail.1688.com/offer/966025349731.html",
+      "supplierMetadataPresent": false,
+      "purchaseLinks": [],
+      "supplierGate": "blocked"
+    },
+    {
+      "id": 1024,
+      "name": "鸟类插画图",
+      "sourcePath": "Home & Kitchen/Home Decor Products/recovered__all_origin_batch10_002_bird_decor",
+      "1688_url": "https://detail.1688.com/offer/1015398268072.html",
+      "supplierMetadataPresent": false,
+      "purchaseLinks": [],
+      "supplierGate": "blocked"
+    },
+    {
+      "id": 121,
+      "name": "手工圣诞树装饰品",
+      "sourcePath": "Home & Kitchen/Wall Art/手工__0745",
+      "1688_url": "https://detail.1688.com/offer/1069098987546.html",
+      "supplierMetadataPresent": false,
+      "purchaseLinks": [],
+      "supplierGate": "blocked"
+    },
+    {
+      "id": 1026,
+      "name": "钩针编织花朵圆形装饰品",
+      "sourcePath": "Home & Kitchen/Home Decor Products/recovered__all_origin_batch5_073_crochet_coaster",
+      "1688_url": "https://detail.1688.com/offer/914776184191.html",
+      "supplierMetadataPresent": false,
+      "purchaseLinks": [],
+      "supplierGate": "blocked"
+    }
+  ],
+  "directMarketplaceUrlsFoundInSource": [],
+  "eligibleForPublish": [],
+  "blockedReasonCounts": {
+    "missing_1688_supplier": 200,
+    "missing_purchasable_link": 207,
+    "missing_1688_supplier_metadata": 7
+  },
+  "decision": "publish_none_until_supplier_and_marketplace_proof_is_complete"
+}

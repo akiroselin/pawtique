@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-12-02T18:34:37.590855+00:00",
+  "runtime": {
+    "comfyRoot": "/Users/muwusah/Documents/AI/Comfy",
+    "comfyOnline": false,
+    "cuda": false,
+    "mps": false
+  },
+  "models": [
+    {
+      "id": "meshy",
+      "label": "Meshy 网格",
+      "status": "ready",
+      "texture": "PBR / 纹理贴图",
+      "role": "现有商品模型，继续保留作为纹理基准"
+    },
+    {
+      "id": "triposplat",
+      "label": "TripoSplat 高斯点云",
+      "status": "ready",
+      "texture": "SH/点云颜色，非传统 UV 纹理",
+      "role": "现有 ComfyUI 点云预览，不冒充完整纹理网格"
+    },
+    {
+      "id": "trellis2",
+      "label": "TRELLIS.2 PBR",
+      "status": "blocked-no-local-accelerator",
+      "texture": "Base Color / Roughness / Metallic / Opacity",
+      "requirements": "Linux + NVIDIA GPU ≥24GB + CUDA 12.4",
+      "localNodePath": "/Users/muwusah/Documents/AI/Comfy/custom_nodes/ComfyUI-TRELLIS2",
+      "localNodeFiles": 0,
+      "officialRepo": "https://github.com/microsoft/TRELLIS.2"
+    },
+    {
+      "id": "hunyuan3d-2.1",
+      "label": "Hunyuan3D-2.1 PBR",
+      "status": "weights-present-runtime-blocked",
+      "texture": "Hunyuan3D-Paint PBR",
+      "shapeWeightsPresent": true,
+      "vaePresent": true,
+      "comfyCoreNodes": true,
+      "officialRepo": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1"
+    }
+  ],
+  "policy": "只把通过商品一致性、纹理完整性和前端加载检查的 GLB 写入 catalog；实验失败只记录状态，不替换 Meshy/TripoSplat。"
+}

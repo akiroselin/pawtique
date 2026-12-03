@@ -1,0 +1,9 @@
+/* Choice visual system: bright paper, monochrome product focus, handwritten accents. */
+:root{--choice-paper:#fff;--choice-paper-soft:#fafaf9;--choice-ink:#202020;--choice-muted:#707070;--choice-line:#e7e7e7;--choice-script:#8b8179;--choice-radius:4px;--choice-shadow:0 12px 34px rgba(25,25,25,.06)}
+body{background:var(--choice-paper);color:var(--choice-ink)}
+.announcement{background:var(--choice-paper-soft);color:var(--choice-muted)}
+.product-image{background:#f7f7f6;border:1px solid #efefee}
+.product-image img{filter:saturate(.8)}
+.product-card:hover .product-image{box-shadow:var(--choice-shadow)}
+.primary{background:var(--choice-ink);border-radius:var(--choice-radius)}
+.categories .selected,.workspace aside nav .current,.role-bar .selected{background:#f0f0ef;color:#222}

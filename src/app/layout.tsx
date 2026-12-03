@@ -3,13 +3,13 @@ import './globals.css';
 import CartButton from '@/components/shop/CartButton';
 
 export const metadata: Metadata = {
-  title: 'PawTique · 为每一只宠物定制独一无二的纪念',
-  description: '欧洲高端宠物纪念品定制平台 · 实时互动配置 · 手工艺人作品',
-  keywords: ['宠物纪念', 'pet memorial', '定制肖像', '羊毛毡', '3D打印', '手工艺品'],
-  authors: [{ name: 'PawTique Studio' }],
+  title: 'CHOICE · 让好物，先走进生活',
+  description: '环保与艺术好物精选 · 2D 商品展示 · 3D 虚拟孪生 · Shopify 安全结账',
+  keywords: ['CHOICE', '生活好物', '环保设计', '3D 虚拟孪生', '艺术选品'],
+  authors: [{ name: 'CHOICE Studio' }],
   openGraph: {
-    title: 'PawTique · Pet Memorial Studio',
-    description: '为每一只宠物定制独一无二的纪念',
+    title: 'CHOICE · 让好物，先走进生活',
+    description: '环保与艺术好物精选，先体验再选择',
     type: 'website',
     locale: 'en_GB',
   },
