@@ -2,16 +2,24 @@
  * Shopify Storefront API（headless）
  * 只在服务端调用 —— 不要在 'use client' 组件里 import
  *
- * 网站产品 handle（products-data.json 里的 handle）= Shopify 商品 handle
+ * 网站产品 handle（products-data.json 里的 handle）→ Shopify 商品 handle，见 ./handles.ts
  */
+
+import { SHOPIFY_HANDLE_ALIASES, matchesSuffixedHandle } from './handles';
 
 // 店铺域名是公开信息；环境变量里只要包含 xxx.myshopify.com 就用它，否则用默认店铺
 const DEFAULT_STORE_DOMAIN = 'pawtique-muskik8k.myshopify.com';
 const domain =
   process.env.SHOPIFY_STORE_DOMAIN?.match(/[a-z0-9][a-z0-9-]*\.myshopify\.com/i)?.[0].toLowerCase() ??
   DEFAULT_STORE_DOMAIN;
-const privateToken = process.env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN?.trim();
-const publicToken = process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN?.trim();
+// 环境变量常被粘贴成多行（token 后面带 "Domain:xxx" 之类），请求头里不能有换行，只取第一段
+export function cleanToken(raw: string | undefined): string | undefined {
+  const first = raw?.trim().replace(/^["']|["']$/g, '').split(/\s+/)[0];
+  return first || undefined;
+}
+
+const privateToken = cleanToken(process.env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN);
+const publicToken = cleanToken(process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN);
 const apiVersion = process.env.SHOPIFY_API_VERSION?.trim() || '2025-07';
 
 export function isShopifyConfigured(): boolean {
@@ -164,7 +172,17 @@ function unwrapCartPayload(payload: CartPayload): Cart {
   return cart;
 }
 
-export async function getProduct(handle: string): Promise<ShopifyProduct | null> {
+export async function getProduct(siteHandle: string): Promise<ShopifyProduct | null> {
+  const direct = await getProductByHandle(SHOPIFY_HANDLE_ALIASES[siteHandle] ?? siteHandle);
+  if (direct) return direct;
+  const data = await storefront<{ products: { nodes: { handle: string }[] } }>(
+    `query ProductHandles { products(first: 100) { nodes { handle } } }`,
+  );
+  const match = data.products.nodes.find((p) => matchesSuffixedHandle(siteHandle, p.handle));
+  return match ? getProductByHandle(match.handle) : null;
+}
+
+async function getProductByHandle(handle: string): Promise<ShopifyProduct | null> {
   const data = await storefront<{
     product: (Omit<ShopifyProduct, 'variants'> & { variants: { nodes: ShopifyVariant[] } }) | null;
   }>(
