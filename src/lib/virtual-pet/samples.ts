@@ -21,14 +21,6 @@ function renderSampleCat(): string {
   // Transparent studio canvas so sample pets have crisp fur silhouettes on every backdrop
   ctx.clearRect(0, 0, 512, 512);
 
-  // Soft shadow under body
-  ctx.save();
-  ctx.fillStyle = 'rgba(130, 95, 65, 0.08)';
-  ctx.beginPath();
-  ctx.ellipse(256, 444, 128, 22, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
   // Tail curled behind right side
   ctx.save();
   ctx.strokeStyle = '#e59a4a';

@@ -1,7 +1,7 @@
 import type { CutoutMode, PetPalette, ProcessedPetTwin } from './types';
 
-const WORK_MAX_DIM = 560;
-const DEPTH_SIZE = 48;
+const WORK_MAX_DIM = 600;
+const FUR_MAP_SIZE = 64;
 
 export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -105,16 +105,11 @@ function minColorDist(r: number, g: number, b: number, refs: [number, number, nu
   return best;
 }
 
-/**
- * Keeps only exterior background connected to the outer border, filling any
- * interior holes inside the pet's silhouette (e.g. white chest/belly fur).
- */
 function sealInteriorHoles(bgMask: Uint8Array, w: number, h: number): Uint8Array {
   const total = w * h;
   const fg = new Uint8Array(total);
   for (let i = 0; i < total; i++) fg[i] = bgMask[i] ? 0 : 1;
 
-  // Morphological closing on foreground (dilate radius 2, erode radius 2) to seal thin leaks
   const dilate = (src: Uint8Array): Uint8Array => {
     const out = new Uint8Array(total);
     for (let y = 0; y < h; y++) {
@@ -149,7 +144,6 @@ function sealInteriorHoles(bgMask: Uint8Array, w: number, h: number): Uint8Array
 
   const closedFg = erode(erode(dilate(dilate(fg))));
 
-  // Flood-fill exterior background from the image perimeter on closedFg
   const exteriorBg = new Uint8Array(total);
   const queue = new Int32Array(total);
   let head = 0;
@@ -192,14 +186,10 @@ function sealInteriorHoles(bgMask: Uint8Array, w: number, h: number): Uint8Array
   return exteriorBg;
 }
 
-/**
- * Edge-barrier border flood-fill with morphological hole sealing and soft alpha feathering.
- */
 function applySmartCutout(imageData: ImageData, tolerance: number): void {
   const { width: w, height: h, data } = imageData;
   const total = w * h;
 
-  // Respect images that already have a clean transparent background (e.g. PNG cutouts or remove.bg)
   let transparentCount = 0;
   for (let i = 3; i < data.length; i += 16) {
     if (data[i] < 40) transparentCount++;
@@ -268,7 +258,6 @@ function applySmartCutout(imageData: ImageData, tolerance: number): void {
       const ng = data[nIdx + 1];
       const nb = data[nIdx + 2];
 
-      // Protect the inner subject core with a tighter threshold so light fur isn't eaten
       const distFromCenter = Math.hypot(nx - cx, ny - cy) / maxR;
       const localThresh = hardThreshold * (0.48 + 0.58 * distFromCenter);
       const refDist = minColorDist(nr, ng, nb, refs);
@@ -284,7 +273,6 @@ function applySmartCutout(imageData: ImageData, tolerance: number): void {
 
   const bgMask = sealInteriorHoles(rawBg, w, h);
 
-  // Guard: if subject is nearly invisible or nearly untouched, fall back to clean soft portrait oval
   let bgPixels = 0;
   for (let i = 0; i < total; i++) bgPixels += bgMask[i];
   if (bgPixels > total * 0.86 || bgPixels < total * 0.04) {
@@ -312,7 +300,6 @@ function applySmartCutout(imageData: ImageData, tolerance: number): void {
     }
   }
 
-  // Two-pass edge-only alpha feathering (preserves solid interior alpha = 1)
   const temp = new Float32Array(total);
   for (let pass = 0; pass < 2; pass++) {
     const src = pass === 0 ? alpha : temp;
@@ -409,7 +396,8 @@ function cropToAlphaBounds(sourceCanvas: HTMLCanvasElement): HTMLCanvasElement {
 
   const bw = maxX - minX + 1;
   const bh = maxY - minY + 1;
-  const pad = Math.round(Math.max(bw, bh) * 0.08);
+  // Slightly wider padding so volumetric fur shells have room to puff softly beyond the cutout silhouette
+  const pad = Math.round(Math.max(bw, bh) * 0.11);
   const outW = bw + pad * 2;
   const outH = bh + pad * 2;
 
@@ -431,9 +419,9 @@ function extractPalette(canvas: HTMLCanvasElement): PetPalette {
   let bSum = 0;
   let count = 0;
 
-  let satBestR = 232;
-  let satBestG = 166;
-  let satBestB = 96;
+  let satBestR = 224;
+  let satBestG = 158;
+  let satBestB = 92;
   let satScore = -1;
 
   for (let i = 0; i < data.length; i += 16) {
@@ -451,7 +439,7 @@ function extractPalette(canvas: HTMLCanvasElement): PetPalette {
     const min = Math.min(r, g, b);
     const lum = (r + g + b) / 3;
     const sat = max > 0 ? (max - min) / max : 0;
-    const score = sat * (1 - Math.abs(lum - 148) / 160);
+    const score = sat * (1 - Math.abs(lum - 140) / 160);
     if (score > satScore) {
       satScore = score;
       satBestR = r;
@@ -461,15 +449,15 @@ function extractPalette(canvas: HTMLCanvasElement): PetPalette {
   }
 
   if (!count) {
-    return { primary: '#e8a256', secondary: '#7a876c', glow: '#f8d899' };
+    return { primary: '#d99652', secondary: '#7a876c', glow: '#f8dcb0' };
   }
 
   const avgR = rSum / count;
   const avgG = gSum / count;
   const avgB = bSum / count;
-  const glowR = Math.min(255, satBestR * 0.45 + 255 * 0.55);
-  const glowG = Math.min(255, satBestG * 0.45 + 240 * 0.55);
-  const glowB = Math.min(255, satBestB * 0.45 + 205 * 0.55);
+  const glowR = Math.min(255, satBestR * 0.4 + 255 * 0.6);
+  const glowG = Math.min(255, satBestG * 0.4 + 240 * 0.6);
+  const glowB = Math.min(255, satBestB * 0.4 + 210 * 0.6);
 
   return {
     primary: rgbToHex(satBestR, satBestG, satBestB),
@@ -478,7 +466,14 @@ function extractPalette(canvas: HTMLCanvasElement): PetPalette {
   };
 }
 
-function buildDepthMap(canvas: HTMLCanvasElement, size = DEPTH_SIZE): Float32Array {
+/**
+ * Builds a 64x64 RGBA texture driving the 28-layer GLSL Volumetric Shell Fur shader:
+ * - R: 2.5D spherical pillow depth (soft plush body volume)
+ * - G: Eye- & nose-preserving fur-length mask (short velvety fuzz over glossy eyes/nose, full lush fur elsewhere)
+ * - B: Natural fur grain direction angle encoded in [0, 255] -> [-PI, PI]
+ * - A: Soft alpha silhouette
+ */
+function buildFurMap(canvas: HTMLCanvasElement, size = FUR_MAP_SIZE): Uint8Array {
   const small = document.createElement('canvas');
   small.width = size;
   small.height = size;
@@ -488,11 +483,13 @@ function buildDepthMap(canvas: HTMLCanvasElement, size = DEPTH_SIZE): Float32Arr
 
   const dist = new Float32Array(size * size);
   const lum = new Float32Array(size * size);
+  const alpha = new Float32Array(size * size);
   const INF = 1e6;
 
   for (let i = 0; i < size * size; i++) {
     const a = data[i * 4 + 3] / 255;
-    dist[i] = a > 0.25 ? INF : 0;
+    alpha[i] = a;
+    dist[i] = a > 0.2 ? INF : 0;
     lum[i] = (0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2]) / 255;
   }
 
@@ -528,25 +525,85 @@ function buildDepthMap(canvas: HTMLCanvasElement, size = DEPTH_SIZE): Float32Arr
   }
 
   const depth = new Float32Array(size * size);
-  for (let i = 0; i < depth.length; i++) {
-    const normD = dist[i] >= INF ? 0 : Math.min(1, dist[i] / maxD);
-    const pillow = Math.sqrt(Math.max(0, 1 - (1 - normD) * (1 - normD)));
-    depth[i] = normD > 0 ? pillow * 0.84 + lum[i] * 0.16 * pillow : 0;
-  }
+  const furLen = new Float32Array(size * size);
 
-  const tmp = new Float32Array(size * size);
-  for (let pass = 0; pass < 2; pass++) {
-    const s = pass === 0 ? depth : tmp;
-    const t = pass === 0 ? tmp : depth;
-    for (let y = 1; y < size - 1; y++) {
-      for (let x = 1; x < size - 1; x++) {
-        const p = y * size + x;
-        t[p] = (s[p - size] + s[p + size] + s[p - 1] + s[p + 1] + s[p] * 2) / 6;
+  for (let y = 0; y < size; y++) {
+    const ny = y / (size - 1);
+    for (let x = 0; x < size; x++) {
+      const nx = x / (size - 1);
+      const i = y * size + x;
+      const normD = dist[i] >= INF ? 0 : Math.min(1, dist[i] / maxD);
+      const pillow = Math.sqrt(Math.max(0, 1 - (1 - normD) * (1 - normD)));
+      depth[i] = normD > 0 ? pillow * 0.85 + lum[i] * 0.15 * pillow : 0;
+
+      // Preserve sharp eyes, nose & facial contours on both light and dark coats while giving lush fur to cheeks, ears & body
+      let len = normD > 0 ? 0.86 + (1 - normD) * 0.22 : 0;
+      const inFaceBox = nx > 0.22 && nx < 0.78 && ny > 0.16 && ny < 0.58;
+      if (inFaceBox) {
+        const lx = x > 0 && x < size - 1 ? Math.abs(lum[i + 1] - lum[i - 1]) : 0;
+        const ly = y > 0 && y < size - 1 ? Math.abs(lum[i + size] - lum[i - size]) : 0;
+        const grad = Math.hypot(lx, ly);
+
+        if (lum[i] < 0.24 || grad > 0.16) {
+          // Glossy eyes, nose, eyelids & crisp facial edges stay razor-clear
+          len = 0.14;
+        } else {
+          // Refined velvety short-medium fur on inner face oval so muzzle/cheek structure reads clearly
+          const faceDist = Math.hypot((nx - 0.5) * 2.15, (ny - 0.37) * 2.35);
+          if (faceDist < 0.72) {
+            const t = faceDist / 0.72;
+            len *= 0.34 + 0.66 * (t * t);
+          }
+        }
       }
+      furLen[i] = Math.max(0, Math.min(1, len));
     }
   }
 
-  return depth;
+  // Smooth depth and furLen twice
+  const smoothField = (field: Float32Array) => {
+    const tmp = new Float32Array(size * size);
+    for (let pass = 0; pass < 2; pass++) {
+      const s = pass === 0 ? field : tmp;
+      const t = pass === 0 ? tmp : field;
+      for (let y = 1; y < size - 1; y++) {
+        for (let x = 1; x < size - 1; x++) {
+          const p = y * size + x;
+          t[p] = (s[p - size] + s[p + size] + s[p - 1] + s[p + 1] + s[p] * 2) / 6;
+        }
+      }
+    }
+  };
+  smoothField(depth);
+  smoothField(furLen);
+
+  // Flip Y when packing into WebGL DataTexture (row 0 = bottom in UV space)
+  const out = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    const srcY = size - 1 - y;
+    const ny = srcY / (size - 1);
+    for (let x = 0; x < size; x++) {
+      const nx = x / (size - 1);
+      const srcIdx = srcY * size + x;
+      const dstIdx = (y * size + x) * 4;
+
+      // Natural fur grain flow: radiates gently outward from muzzle/head center, sweeps downward on body
+      const dx = nx - 0.5;
+      const dy = ny - 0.36;
+      const angle =
+        ny < 0.45
+          ? Math.atan2(-(dy + 0.12), dx * 1.15)
+          : Math.atan2(-0.85, dx * 0.55);
+      const encodedAngle = ((angle / Math.PI) * 0.5 + 0.5) * 255;
+
+      out[dstIdx] = Math.round(Math.max(0, Math.min(1, depth[srcIdx])) * 255);
+      out[dstIdx + 1] = Math.round(Math.max(0, Math.min(1, furLen[srcIdx])) * 255);
+      out[dstIdx + 2] = Math.round(Math.max(0, Math.min(255, encodedAngle)));
+      out[dstIdx + 3] = Math.round(Math.max(0, Math.min(1, alpha[srcIdx])) * 255);
+    }
+  }
+
+  return out;
 }
 
 function makeThumbnail(canvas: HTMLCanvasElement): string {
@@ -614,15 +671,15 @@ export async function processPetPhoto(
 
   const cropped = options.mode === 'smart' ? cropToAlphaBounds(work) : work;
   const palette = extractPalette(cropped);
-  const depthMap = buildDepthMap(cropped, DEPTH_SIZE);
+  const furMapData = buildFurMap(cropped, FUR_MAP_SIZE);
   const cutoutDataUrl = cropped.toDataURL('image/png');
   const thumbnailDataUrl = makeThumbnail(cropped);
 
   return {
     cutoutDataUrl,
     thumbnailDataUrl,
-    depthMap,
-    depthSize: DEPTH_SIZE,
+    furMapData,
+    furMapSize: FUR_MAP_SIZE,
     aspect: cropped.width / Math.max(1, cropped.height),
     palette,
     usedServerCutout,

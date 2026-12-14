@@ -25,9 +25,9 @@ const STORAGE_KEY = 'pawtique-virtual-pet-twins-v1';
 const MAX_SAVED_TWINS = 5;
 
 const BUILD_STEPS = [
-  '正在识别宠物轮廓与毛色纹理…',
-  '正在构建 2.5D 柔体浮雕与回弹网格…',
-  '正在校准头顶 / 下巴 / 背部 / 肚皮触控区…',
+  '正在识别宠物轮廓、毛色与五官清晰区…',
+  '正在生成 28 层 GLSL 体积毛发与自然毛流…',
+  '正在校准按压凹陷、顺毛分缕与呼噜音场…',
 ];
 
 function loadSavedTwins(): PetTwinProfile[] {
@@ -36,7 +36,13 @@ function loadSavedTwins(): PetTwinProfile[] {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((item) => ({
+      ...item,
+      coatLength: typeof item.coatLength === 'number' ? item.coatLength : 0.6,
+      bodyPlump: typeof item.bodyPlump === 'number' ? item.bodyPlump : 1.0,
+      backdrop: item.backdrop === 'starlight' ? 'moonlight' : item.backdrop || 'sunroom',
+    }));
   } catch {
     return [];
   }
@@ -218,7 +224,9 @@ export default function VirtualPetStudio() {
             species: params.species,
             cutoutMode: params.cutoutMode,
             tolerance,
-            plushDepth: 0.65,
+            plushDepth: 0.68,
+            coatLength: 0.6,
+            bodyPlump: 1.0,
             backdrop: 'sunroom',
             sourceDataUrl: params.sourceDataUrl,
             thumbnailDataUrl: processed.thumbnailDataUrl,
@@ -361,8 +369,9 @@ export default function VirtualPetStudio() {
   );
 
   const handleStrokeTick = useCallback(
-    (zone: PetZone) => {
+    (zone: PetZone, intensity: number) => {
       if (!activeProfile) return;
+      petSound.updatePurrIntensity(0.65 + intensity * 0.65);
       petSound.playZoneChime(zone, activeProfile.species);
       addAffection(
         1,
@@ -523,7 +532,7 @@ export default function VirtualPetStudio() {
                 生成可以<span className="font-doodle text-4xl md:text-6xl text-[#6c7b5d] ml-2">虚拟撸撸</span>的宠物孪生
               </h1>
               <p className="text-sm md:text-base text-[#7b8476] leading-relaxed">
-                智能提取毛孩轮廓与毛色，自动构建 2.5D 柔体浮雕与回弹物理网格。随时摸头、挠下巴、顺毛、喂零食，感受温柔呼噜与贴贴回应。
+                智能识别毛孩轮廓与五官清晰区，自动包裹 36 层实时 GLSL 立体体积毛发与自然毛流。手指滑过时毛发真实分缕、凹陷并缓慢回弹，搭配柔光月夜与呼吸呼噜声。
               </p>
             </div>
 
@@ -837,6 +846,22 @@ export default function VirtualPetStudio() {
                   </button>
                   <button
                     type="button"
+                    onClick={() =>
+                      persistProfileUpdate({
+                        ...activeProfile,
+                        backdrop: activeProfile.backdrop === 'moonlight' ? 'sunroom' : 'moonlight',
+                      })
+                    }
+                    className={`px-2.5 py-1 text-xs rounded-md border transition ${
+                      activeProfile.backdrop === 'moonlight'
+                        ? 'border-[#3e4c68] bg-[#1e2638] text-[#dbe8ff]'
+                        : 'border-[#e4e8df] text-[#6d7866] hover:bg-[#f6f8f2]'
+                    }`}
+                  >
+                    {activeProfile.backdrop === 'moonlight' ? '☀️ 暖阳' : '🌙 月光夜'}
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setShowZones((z) => !z)}
                     aria-pressed={showZones}
                     className={`px-2.5 py-1 text-xs rounded-md border transition ${
@@ -867,7 +892,7 @@ export default function VirtualPetStudio() {
                 )}
               </div>
 
-              {/* Interactive 2.5D Soft-Body Pet Canvas */}
+              {/* Interactive 28-Layer Volumetric Fur Soft-Body Pet Canvas */}
               <PetTwinCanvas
                 ref={stageRef}
                 twin={activeTwin}
@@ -875,6 +900,8 @@ export default function VirtualPetStudio() {
                 tool={tool}
                 viewMode={viewMode}
                 plushDepth={activeProfile.plushDepth}
+                coatLength={activeProfile.coatLength}
+                bodyPlump={activeProfile.bodyPlump}
                 backdrop={activeProfile.backdrop}
                 showZones={showZones}
                 breathSpeed={moodInfo.breathSpeed}
@@ -1022,12 +1049,85 @@ export default function VirtualPetStudio() {
                 </div>
               </section>
 
-              {/* Cutout & 2.5D Feel Controls */}
+              {/* Cutout & Real Fur Feel Controls */}
               <section className="bg-white border border-[#e5e9e0] rounded-2xl p-5 space-y-4">
-                <h3 className="text-sm font-medium">抠图与 2.5D 柔体微调</h3>
+                <h3 className="text-sm font-medium">真实毛发与体型手感</h3>
 
-                <div>
-                  <span className="block text-[11px] text-[#7a8572] mb-1.5">背景处理</span>
+                <label className="block text-[11px] text-[#7a8572]">
+                  <div className="flex justify-between mb-1">
+                    <span>毛发长度（短毛 ↔ 长毛蓬松）</span>
+                    <span className="text-[#27332e] font-medium">
+                      {activeProfile.coatLength < 0.35
+                        ? '短毛绒感'
+                        : activeProfile.coatLength < 0.72
+                          ? '中长柔毛'
+                          : '长毛蓬松'}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0.15}
+                    max={1}
+                    step={0.05}
+                    value={activeProfile.coatLength}
+                    onChange={(e) =>
+                      persistProfileUpdate({
+                        ...activeProfile,
+                        coatLength: Number(e.target.value),
+                      })
+                    }
+                    className="w-full accent-[#66735b]"
+                  />
+                </label>
+
+                <label className="block text-[11px] text-[#7a8572]">
+                  <div className="flex justify-between mb-1">
+                    <span>体型胖瘦（苗条 ↔ 圆润软绵）</span>
+                    <span className="text-[#27332e] font-medium">
+                      {Math.round(activeProfile.bodyPlump * 100)}%
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0.85}
+                    max={1.25}
+                    step={0.02}
+                    value={activeProfile.bodyPlump}
+                    onChange={(e) =>
+                      persistProfileUpdate({
+                        ...activeProfile,
+                        bodyPlump: Number(e.target.value),
+                      })
+                    }
+                    className="w-full accent-[#66735b]"
+                  />
+                </label>
+
+                <label className="block text-[11px] text-[#7a8572]">
+                  <div className="flex justify-between mb-1">
+                    <span>立体饱满度</span>
+                    <span className="text-[#27332e] font-medium">
+                      {Math.round(activeProfile.plushDepth * 100)}%
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0.15}
+                    max={1}
+                    step={0.05}
+                    value={activeProfile.plushDepth}
+                    onChange={(e) =>
+                      persistProfileUpdate({
+                        ...activeProfile,
+                        plushDepth: Number(e.target.value),
+                      })
+                    }
+                    className="w-full accent-[#66735b]"
+                  />
+                </label>
+
+                <div className="pt-2 border-t border-[#eef1ea]">
+                  <span className="block text-[11px] text-[#7a8572] mb-1.5">背景抠图方式</span>
                   <div className="grid grid-cols-3 gap-1.5">
                     {(
                       [
@@ -1071,29 +1171,6 @@ export default function VirtualPetStudio() {
                     />
                   </label>
                 )}
-
-                <label className="block text-[11px] text-[#7a8572]">
-                  <div className="flex justify-between mb-1">
-                    <span>2.5D 柔体饱满度</span>
-                    <span className="text-[#27332e] font-medium">
-                      {Math.round(activeProfile.plushDepth * 100)}%
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.1}
-                    max={1}
-                    step={0.05}
-                    value={activeProfile.plushDepth}
-                    onChange={(e) =>
-                      persistProfileUpdate({
-                        ...activeProfile,
-                        plushDepth: Number(e.target.value),
-                      })
-                    }
-                    className="w-full accent-[#66735b]"
-                  />
-                </label>
 
                 <div>
                   <span className="block text-[11px] text-[#7a8572] mb-1.5">互动场景</span>

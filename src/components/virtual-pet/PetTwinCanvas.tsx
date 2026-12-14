@@ -37,6 +37,8 @@ interface PetTwinCanvasProps {
   tool: InteractionTool;
   viewMode: 'pet' | 'orbit';
   plushDepth: number;
+  coatLength: number;
+  bodyPlump: number;
   backdrop: StageBackdrop;
   showZones: boolean;
   breathSpeed: number;
@@ -51,19 +53,12 @@ interface Particle {
   vx: number;
   vy: number;
   size: number;
-  alpha: number;
   life: number;
   maxLife: number;
   symbol: string;
   color: string;
   rotation: number;
   vr: number;
-}
-
-interface TrailPoint {
-  x: number;
-  y: number;
-  age: number;
 }
 
 interface FlyingTreat {
@@ -75,23 +70,386 @@ interface FlyingTreat {
   symbol: string;
 }
 
-const GRID_SEG = 28;
-const GRID_VERTS = (GRID_SEG + 1) * (GRID_SEG + 1);
+const SHELL_LAYERS = 36;
+const MESH_SEG = 40;
+const FIELD_SIZE = 64;
 
-function sampleDepth(depthMap: Float32Array, size: number, u: number, v: number): number {
-  const x = Math.max(0, Math.min(size - 1, u * (size - 1)));
-  const y = Math.max(0, Math.min(size - 1, (1 - v) * (size - 1)));
-  const x0 = Math.floor(x);
-  const y0 = Math.floor(y);
-  const x1 = Math.min(size - 1, x0 + 1);
-  const y1 = Math.min(size - 1, y0 + 1);
-  const fx = x - x0;
-  const fy = y - y0;
-  const d00 = depthMap[y0 * size + x0];
-  const d10 = depthMap[y0 * size + x1];
-  const d01 = depthMap[y1 * size + x0];
-  const d11 = depthMap[y1 * size + x1];
-  return (d00 * (1 - fx) + d10 * fx) * (1 - fy) + (d01 * (1 - fx) + d11 * fx) * fy;
+const FUR_VERTEX_SHADER = /* glsl */ `
+  attribute float aLayer;
+
+  uniform sampler2D uFurMap;
+  uniform sampler2D uCombField;
+  uniform float uPlushDepth;
+  uniform float uFurLength;
+  uniform float uBodyPlump;
+  uniform float uTime;
+  uniform float uBreath;
+  uniform float uWiggle;
+  uniform float uSquash;
+  uniform float uHop;
+
+  varying vec2 vUv;
+  varying float vLayer;
+  varying vec3 vNormalW;
+  varying vec3 vViewDir;
+  varying vec2 vComb;
+  varying float vSink;
+  varying float vSheen;
+  varying float vFurMask;
+  varying vec2 vGrainDir;
+
+  void main() {
+    vUv = uv;
+    vLayer = aLayer;
+
+    vec4 furData = texture2D(uFurMap, uv);
+    float depth = furData.r;
+    float furMask = furData.g;
+    float grainAngle = (furData.b * 2.0 - 1.0) * 3.14159265;
+    vec2 grainDir = vec2(cos(grainAngle), sin(grainAngle));
+
+    vec4 combData = texture2D(uCombField, uv);
+    vec2 comb = combData.rg * 2.0 - 1.0;
+    float sink = combData.b;
+    float sheen = combData.a;
+
+    vComb = comb;
+    vSink = sink;
+    vSheen = sheen;
+    vFurMask = furMask;
+    vGrainDir = grainDir;
+
+    // Estimate smooth curved surface normal from depth gradient so shell extrusion fans out organically
+    float eps = 1.0 / 64.0;
+    float dL = texture2D(uFurMap, uv - vec2(eps, 0.0)).r;
+    float dR = texture2D(uFurMap, uv + vec2(eps, 0.0)).r;
+    float dD = texture2D(uFurMap, uv - vec2(0.0, eps)).r;
+    float dU = texture2D(uFurMap, uv + vec2(0.0, eps)).r;
+    float slope = (0.35 + uPlushDepth * 0.9);
+    vec3 surfNormal = normalize(vec3((dL - dR) * slope * 2.8, (dD - dU) * slope * 2.8, 1.0));
+
+    vec3 pos = position;
+    // Plumpness widens the torso subtly while keeping the head balanced
+    float torsoWeight = smoothstep(0.75, 0.15, uv.y);
+    pos.x *= mix(1.0, uBodyPlump, 0.35 + 0.65 * torsoWeight);
+
+    // Liquid-soft body volume + breathing expansion + palm depression
+    float baseZ = depth * (0.12 + uPlushDepth * 0.42) * (1.0 + uBreath * 0.032);
+    float depressedZ = baseZ - sink * 0.24 * (0.5 + 0.5 * depth);
+    pos.z += depressedZ;
+
+    // Volumetric shell extrusion along curved normal
+    float h = aLayer;
+    float h2 = h * h;
+    float layerReach = h * uFurLength * furMask;
+    pos += surfNormal * layerReach;
+
+    // Natural fur grain flow + gentle gravity droop + tactile hand combing bend (quadratic so roots stay anchored)
+    vec2 naturalFlow = grainDir * (0.022 * uFurLength) + vec2(0.0, -0.014 * uFurLength);
+    vec2 handBend = comb * (0.58 * uFurLength + 0.085) * furMask;
+    // Subtle organic breathing & purr micro-shiver at fur tips
+    vec2 sway = vec2(
+      sin(uTime * 2.1 + uv.y * 7.0 + uv.x * 4.0),
+      cos(uTime * 1.7 + uv.x * 6.0)
+    ) * (0.0035 * uFurLength);
+
+    pos.xy += (naturalFlow + handBend + sway) * h2;
+    // When fur is combed flat, tips also lie closer to the body surface
+    float combMag = clamp(length(comb), 0.0, 1.0);
+    pos.z -= combMag * 0.36 * layerReach * h;
+
+    // Playful squash-stretch & wiggle
+    pos.x *= 1.0 + uSquash * 0.18;
+    pos.y *= 1.0 - uSquash * 0.14;
+    pos.x += sin(uv.y * 5.0 + uTime * 26.0) * uWiggle * 0.04;
+    pos.y += uHop;
+
+    vec4 worldPos = modelMatrix * vec4(pos, 1.0);
+    vNormalW = normalize(mat3(modelMatrix) * surfNormal);
+    vViewDir = normalize(cameraPosition - worldPos.xyz);
+
+    gl_Position = projectionMatrix * viewMatrix * worldPos;
+  }
+`;
+
+const FUR_FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
+
+  uniform sampler2D uPhoto;
+  uniform sampler2D uFurMap;
+  uniform vec3 uLightDir;
+  uniform vec3 uLightTint;
+  uniform vec3 uRimColor;
+  uniform float uDarkMode;
+  uniform float uFurLength;
+
+  varying vec2 vUv;
+  varying float vLayer;
+  varying vec3 vNormalW;
+  varying vec3 vViewDir;
+  varying vec2 vComb;
+  varying float vSink;
+  varying float vSheen;
+  varying float vFurMask;
+  varying vec2 vGrainDir;
+
+  float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  float valueNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = hash21(i);
+    float b = hash21(i + vec2(1.0, 0.0));
+    float c = hash21(i + vec2(0.0, 1.0));
+    float d = hash21(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  }
+
+  // Oriented elongated hair-strand field aligned with local fur grain + hand comb direction
+  float furStrandDensity(vec2 uv, vec2 flowDir, float layer) {
+    vec2 dir = normalize(flowDir + vec2(0.0001, -0.0001));
+    vec2 perp = vec2(-dir.y, dir.x);
+    // Project UV onto (across-hair, along-hair) so hairs are fine across and silky along
+    float uAcross = dot(uv, perp);
+    float uAlong = dot(uv, dir);
+
+    // Fine velvety guard hairs (soft aspect ratio avoids synthetic comb stripes)
+    float fine = valueNoise(vec2(uAcross * 240.0, uAlong * 96.0 - layer * 1.15));
+    // Soft clumped undercoat tufts
+    float tufts = valueNoise(vec2(uAcross * 112.0, uAlong * 54.0 - layer * 0.7));
+    // Micro-strand plush shimmer
+    float micro = hash21(floor(vec2(uAcross * 360.0, uAlong * 150.0)));
+
+    return fine * 0.50 + tufts * 0.36 + micro * 0.14;
+  }
+
+  void main() {
+    // Shift photo sample along comb vector on outer layers so coat markings sweep visibly with the hand
+    vec2 sampleUv = clamp(vUv - vComb * (0.032 * vLayer * vFurMask), vec2(0.001), vec2(0.999));
+    vec4 photo = texture2D(uPhoto, sampleUv);
+
+    if (photo.a < 0.04) discard;
+
+    vec3 N = normalize(vNormalW);
+    vec3 V = normalize(vViewDir);
+    vec3 L = normalize(uLightDir);
+
+    float ndl = max(dot(N, L), 0.0);
+    float halfLambert = ndl * 0.5 + 0.5;
+    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.1);
+
+    // Base skin/undercoat shell: keeps eyes, nose & photo markings razor sharp & luminous
+    if (vLayer < 0.005) {
+      float sinkShade = 1.0 - vSink * 0.24;
+      float baseLight = mix(0.88, 1.08, halfLambert) * sinkShade;
+      vec3 baseCol = photo.rgb * baseLight * uLightTint;
+      if (uDarkMode > 0.5) {
+        baseCol *= 0.76;
+        baseCol += uRimColor * fresnel * 0.26;
+      }
+      gl_FragColor = vec4(baseCol, photo.a);
+      return;
+    }
+
+    // Skip tall fur shells over sharp facial details (eyes / nose) so gaze stays crystal clear
+    if (vFurMask < 0.24 && vLayer > 0.24) discard;
+
+    vec2 activeFlow = vGrainDir + vComb * 3.4;
+    float density = furStrandDensity(vUv, activeFlow, vLayer);
+
+    // Taper strands cleanly toward tips; outer silhouette edges stay dense & velvety
+    float taper = mix(0.24, 0.91, pow(vLayer, 0.8));
+    float coverage = smoothstep(taper - 0.12, taper + 0.08, density);
+    if (coverage < 0.05) discard;
+
+    // Warm root-to-tip AO (keeps white/cream coats luminous) + visible parting crease along stroked trail
+    float combMag = clamp(length(vComb), 0.0, 1.0);
+    float rootAO = mix(0.72, 1.12, pow(vLayer, 0.58));
+    float partShade = 1.0 - combMag * (1.0 - vLayer * 0.6) * 0.42;
+    float sinkShade = 1.0 - vSink * (1.0 - vLayer * 0.45) * 0.28;
+
+    // Subtle per-strand color variation so coat feels rich and natural
+    float strandTint = 0.94 + 0.14 * density;
+    vec3 furCol = photo.rgb * strandTint * rootAO * partShade * sinkShade;
+
+    // Kajiya-Kay inspired anisotropic silk sheen along stroked fur direction
+    vec3 T = normalize(vec3(activeFlow.x, activeFlow.y, 0.25));
+    vec3 H = normalize(L + V);
+    float tdh = dot(T, H);
+    float sinTH = sqrt(max(0.0, 1.0 - tdh * tdh));
+    float silkSpec = pow(sinTH, 14.0) * (0.14 + vSheen * 0.44) * vLayer;
+
+    // Bright natural diffuse + soft subsurface glow + luminous rim highlight (silvery in moonlight)
+    float lit = mix(0.84, 1.12, halfLambert);
+    vec3 col = furCol * lit * uLightTint;
+    // Soft light scattering through upper fur tips keeps bright coats airy instead of grey
+    col += photo.rgb * (0.09 * vLayer) * uLightTint;
+    col += (photo.rgb * 0.3 + vec3(0.7)) * silkSpec * uLightTint;
+
+    if (uDarkMode > 0.5) {
+      col *= 0.74;
+      // Crisp silvery moonlight rim & tip specular
+      float moonRim = pow(fresnel, 1.45) * (0.48 + 0.88 * vLayer);
+      col += uRimColor * moonRim;
+      col += uRimColor * silkSpec * 0.65;
+    } else {
+      col += uRimColor * fresnel * (0.24 + 0.36 * vLayer);
+    }
+
+    // Soft tip feathering so overlapping shells blend into realistic velvet volume
+    float tipFade = 1.0 - smoothstep(0.84, 1.0, vLayer) * 0.34;
+    float outAlpha = photo.a * coverage * tipFade * mix(0.86, 0.98, 1.0 - vLayer * 0.35);
+
+    gl_FragColor = vec4(col, outAlpha);
+  }
+`;
+
+/**
+ * Paints a soft, natural articulated 5-finger petting hand directly on the 2D overlay
+ * with cast fur shadow, finger curl on press, and directional tilt.
+ */
+function drawRealisticHand(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  angle: number,
+  press: number,
+  tool: InteractionTool,
+  darkBackdrop: boolean,
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle * 0.42 - 0.12 - press * 0.14);
+
+  if (tool === 'brush') {
+    // Sleek wooden grooming brush with soft bristles
+    ctx.save();
+    ctx.translate(12, 14);
+    ctx.rotate(-0.35);
+    ctx.shadowColor = darkBackdrop ? 'rgba(0,0,0,0.55)' : 'rgba(42,35,28,0.26)';
+    ctx.shadowBlur = 16 - press * 6;
+    ctx.shadowOffsetY = 10 - press * 6;
+
+    // Handle
+    const handleGrad = ctx.createLinearGradient(-8, 10, 8, 56);
+    handleGrad.addColorStop(0, '#c79b6b');
+    handleGrad.addColorStop(1, '#9c6f43');
+    ctx.fillStyle = handleGrad;
+    ctx.beginPath();
+    ctx.roundRect(-8, 14, 16, 48, 8);
+    ctx.fill();
+
+    // Oval wooden back
+    const headGrad = ctx.createRadialGradient(-6, -12, 4, 0, -6, 30);
+    headGrad.addColorStop(0, '#dcb485');
+    headGrad.addColorStop(1, '#a97b4c');
+    ctx.fillStyle = headGrad;
+    ctx.beginPath();
+    ctx.ellipse(0, -6, 22, 27, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft highlight rim
+    ctx.strokeStyle = 'rgba(255,245,228,0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+    return;
+  }
+
+  // Hover lift vs pressed-into-fur scale
+  const scale = 1.04 - press * 0.1;
+  ctx.scale(scale, scale);
+
+  // Soft cast shadow onto the pet's fur right beneath palm & fingertips
+  ctx.save();
+  ctx.translate(4, 16 - press * 10);
+  const shGrad = ctx.createRadialGradient(0, 12, 6, 0, 14, 42);
+  shGrad.addColorStop(0, darkBackdrop ? 'rgba(4,8,18,0.45)' : 'rgba(46,34,24,0.22)');
+  shGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = shGrad;
+  ctx.beginPath();
+  ctx.ellipse(4, 12, 34, 24, -0.1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  const skinBase = ctx.createLinearGradient(-22, -24, 28, 42);
+  skinBase.addColorStop(0, '#f8dcc8');
+  skinBase.addColorStop(0.55, '#ecc0a4');
+  skinBase.addColorStop(1, '#d7a184');
+
+  const fingerEdge = 'rgba(150, 96, 72, 0.28)';
+
+  // 4 gently curved fingers reaching forward onto the fur (curl slightly when pressed)
+  const fingers = [
+    { x: -16, y: -4, len: 29 - press * 4, w: 9.5, rot: -0.14 },
+    { x: -5, y: -11, len: 35 - press * 5, w: 10.2, rot: -0.05 },
+    { x: 7, y: -9, len: 33 - press * 4.5, w: 10, rot: 0.04 },
+    { x: 18, y: -1, len: 26 - press * 3.5, w: 9, rot: 0.15 },
+  ];
+
+  for (const f of fingers) {
+    ctx.save();
+    ctx.translate(f.x, f.y + 18);
+    ctx.rotate(f.rot);
+    ctx.fillStyle = skinBase;
+    ctx.strokeStyle = fingerEdge;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(-f.w / 2, -f.len, f.w, f.len + 6, f.w * 0.5);
+    ctx.fill();
+    ctx.stroke();
+
+    // Subtle soft fingernail tip
+    ctx.fillStyle = 'rgba(255, 244, 238, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(0, -f.len + 4.5, f.w * 0.3, 3.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Thumb on left side
+  ctx.save();
+  ctx.translate(-22, 24);
+  ctx.rotate(-0.62 - press * 0.08);
+  ctx.fillStyle = skinBase;
+  ctx.strokeStyle = fingerEdge;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(-5, -20, 10.5, 25, 5.2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  // Back of palm + wrist taper
+  ctx.fillStyle = skinBase;
+  ctx.strokeStyle = fingerEdge;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(-22, 16);
+  ctx.quadraticCurveTo(-24, 38, -14, 52);
+  ctx.lineTo(18, 52);
+  ctx.quadraticCurveTo(26, 36, 24, 16);
+  ctx.quadraticCurveTo(2, 6, -22, 16);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Soft knuckle warmth highlight
+  const hl = ctx.createRadialGradient(-2, 16, 2, 0, 20, 22);
+  hl.addColorStop(0, 'rgba(255, 246, 238, 0.36)');
+  hl.addColorStop(1, 'rgba(255, 246, 238, 0)');
+  ctx.fillStyle = hl;
+  ctx.beginPath();
+  ctx.ellipse(0, 18, 20, 14, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
 }
 
 const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(function PetTwinCanvas(
@@ -101,6 +459,8 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
     tool,
     viewMode,
     plushDepth,
+    coatLength,
+    bodyPlump,
     backdrop,
     showZones,
     breathSpeed,
@@ -117,12 +477,13 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
   const [activeZone, setActiveZone] = useState<PetZone | null>(null);
   const [isStroking, setIsStroking] = useState(false);
 
-  // Latest props in refs so the 60fps animation loop stays steady without rebuilding WebGL
   const propsRef = useRef({
     species,
     tool,
     viewMode,
     plushDepth,
+    coatLength,
+    bodyPlump,
     backdrop,
     breathSpeed,
     onStrokeStart,
@@ -134,6 +495,8 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
     tool,
     viewMode,
     plushDepth,
+    coatLength,
+    bodyPlump,
     backdrop,
     breathSpeed,
     onStrokeStart,
@@ -141,7 +504,13 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
     onStrokeEnd,
   };
 
-  // Interactive runtime state shared across pointer events and RAF
+  // Persistent 64x64 fur-combing & soft-body sinking field
+  const combX = useRef(new Float32Array(FIELD_SIZE * FIELD_SIZE));
+  const combY = useRef(new Float32Array(FIELD_SIZE * FIELD_SIZE));
+  const sinkF = useRef(new Float32Array(FIELD_SIZE * FIELD_SIZE));
+  const sheenF = useRef(new Float32Array(FIELD_SIZE * FIELD_SIZE));
+  const combBytes = useRef(new Uint8Array(FIELD_SIZE * FIELD_SIZE * 4));
+
   const stateRef = useRef({
     pointerDown: false,
     pointerInside: false,
@@ -149,6 +518,7 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
     py: 0.5,
     lastPx: 0.5,
     lastPy: 0.5,
+    handPress: 0,
     strokeAccum: 0,
     lastZone: 'head' as PetZone,
     orbitYaw: 0,
@@ -157,83 +527,100 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
     targetOrbitPitch: 0,
     leanX: 0,
     leanY: 0,
-    blush: 0,
     bounceEnergy: 0,
     wiggleEnergy: 0,
     squashY: 0,
     handAngle: 0,
+    spacePetting: false,
+    spacePhase: 0,
     particles: [] as Particle[],
-    trail: [] as TrailPoint[],
     treats: [] as FlyingTreat[],
-    // Per-vertex soft-body spring buffers
-    basePos: new Float32Array(GRID_VERTS * 3),
-    offset: new Float32Array(GRID_VERTS * 3),
-    vel: new Float32Array(GRID_VERTS * 3),
-    meshWidth: 2.1,
-    meshHeight: 2.1,
     fallbackImg: null as HTMLImageElement | null,
   });
 
-  const spawnParticles = (
-    cx: number,
-    cy: number,
-    count: number,
-    kind: 'heart' | 'sparkle' | 'brush' | 'note' | 'star',
+  const paintCombField = (
+    nx: number,
+    ny: number,
+    dx: number,
+    dy: number,
+    pressure: number,
+    radiusNorm: number,
   ) => {
-    const s = stateRef.current;
-    const palette = twin.palette;
-    const map: Record<typeof kind, { symbols: string[]; colors: string[] }> = {
-      heart: { symbols: ['♥', '♡'], colors: ['#e87a7a', '#f29b91', palette.primary] },
-      sparkle: { symbols: ['✦', '✧', '·'], colors: ['#e5b857', palette.glow, '#ffffff'] },
-      brush: { symbols: ['✧', '〜', '✦'], colors: [palette.glow, '#f3d08a', '#9eb587'] },
-      note: { symbols: ['♪', '♫'], colors: ['#7b8f68', '#d49a5a', '#e88b82'] },
-      star: { symbols: ['★', '✦', '♥'], colors: ['#f2b749', '#eb7f79', '#88a66e'] },
-    };
-    const cfg = map[kind];
-    for (let i = 0; i < count; i++) {
-      const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.45;
-      const speed = 35 + Math.random() * 68;
-      s.particles.push({
-        x: cx + (Math.random() - 0.5) * 28,
-        y: cy + (Math.random() - 0.5) * 22,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 18,
-        size: 13 + Math.random() * 11,
-        alpha: 1,
-        life: 0,
-        maxLife: 0.75 + Math.random() * 0.55,
-        symbol: cfg.symbols[Math.floor(Math.random() * cfg.symbols.length)],
-        color: cfg.colors[Math.floor(Math.random() * cfg.colors.length)],
-        rotation: (Math.random() - 0.5) * 0.5,
-        vr: (Math.random() - 0.5) * 1.6,
-      });
-    }
-    if (s.particles.length > 90) {
-      s.particles.splice(0, s.particles.length - 90);
+    const cx = combX.current;
+    const cy = combY.current;
+    const sk = sinkF.current;
+    const sh = sheenF.current;
+
+    // UV space: u = nx, v = 1 - ny
+    const u0 = nx;
+    const v0 = 1 - ny;
+    const rPx = Math.ceil(radiusNorm * FIELD_SIZE);
+    const gx0 = Math.round(u0 * (FIELD_SIZE - 1));
+    const gy0 = Math.round(v0 * (FIELD_SIZE - 1));
+
+    const minX = Math.max(0, gx0 - rPx);
+    const maxX = Math.min(FIELD_SIZE - 1, gx0 + rPx);
+    const minY = Math.max(0, gy0 - rPx);
+    const maxY = Math.min(FIELD_SIZE - 1, gy0 + rPx);
+
+    const invR2 = 1 / Math.max(0.0001, radiusNorm * radiusNorm);
+    // Convert screen delta (dy down) into UV comb vector (dv up)
+    const dirX = Math.max(-1, Math.min(1, dx * 38));
+    const dirY = Math.max(-1, Math.min(1, -dy * 38));
+
+    for (let gy = minY; gy <= maxY; gy++) {
+      const v = gy / (FIELD_SIZE - 1);
+      const dv = v - v0;
+      for (let gx = minX; gx <= maxX; gx++) {
+        const u = gx / (FIELD_SIZE - 1);
+        const du = u - u0;
+        const d2 = du * du + dv * dv;
+        const w = Math.exp(-d2 * invR2 * 2.2);
+        if (w < 0.02) continue;
+
+        const idx = gy * FIELD_SIZE + gx;
+        cx[idx] = Math.max(-1, Math.min(1, cx[idx] * (1 - w * 0.42) + dirX * w * 0.95));
+        cy[idx] = Math.max(-1, Math.min(1, cy[idx] * (1 - w * 0.42) + dirY * w * 0.95));
+        sk[idx] = Math.min(1, Math.max(sk[idx], w * pressure));
+        sh[idx] = Math.min(1, sh[idx] + w * 0.72);
+      }
     }
   };
 
-  const applySoftImpulse = (normX: number, normY: number, dx: number, dy: number, strength = 1) => {
+  const spawnSubtleParticles = (
+    cx: number,
+    cy: number,
+    count: number,
+    kind: 'gleam' | 'heart' | 'star',
+  ) => {
     const s = stateRef.current;
-    const hitX = (normX - 0.5) * s.meshWidth;
-    const hitY = (0.5 - normY) * s.meshHeight;
-    const radius = 0.58;
-    const r2 = radius * radius;
+    const palette = twin.palette;
+    const cfg =
+      kind === 'gleam'
+        ? { symbols: ['·', '✦', '✧'], colors: [palette.glow, '#fff4dc', '#e9c889'] }
+        : kind === 'heart'
+          ? { symbols: ['♥', '·'], colors: ['#e38c84', palette.glow, '#f2b1a8'] }
+          : { symbols: ['✦', '★'], colors: ['#f2c265', palette.glow, '#a5bd8a'] };
 
-    for (let i = 0; i < GRID_VERTS; i++) {
-      const i3 = i * 3;
-      const bx = s.basePos[i3];
-      const by = s.basePos[i3 + 1];
-      const ddx = bx - hitX;
-      const ddy = by - hitY;
-      const dist2 = ddx * ddx + ddy * ddy;
-      if (dist2 > r2) continue;
-
-      const falloff = Math.exp(-dist2 / (r2 * 0.36));
-      // Plush push inward along Z + silky fur drag along pointer velocity
-      s.vel[i3] += dx * 2.4 * falloff * strength;
-      s.vel[i3 + 1] -= dy * 2.4 * falloff * strength;
-      s.vel[i3 + 2] -= 0.95 * falloff * strength;
+    for (let i = 0; i < count; i++) {
+      const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.3;
+      const speed = 22 + Math.random() * 44;
+      s.particles.push({
+        x: cx + (Math.random() - 0.5) * 30,
+        y: cy + (Math.random() - 0.5) * 20,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 12,
+        size: kind === 'gleam' ? 9 + Math.random() * 6 : 12 + Math.random() * 8,
+        life: 0,
+        maxLife: 0.7 + Math.random() * 0.5,
+        symbol: cfg.symbols[Math.floor(Math.random() * cfg.symbols.length)],
+        color: cfg.colors[Math.floor(Math.random() * cfg.colors.length)],
+        rotation: (Math.random() - 0.5) * 0.4,
+        vr: (Math.random() - 0.5) * 1.1,
+      });
+    }
+    if (s.particles.length > 60) {
+      s.particles.splice(0, s.particles.length - 60);
     }
   };
 
@@ -246,7 +633,7 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
       if (kind === 'treat') {
         const spec = SPECIES_OPTIONS.find((o) => o.id === propsRef.current.species);
         s.treats.push({
-          startX: w * (0.2 + Math.random() * 0.6),
+          startX: w * (0.22 + Math.random() * 0.56),
           startY: h * 0.92,
           targetX: w * 0.5,
           targetY: h * 0.44,
@@ -255,11 +642,10 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
         });
       } else {
         s.bounceEnergy = 1;
-        s.wiggleEnergy = 0.95;
+        s.wiggleEnergy = 0.9;
         s.squashY = 0.16;
-        s.blush = Math.min(1, s.blush + 0.6);
-        applySoftImpulse(0.5, 0.5, 0.08, -0.1, 1.35);
-        spawnParticles(w * 0.5, h * 0.42, 10, 'star');
+        paintCombField(0.5, 0.5, 0.05, -0.05, 0.65, 0.22);
+        spawnSubtleParticles(w * 0.5, h * 0.42, 8, 'star');
       }
     },
     exportCard(meta) {
@@ -274,11 +660,9 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
       const bgInfo =
         BACKDROP_OPTIONS.find((b) => b.id === propsRef.current.backdrop) ?? BACKDROP_OPTIONS[0];
 
-      // Polaroid paper frame
       ctx.fillStyle = '#fffdf9';
       ctx.fillRect(0, 0, card.width, card.height);
 
-      // Inner photo backdrop
       const pad = 54;
       const photoW = card.width - pad * 2;
       const photoH = 770;
@@ -290,12 +674,11 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
         pad + photoH * 0.5,
         photoW * 0.72,
       );
-      grad.addColorStop(0, bgInfo.dark ? '#313850' : '#ffffff');
+      grad.addColorStop(0, bgInfo.dark ? '#2b364d' : '#ffffff');
       grad.addColorStop(1, bgInfo.canvasBg);
       ctx.fillStyle = grad;
       ctx.fillRect(pad, pad, photoW, photoH);
 
-      // Draw live pet canvas centered inside frame
       const srcW = glCanvas.width || 600;
       const srcH = glCanvas.height || 600;
       const scale = Math.min(photoW / srcW, photoH / srcH);
@@ -309,12 +692,10 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
         drawH,
       );
 
-      // Subtle inner border
       ctx.strokeStyle = 'rgba(39, 51, 46, 0.08)';
       ctx.lineWidth = 2;
       ctx.strokeRect(pad, pad, photoW, photoH);
 
-      // Caption footer
       ctx.fillStyle = '#27332e';
       ctx.font = '600 42px "Noto Sans SC", system-ui, sans-serif';
       ctx.fillText(meta.name || '我的小可爱', pad, pad + photoH + 88);
@@ -336,7 +717,40 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
     },
   }));
 
-  // Load fallback image reference in case WebGL is unavailable
+  // Spacebar shortcut: continuous gentle petting across head & back
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.code !== 'Space' ||
+        e.repeat ||
+        (e.target instanceof HTMLElement &&
+          (e.target.tagName === 'INPUT' ||
+            e.target.tagName === 'TEXTAREA' ||
+            e.target.tagName === 'SELECT'))
+      ) {
+        return;
+      }
+      e.preventDefault();
+      stateRef.current.spacePetting = true;
+      stateRef.current.pointerInside = true;
+      setIsStroking(true);
+      propsRef.current.onStrokeStart('head');
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || !stateRef.current.spacePetting) return;
+      stateRef.current.spacePetting = false;
+      setIsStroking(false);
+      setActiveZone(null);
+      propsRef.current.onStrokeEnd();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  }, []);
+
   useEffect(() => {
     const img = new Image();
     img.src = twin.cutoutDataUrl;
@@ -345,32 +759,33 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
     };
   }, [twin.cutoutDataUrl]);
 
-  // Main Three.js + FX Canvas animation loop
+  // Main Three.js 28-Layer Volumetric GLSL Shell Fur + 2D Hand Overlay Loop
   useEffect(() => {
     const container = containerRef.current;
     const glCanvas = glCanvasRef.current;
     const fxCanvas = fxCanvasRef.current;
     if (!container || !glCanvas || !fxCanvas) return;
 
-    const s = stateRef.current;
-    s.offset.fill(0);
-    s.vel.fill(0);
+    // Reset comb field cleanly on new twin
+    combX.current.fill(0);
+    combY.current.fill(0);
+    sinkF.current.fill(0);
+    sheenF.current.fill(0);
 
-    // Compute normalized mesh aspect fitting cleanly in view
     const clampedAspect = Math.max(0.65, Math.min(1.55, twin.aspect || 1));
-    const meshH = clampedAspect >= 1 ? 2.15 / clampedAspect : 2.15;
+    const meshH = clampedAspect >= 1 ? 2.2 / clampedAspect : 2.2;
     const meshW = meshH * clampedAspect;
-    s.meshWidth = meshW;
-    s.meshHeight = meshH;
 
     let renderer: THREE.WebGLRenderer | null = null;
     let scene: THREE.Scene | null = null;
     let camera: THREE.PerspectiveCamera | null = null;
-    let mesh: THREE.Mesh | null = null;
+    let furInstanced: THREE.InstancedMesh | null = null;
     let shadowMesh: THREE.Mesh | null = null;
-    let texture: THREE.Texture | null = null;
+    let photoTex: THREE.Texture | null = null;
+    let furMapTex: THREE.DataTexture | null = null;
+    let combTex: THREE.DataTexture | null = null;
     let geo: THREE.PlaneGeometry | null = null;
-    let mat: THREE.MeshStandardMaterial | null = null;
+    let mat: THREE.ShaderMaterial | null = null;
     let use2dFallback = false;
 
     try {
@@ -382,79 +797,104 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
       });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.04;
 
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
-      camera.position.set(0, 0.05, 4.35);
+      camera.position.set(0, 0.04, 4.35);
 
-      const hemi = new THREE.HemisphereLight(0xfffaf2, 0xd8d3c8, 1.38);
-      scene.add(hemi);
-
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
-      keyLight.position.set(2.2, 3.2, 3.6);
-      scene.add(keyLight);
-
-      const rimLight = new THREE.DirectionalLight(new THREE.Color(twin.palette.glow), 0.72);
-      rimLight.position.set(-2.8, 1.4, -1.6);
-      scene.add(rimLight);
-
-      // Soft contact shadow ellipse underneath the pet twin
+      // Soft contact shadow under pet on sofa/cushion
       const shadowCanvas = document.createElement('canvas');
       shadowCanvas.width = 128;
       shadowCanvas.height = 128;
       const sctx = shadowCanvas.getContext('2d')!;
       const sg = sctx.createRadialGradient(64, 64, 6, 64, 64, 60);
-      sg.addColorStop(0, 'rgba(38, 46, 40, 0.24)');
-      sg.addColorStop(0.55, 'rgba(38, 46, 40, 0.09)');
-      sg.addColorStop(1, 'rgba(38, 46, 40, 0)');
+      sg.addColorStop(0, 'rgba(26, 30, 34, 0.3)');
+      sg.addColorStop(0.55, 'rgba(26, 30, 34, 0.11)');
+      sg.addColorStop(1, 'rgba(26, 30, 34, 0)');
       sctx.fillStyle = sg;
       sctx.fillRect(0, 0, 128, 128);
       const shadowTex = new THREE.CanvasTexture(shadowCanvas);
       shadowMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(meshW * 0.92, meshW * 0.3),
+        new THREE.PlaneGeometry(meshW * 0.96, meshW * 0.34),
         new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }),
       );
-      shadowMesh.position.set(0, -meshH * 0.51, -0.25);
+      shadowMesh.position.set(0, -meshH * 0.49, -0.25);
       scene.add(shadowMesh);
-
-      geo = new THREE.PlaneGeometry(meshW, meshH, GRID_SEG, GRID_SEG);
-      const posAttr = geo.attributes.position as THREE.BufferAttribute;
-      const uvAttr = geo.attributes.uv as THREE.BufferAttribute;
-
-      for (let i = 0; i < GRID_VERTS; i++) {
-        const u = uvAttr.getX(i);
-        const v = uvAttr.getY(i);
-        const d = sampleDepth(twin.depthMap, twin.depthSize, u, v);
-        const i3 = i * 3;
-        s.basePos[i3] = posAttr.getX(i);
-        s.basePos[i3 + 1] = posAttr.getY(i);
-        s.basePos[i3 + 2] = d; // normalized 0..1 depth stored here; scaled live by plushDepth
-      }
 
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.src = twin.cutoutDataUrl;
-      texture = new THREE.Texture(img);
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.minFilter = THREE.LinearFilter;
-      texture.magFilter = THREE.LinearFilter;
+      photoTex = new THREE.Texture(img);
+      photoTex.colorSpace = THREE.SRGBColorSpace;
+      photoTex.minFilter = THREE.LinearFilter;
+      photoTex.magFilter = THREE.LinearFilter;
       img.onload = () => {
-        if (texture) texture.needsUpdate = true;
+        if (photoTex) photoTex.needsUpdate = true;
       };
 
-      mat = new THREE.MeshStandardMaterial({
-        map: texture,
+      furMapTex = new THREE.DataTexture(
+        twin.furMapData,
+        twin.furMapSize,
+        twin.furMapSize,
+        THREE.RGBAFormat,
+      );
+      furMapTex.minFilter = THREE.LinearFilter;
+      furMapTex.magFilter = THREE.LinearFilter;
+      furMapTex.needsUpdate = true;
+
+      // Initialize neutral comb texture (0.5 = zero vector, 0 = zero sink/sheen)
+      const cb = combBytes.current;
+      for (let i = 0; i < FIELD_SIZE * FIELD_SIZE; i++) {
+        cb[i * 4] = 128;
+        cb[i * 4 + 1] = 128;
+        cb[i * 4 + 2] = 0;
+        cb[i * 4 + 3] = 0;
+      }
+      combTex = new THREE.DataTexture(cb, FIELD_SIZE, FIELD_SIZE, THREE.RGBAFormat);
+      combTex.minFilter = THREE.LinearFilter;
+      combTex.magFilter = THREE.LinearFilter;
+      combTex.needsUpdate = true;
+
+      geo = new THREE.PlaneGeometry(meshW, meshH, MESH_SEG, MESH_SEG);
+      const layers = new Float32Array(SHELL_LAYERS);
+      for (let i = 0; i < SHELL_LAYERS; i++) {
+        layers[i] = i / (SHELL_LAYERS - 1);
+      }
+      geo.setAttribute('aLayer', new THREE.InstancedBufferAttribute(layers, 1));
+
+      mat = new THREE.ShaderMaterial({
+        vertexShader: FUR_VERTEX_SHADER,
+        fragmentShader: FUR_FRAGMENT_SHADER,
         transparent: true,
-        alphaTest: 0.04,
-        roughness: 0.82,
-        metalness: 0.02,
+        depthWrite: true,
         side: THREE.DoubleSide,
+        uniforms: {
+          uPhoto: { value: photoTex },
+          uFurMap: { value: furMapTex },
+          uCombField: { value: combTex },
+          uPlushDepth: { value: propsRef.current.plushDepth },
+          uFurLength: { value: 0.05 + propsRef.current.coatLength * 0.17 },
+          uBodyPlump: { value: propsRef.current.bodyPlump },
+          uTime: { value: 0 },
+          uBreath: { value: 0 },
+          uWiggle: { value: 0 },
+          uSquash: { value: 0 },
+          uHop: { value: 0 },
+          uLightDir: { value: new THREE.Vector3(0.45, 0.7, 0.85).normalize() },
+          uLightTint: { value: new THREE.Color('#fff8ec') },
+          uRimColor: { value: new THREE.Color('#ffe7b8') },
+          uDarkMode: { value: 0 },
+        },
       });
 
-      mesh = new THREE.Mesh(geo, mat);
-      scene.add(mesh);
+      furInstanced = new THREE.InstancedMesh(geo, mat, SHELL_LAYERS);
+      const identity = new THREE.Matrix4();
+      for (let i = 0; i < SHELL_LAYERS; i++) {
+        furInstanced.setMatrixAt(i, identity);
+      }
+      furInstanced.instanceMatrix.needsUpdate = true;
+      furInstanced.frustumCulled = false;
+      scene.add(furInstanced);
       setWebglFallback(false);
     } catch {
       use2dFallback = true;
@@ -471,8 +911,8 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
 
       const t = now * 0.001;
       const p = propsRef.current;
+      const s = stateRef.current;
 
-      // Resize canvases cleanly to container
       const w = Math.max(1, container.clientWidth);
       const h = Math.max(1, container.clientHeight);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -481,12 +921,8 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
         fxCanvas.width = Math.round(w * dpr);
         fxCanvas.height = Math.round(h * dpr);
       }
-
       if (renderer && camera) {
-        if (
-          glCanvas.width !== Math.round(w * dpr) ||
-          glCanvas.height !== Math.round(h * dpr)
-        ) {
+        if (glCanvas.width !== Math.round(w * dpr) || glCanvas.height !== Math.round(h * dpr)) {
           renderer.setSize(w, h, false);
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
@@ -498,21 +934,66 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
         }
       }
 
-      // Update emotion & physical energies
-      s.bounceEnergy = Math.max(0, s.bounceEnergy - dt * 1.45);
-      s.wiggleEnergy = Math.max(0, s.wiggleEnergy - dt * 1.6);
-      s.squashY *= Math.exp(-dt * 8);
-      if (!s.pointerDown) {
-        s.blush = Math.max(0, s.blush - dt * 0.35);
+      // Spacebar auto-petting motion along head & back
+      if (s.spacePetting && p.viewMode === 'pet') {
+        s.spacePhase += dt * 2.1;
+        const prevX = s.px;
+        const prevY = s.py;
+        s.px = 0.5 + Math.sin(s.spacePhase * 0.7) * 0.07;
+        s.py = 0.34 + Math.sin(s.spacePhase) * 0.16;
+        const dx = s.px - prevX;
+        const dy = s.py - prevY;
+        s.handAngle = Math.max(-0.5, Math.min(0.5, dx * 20));
+        paintCombField(s.px, s.py, dx, dy, 0.85, 0.16);
+        s.strokeAccum += Math.hypot(dx, dy);
+        if (s.strokeAccum > 0.11) {
+          s.strokeAccum = 0;
+          const z = detectZone(s.px, s.py);
+          setActiveZone(z);
+          p.onStrokeTick(z, 0.75);
+          spawnSubtleParticles(s.px * w, s.py * h, 1, 'gleam');
+        }
       }
 
-      // Lean toward pointer smoothly
-      const goalLeanX = s.pointerInside ? (s.px - 0.5) * (s.pointerDown ? 0.34 : 0.16) : 0;
-      const goalLeanY = s.pointerInside ? (s.py - 0.5) * (s.pointerDown ? 0.26 : 0.12) : 0;
-      s.leanX += (goalLeanX - s.leanX) * Math.min(1, dt * 8);
-      s.leanY += (goalLeanY - s.leanY) * Math.min(1, dt * 8);
+      // Smooth hand press depth
+      const targetPress = (s.pointerDown || s.spacePetting) && p.viewMode === 'pet' ? 1 : 0;
+      s.handPress += (targetPress - s.handPress) * Math.min(1, dt * 14);
 
-      // Orbit view smoothing
+      // Decay persistent fur-comb field organically (fur slowly springs back over ~3.5s, sink rebounds faster)
+      const cx = combX.current;
+      const cy = combY.current;
+      const sk = sinkF.current;
+      const sh = sheenF.current;
+      const cb = combBytes.current;
+
+      const combDecay = Math.exp(-dt * 0.28);
+      const sinkDecay = Math.exp(-dt * 3.8);
+      const sheenDecay = Math.exp(-dt * 0.45);
+
+      for (let i = 0; i < FIELD_SIZE * FIELD_SIZE; i++) {
+        cx[i] *= combDecay;
+        cy[i] *= combDecay;
+        sk[i] *= sinkDecay;
+        sh[i] *= sheenDecay;
+
+        const o = i * 4;
+        cb[o] = Math.round((cx[i] * 0.5 + 0.5) * 255);
+        cb[o + 1] = Math.round((cy[i] * 0.5 + 0.5) * 255);
+        cb[o + 2] = Math.round(sk[i] * 255);
+        cb[o + 3] = Math.round(sh[i] * 255);
+      }
+      if (combTex) combTex.needsUpdate = true;
+
+      // Body emotion dynamics
+      s.bounceEnergy = Math.max(0, s.bounceEnergy - dt * 1.45);
+      s.wiggleEnergy = Math.max(0, s.wiggleEnergy - dt * 1.55);
+      s.squashY *= Math.exp(-dt * 7.5);
+
+      const goalLeanX = s.pointerInside ? (s.px - 0.5) * (s.pointerDown ? 0.3 : 0.14) : 0;
+      const goalLeanY = s.pointerInside ? (s.py - 0.5) * (s.pointerDown ? 0.22 : 0.1) : 0;
+      s.leanX += (goalLeanX - s.leanX) * Math.min(1, dt * 7);
+      s.leanY += (goalLeanY - s.leanY) * Math.min(1, dt * 7);
+
       if (p.viewMode === 'pet') {
         s.targetOrbitYaw *= Math.exp(-dt * 5);
         s.targetOrbitPitch *= Math.exp(-dt * 5);
@@ -521,129 +1002,62 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
       s.orbitPitch += (s.targetOrbitPitch - s.orbitPitch) * Math.min(1, dt * 8);
 
       const breath = Math.sin(t * p.breathSpeed * Math.PI);
-      const hopOffset = Math.sin(s.bounceEnergy * Math.PI * 2) * s.bounceEnergy * 0.24;
-      const wiggleRot = Math.sin(t * 28) * s.wiggleEnergy * 0.085;
-      const purrVib =
-        s.pointerDown && p.viewMode === 'pet' ? Math.sin(t * 58) * 0.0045 : 0;
+      const hopOffset = Math.sin(s.bounceEnergy * Math.PI * 2) * s.bounceEnergy * 0.22;
+      const purrShiver =
+        (s.pointerDown || s.spacePetting) && p.viewMode === 'pet'
+          ? Math.sin(t * 54) * 0.003
+          : 0;
 
-      // Update soft-body springs + Three.js mesh vertices
-      if (renderer && scene && camera && mesh && geo) {
-        const posAttr = geo.attributes.position as THREE.BufferAttribute;
-        const stiffness = 135;
-        const damping = 13.5;
-        const depthScale = 0.08 + p.plushDepth * 0.44;
+      if (renderer && scene && camera && furInstanced && mat) {
+        const bgInfo = BACKDROP_OPTIONS.find((b) => b.id === p.backdrop) ?? BACKDROP_OPTIONS[0];
+        mat.uniforms.uPlushDepth.value = p.plushDepth;
+        mat.uniforms.uFurLength.value = 0.042 + p.coatLength * 0.115;
+        mat.uniforms.uBodyPlump.value = p.bodyPlump;
+        mat.uniforms.uTime.value = t;
+        mat.uniforms.uBreath.value = breath;
+        mat.uniforms.uWiggle.value = s.wiggleEnergy;
+        mat.uniforms.uSquash.value =
+          s.squashY + ((s.pointerDown || s.spacePetting) && p.viewMode === 'pet' ? 0.035 : 0);
+        mat.uniforms.uHop.value = hopOffset + breath * 0.018;
+        mat.uniforms.uLightTint.value.set(bgInfo.lightTint);
+        mat.uniforms.uRimColor.value.set(bgInfo.rimColor);
+        mat.uniforms.uDarkMode.value = bgInfo.dark ? 1.0 : 0.0;
 
-        for (let i = 0; i < GRID_VERTS; i++) {
-          const i3 = i * 3;
-          // Spring acceleration back to zero offset
-          const ax = -stiffness * s.offset[i3] - damping * s.vel[i3];
-          const ay = -stiffness * s.offset[i3 + 1] - damping * s.vel[i3 + 1];
-          const az = -stiffness * s.offset[i3 + 2] - damping * s.vel[i3 + 2];
-
-          s.vel[i3] += ax * dt;
-          s.vel[i3 + 1] += ay * dt;
-          s.vel[i3 + 2] += az * dt;
-
-          s.offset[i3] = Math.max(-0.24, Math.min(0.24, s.offset[i3] + s.vel[i3] * dt));
-          s.offset[i3 + 1] = Math.max(-0.24, Math.min(0.24, s.offset[i3 + 1] + s.vel[i3 + 1] * dt));
-          s.offset[i3 + 2] = Math.max(-0.28, Math.min(0.22, s.offset[i3 + 2] + s.vel[i3 + 2] * dt));
-
-          const dNorm = s.basePos[i3 + 2];
-          const breathZ = dNorm * breath * 0.028;
-
-          posAttr.setXYZ(
-            i,
-            s.basePos[i3] + s.offset[i3],
-            s.basePos[i3 + 1] + s.offset[i3 + 1],
-            dNorm * depthScale + breathZ + s.offset[i3 + 2],
-          );
-        }
-        posAttr.needsUpdate = true;
-        geo.computeVertexNormals();
-
-        const idleSway = Math.sin(t * 0.9) * 0.035;
-        mesh.rotation.y = s.orbitYaw + s.leanX + idleSway;
-        mesh.rotation.x = s.orbitPitch + s.leanY * 0.85;
-        mesh.rotation.z = wiggleRot - s.leanX * 0.16;
-
-        const squash = s.squashY + (s.pointerDown && p.viewMode === 'pet' ? 0.025 : 0);
-        mesh.scale.set(
-          1 + breath * 0.018 + squash * 0.45,
-          1 + breath * 0.014 - squash * 0.4,
-          1,
-        );
-        mesh.position.set(purrVib, hopOffset + breath * 0.022, 0);
+        const idleSway = Math.sin(t * 0.85) * 0.028;
+        furInstanced.rotation.y = s.orbitYaw + s.leanX + idleSway;
+        furInstanced.rotation.x = s.orbitPitch + s.leanY * 0.78;
+        furInstanced.rotation.z = -s.leanX * 0.14;
+        furInstanced.position.set(purrShiver, 0, 0);
 
         if (shadowMesh) {
-          const shadowScale = Math.max(0.65, 1 - hopOffset * 0.9);
+          const shadowScale = Math.max(0.68, 1 - hopOffset * 0.85) * (0.92 + p.bodyPlump * 0.08);
           shadowMesh.scale.set(shadowScale, shadowScale, 1);
         }
 
         renderer.render(scene, camera);
       } else if (use2dFallback && s.fallbackImg) {
-        // Smooth 2D soft-body fallback
         const ctx2 = glCanvas.getContext('2d');
         if (ctx2) {
           ctx2.save();
           ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx2.clearRect(0, 0, w, h);
           const scale = Math.min((w * 0.72) / s.fallbackImg.width, (h * 0.72) / s.fallbackImg.height);
-          const dw = s.fallbackImg.width * scale;
+          const dw = s.fallbackImg.width * scale * p.bodyPlump;
           const dh = s.fallbackImg.height * scale;
-          ctx2.translate(w / 2 + purrVib * 120, h / 2 - hopOffset * 180 + breath * 4);
-          ctx2.rotate(wiggleRot + s.leanX * 0.18);
-          ctx2.scale(1 + breath * 0.02 + s.squashY * 0.4, 1 + breath * 0.015 - s.squashY * 0.35);
+          ctx2.translate(w / 2 + purrShiver * 120, h / 2 - hopOffset * 180 + breath * 3);
+          ctx2.rotate(s.leanX * 0.16);
           ctx2.drawImage(s.fallbackImg, -dw / 2, -dh / 2, dw, dh);
           ctx2.restore();
         }
       }
 
-      // Render 2D FX Overlay (glowing fur trail, blush aura, flying treats, particles, hand icon)
+      // Render 2D overlay (subtle gleams, flying treats, and realistic articulated hand)
       const fctx = fxCanvas.getContext('2d');
       if (fctx) {
+        const bgInfo = BACKDROP_OPTIONS.find((b) => b.id === p.backdrop) ?? BACKDROP_OPTIONS[0];
         fctx.save();
         fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fctx.clearRect(0, 0, w, h);
-
-        // Warm cheek/aura blush when pet is enjoying strokes
-        if (s.blush > 0.03) {
-          const rg = fctx.createRadialGradient(
-            w * 0.5,
-            h * 0.46,
-            w * 0.04,
-            w * 0.5,
-            h * 0.46,
-            w * 0.32,
-          );
-          rg.addColorStop(0, `rgba(246, 168, 152, ${0.2 * s.blush})`);
-          rg.addColorStop(1, 'rgba(246, 168, 152, 0)');
-          fctx.fillStyle = rg;
-          fctx.fillRect(0, 0, w, h);
-        }
-
-        // Fur-stroke glowing ribbon trail
-        for (let i = s.trail.length - 1; i >= 0; i--) {
-          s.trail[i].age += dt;
-          if (s.trail[i].age > 0.42) s.trail.splice(i, 1);
-        }
-        if (s.trail.length > 1) {
-          fctx.lineCap = 'round';
-          fctx.lineJoin = 'round';
-          for (let i = 1; i < s.trail.length; i++) {
-            const prev = s.trail[i - 1];
-            const curr = s.trail[i];
-            const alpha = Math.max(0, 1 - curr.age / 0.42);
-            fctx.strokeStyle =
-              p.tool === 'brush'
-                ? `rgba(242, 206, 126, ${alpha * 0.55})`
-                : `rgba(255, 224, 178, ${alpha * 0.52})`;
-            fctx.lineWidth = (p.tool === 'brush' ? 16 : 12) * alpha;
-            fctx.beginPath();
-            fctx.moveTo(prev.x, prev.y);
-            fctx.lineTo(curr.x, curr.y);
-            fctx.stroke();
-          }
-        }
 
         // Flying treats arc
         for (let i = s.treats.length - 1; i >= 0; i--) {
@@ -651,29 +1065,27 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
           tr.progress += dt * 1.65;
           if (tr.progress >= 1) {
             s.treats.splice(i, 1);
-            s.bounceEnergy = 0.85;
+            s.bounceEnergy = 0.82;
             s.squashY = 0.14;
-            s.blush = Math.min(1, s.blush + 0.7);
-            applySoftImpulse(0.5, 0.46, 0, 0.08, 1.25);
-            spawnParticles(tr.targetX, tr.targetY, 12, 'heart');
+            paintCombField(0.5, 0.45, 0, 0.04, 0.7, 0.18);
+            spawnSubtleParticles(tr.targetX, tr.targetY, 7, 'heart');
             continue;
           }
           const k = tr.progress;
           const tx = tr.startX + (tr.targetX - tr.startX) * k;
-          const ty =
-            tr.startY + (tr.targetY - tr.startY) * k - Math.sin(k * Math.PI) * 115;
-          const sc = 1.25 - k * 0.45;
+          const ty = tr.startY + (tr.targetY - tr.startY) * k - Math.sin(k * Math.PI) * 115;
+          const sc = 1.2 - k * 0.45;
           fctx.save();
           fctx.translate(tx, ty);
-          fctx.rotate(k * Math.PI * 1.4);
-          fctx.font = `${Math.round(34 * sc)}px system-ui, sans-serif`;
+          fctx.rotate(k * Math.PI * 1.3);
+          fctx.font = `${Math.round(32 * sc)}px system-ui, sans-serif`;
           fctx.textAlign = 'center';
           fctx.textBaseline = 'middle';
           fctx.fillText(tr.symbol, 0, 0);
           fctx.restore();
         }
 
-        // Floating emotion particles
+        // Subtle atmospheric gleam/heart particles
         for (let i = s.particles.length - 1; i >= 0; i--) {
           const pt = s.particles[i];
           pt.life += dt;
@@ -683,49 +1095,38 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
           }
           pt.x += pt.vx * dt;
           pt.y += pt.vy * dt;
-          pt.vy += 22 * dt; // gentle float drag
+          pt.vy += 18 * dt;
           pt.rotation += pt.vr * dt;
           const ratio = pt.life / pt.maxLife;
-          const alpha = ratio < 0.2 ? ratio / 0.2 : 1 - (ratio - 0.2) / 0.8;
+          const alpha = (ratio < 0.2 ? ratio / 0.2 : 1 - (ratio - 0.2) / 0.8) * 0.82;
 
           fctx.save();
           fctx.globalAlpha = Math.max(0, alpha);
           fctx.translate(pt.x, pt.y);
           fctx.rotate(pt.rotation);
           fctx.fillStyle = pt.color;
-          fctx.font = `600 ${Math.round(pt.size)}px system-ui, sans-serif`;
+          fctx.font = `500 ${Math.round(pt.size)}px system-ui, sans-serif`;
           fctx.textAlign = 'center';
           fctx.textBaseline = 'middle';
           fctx.fillText(pt.symbol, 0, 0);
           fctx.restore();
         }
 
-        // Tactile petting hand / brush cursor inside stage
-        if (s.pointerInside && p.viewMode === 'pet' && (p.tool === 'pet' || p.tool === 'brush')) {
-          const hx = s.px * w;
-          const hy = s.py * h;
-          fctx.save();
-          fctx.translate(hx, hy);
-          fctx.rotate(s.handAngle * 0.35 + (s.pointerDown ? -0.18 : 0));
-          const scale = s.pointerDown ? 0.9 : 1.05;
-          fctx.scale(scale, scale);
-
-          // Soft halo behind hand when pressing
-          if (s.pointerDown) {
-            const hg = fctx.createRadialGradient(0, 0, 4, 0, 0, 34);
-            hg.addColorStop(0, 'rgba(255, 226, 168, 0.45)');
-            hg.addColorStop(1, 'rgba(255, 226, 168, 0)');
-            fctx.fillStyle = hg;
-            fctx.beginPath();
-            fctx.arc(0, 0, 34, 0, Math.PI * 2);
-            fctx.fill();
-          }
-
-          fctx.font = '30px system-ui, sans-serif';
-          fctx.textAlign = 'center';
-          fctx.textBaseline = 'middle';
-          fctx.fillText(p.tool === 'brush' ? '🪮' : '🤚', 0, 0);
-          fctx.restore();
+        // Realistic articulated petting hand or grooming brush
+        if (
+          (s.pointerInside || s.spacePetting) &&
+          p.viewMode === 'pet' &&
+          (p.tool === 'pet' || p.tool === 'brush')
+        ) {
+          drawRealisticHand(
+            fctx,
+            s.px * w,
+            s.py * h,
+            s.handAngle,
+            s.handPress,
+            p.tool,
+            Boolean(bgInfo.dark),
+          );
         }
 
         fctx.restore();
@@ -738,7 +1139,9 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
       cancelAnimationFrame(rafId);
       geo?.dispose();
       mat?.dispose();
-      texture?.dispose();
+      photoTex?.dispose();
+      furMapTex?.dispose();
+      combTex?.dispose();
       renderer?.dispose();
     };
   }, [twin]);
@@ -790,9 +1193,8 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
       s.bounceEnergy = 1;
       s.wiggleEnergy = 0.9;
       s.squashY = 0.15;
-      s.blush = Math.min(1, s.blush + 0.55);
-      applySoftImpulse(nx, ny, 0.06, -0.09, 1.3);
-      spawnParticles(x, y, 8, 'star');
+      paintCombField(nx, ny, 0.04, -0.05, 0.8, 0.18);
+      spawnSubtleParticles(x, y, 6, 'star');
       onStrokeStart(detectZone(nx, ny));
       return;
     }
@@ -801,10 +1203,7 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
     s.lastZone = zone;
     setActiveZone(zone);
     setIsStroking(true);
-    s.blush = Math.min(1, s.blush + 0.3);
-    s.trail.push({ x, y, age: 0 });
-    applySoftImpulse(nx, ny, 0, 0, 0.7);
-    spawnParticles(x, y, 2, tool === 'brush' ? 'brush' : 'heart');
+    paintCombField(nx, ny, 0, 0, 0.75, tool === 'brush' ? 0.18 : 0.15);
     onStrokeStart(zone);
   };
 
@@ -821,8 +1220,8 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
     s.lastPx = nx;
     s.lastPy = ny;
 
-    if (speed > 0.002) {
-      s.handAngle = Math.max(-0.8, Math.min(0.8, dx * 18));
+    if (speed > 0.0015) {
+      s.handAngle = Math.max(-0.75, Math.min(0.75, dx * 22));
     }
 
     if (!s.pointerDown) return;
@@ -841,35 +1240,23 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
       setActiveZone(zone);
     }
 
-    s.trail.push({ x, y, age: 0 });
-    if (s.trail.length > 26) s.trail.shift();
-
-    const brushBoost = tool === 'brush' ? 1.25 : 1;
-    applySoftImpulse(nx, ny, dx * 16, dy * 16, Math.min(1.6, 0.45 + speed * 26) * brushBoost);
-    s.blush = Math.min(1, s.blush + speed * 2.2);
+    const pressure = Math.min(1, 0.65 + speed * 14);
+    paintCombField(nx, ny, dx, dy, pressure, tool === 'brush' ? 0.19 : 0.155);
 
     if (zone === 'belly') {
-      s.wiggleEnergy = Math.min(0.85, s.wiggleEnergy + speed * 4.5);
+      s.wiggleEnergy = Math.min(0.75, s.wiggleEnergy + speed * 3.8);
     }
 
     s.strokeAccum += speed;
-    if (s.strokeAccum > 0.085) {
+    if (s.strokeAccum > 0.09) {
       s.strokeAccum = 0;
-      const particleKind =
-        tool === 'brush'
-          ? 'brush'
-          : zone === 'chin'
-            ? 'note'
-            : zone === 'belly'
-              ? 'star'
-              : 'heart';
-      spawnParticles(x, y, tool === 'brush' ? 3 : 2, particleKind);
+      spawnSubtleParticles(x, y, 1, tool === 'brush' ? 'gleam' : 'heart');
       onStrokeTick(zone, Math.min(1, speed * 14));
       if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
         try {
-          navigator.vibrate(8);
+          navigator.vibrate(7);
         } catch {
-          // ignore on unsupported platforms
+          // ignore unsupported platforms
         }
       }
     }
@@ -906,27 +1293,29 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
       onPointerCancel={handlePointerUp}
       onPointerLeave={handlePointerLeave}
       style={{ background: bgInfo.gradient }}
-      className={`relative w-full h-[460px] md:h-[540px] rounded-2xl overflow-hidden select-none touch-none border border-[#e5e8df] transition-colors ${
+      className={`relative w-full h-[470px] md:h-[550px] rounded-2xl overflow-hidden select-none touch-none border border-[#e5e8df] transition-colors ${
         viewMode === 'orbit'
           ? 'cursor-grab active:cursor-grabbing'
           : tool === 'pet' || tool === 'brush'
             ? 'cursor-none'
             : 'cursor-pointer'
       }`}
-      aria-label="虚拟宠物孪生互动舞台，可滑动抚摸宠物"
+      aria-label="真实毛发虚拟宠物孪生互动舞台，可滑动抚摸宠物"
     >
-      {/* Subtle coat-color ambient halo behind pet */}
+      {/* Subtle atmospheric light halo */}
       <div
         className="pointer-events-none absolute inset-0 transition-opacity duration-500"
         style={{
-          background: `radial-gradient(circle at 50% 48%, ${twin.palette.glow}${isStroking ? '55' : '2c'} 0%, transparent 62%)`,
+          background: bgInfo.dark
+            ? `radial-gradient(circle at 50% 42%, rgba(188,214,255,${isStroking ? '0.16' : '0.09'}) 0%, transparent 62%)`
+            : `radial-gradient(circle at 50% 46%, ${twin.palette.glow}${isStroking ? '45' : '24'} 0%, transparent 62%)`,
         }}
       />
 
-      {/* Three.js 2.5D Plush Soft-Body Canvas (or 2D Fallback) */}
+      {/* 28-Layer GLSL Volumetric Shell Fur Canvas */}
       <canvas ref={glCanvasRef} className="absolute inset-0 w-full h-full block" />
 
-      {/* 2D Particle / Trail / Hand Overlay Canvas */}
+      {/* Articulated Hand + Subtle FX Overlay */}
       <canvas ref={fxCanvasRef} className="pointer-events-none absolute inset-0 w-full h-full block" />
 
       {/* Optional Touch Zone Guide */}
@@ -936,8 +1325,8 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
             [
               { key: 'head', label: '头顶 / 耳朵 · 歪头贴贴', h: 'h-[26%]' },
               { key: 'chin', label: '脸颊 / 下巴 · 呼噜开关', h: 'h-[22%]' },
-              { key: 'back', label: '背部绒毛 · 顺毛闪亮', h: 'h-[24%]' },
-              { key: 'belly', label: '软软肚皮 · 怕痒打滚', h: 'h-[22%]' },
+              { key: 'back', label: '背部绒毛 · 顺毛分缕', h: 'h-[24%]' },
+              { key: 'belly', label: '软软肚皮 · 怕痒轻扭', h: 'h-[22%]' },
             ] as const
           ).map((z) => (
             <div
@@ -956,21 +1345,21 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
         </div>
       )}
 
-      {/* Bottom subtle stage hint */}
+      {/* Subtle stage hint */}
       <div
-        className={`pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full text-[11px] backdrop-blur-sm border ${
+        className={`pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full text-[11px] backdrop-blur-sm border whitespace-nowrap ${
           bgInfo.dark
-            ? 'bg-black/35 text-white/80 border-white/15'
+            ? 'bg-black/40 text-white/80 border-white/15'
             : 'bg-white/75 text-[#5b6654] border-[#e5e8df]'
         }`}
       >
         {viewMode === 'orbit'
-          ? '拖动 3D 环视宠物立体浮雕 · 切回「撸撸互动」继续抚摸'
+          ? '拖动 3D 环视 28 层立体毛发 · 切回「撸撸互动」继续抚摸'
           : activeZone
-            ? `正在抚摸：${ZONE_LABELS[activeZone]}`
+            ? `正在抚摸：${ZONE_LABELS[activeZone]} · 顺毛/逆毛均可拨动毛流`
             : webglFallback
-              ? '按住并在宠物身上来回滑动，即可虚拟撸宠'
-              : '按住并在宠物身上来回滑动，感受 2.5D 柔体撸宠'}
+              ? '按住滑动或按住空格键，即可温柔撸宠'
+              : '按住滑动抚摸（或按住空格键）· 毛发会随手势分缕凹陷并回弹'}
       </div>
     </div>
   );
