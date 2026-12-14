@@ -2,6 +2,34 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import {
+  ArrowLeft,
+  Camera,
+  Cat,
+  Check,
+  Cookie,
+  Crosshair,
+  Dog,
+  Gamepad2,
+  Hand,
+  Heart,
+  Image as ImageIcon,
+  Keyboard,
+  Layers,
+  Loader2,
+  Moon,
+  Orbit,
+  PawPrint,
+  Plus,
+  Scissors,
+  SlidersHorizontal,
+  Sparkles,
+  Sun,
+  Trash2,
+  Upload,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import PetTwinCanvas, { type PetTwinCanvasHandle } from './PetTwinCanvas';
 import { fileToResizedDataUrl, processPetPhoto } from '@/lib/virtual-pet/analyzer';
 import { SAMPLE_PETS, type SamplePet } from '@/lib/virtual-pet/samples';
@@ -26,9 +54,26 @@ const MAX_SAVED_TWINS = 5;
 
 const BUILD_STEPS = [
   '正在识别宠物轮廓、毛色与五官清晰区…',
-  '正在生成 28 层 GLSL 体积毛发与自然毛流…',
-  '正在校准按压凹陷、顺毛分缕与呼噜音场…',
+  '正在生成 36 层 GLSL 立体体积毛发与自然毛流…',
+  '正在校准手指拨毛分缕、柔体凹陷与呼吸呼噜声…',
 ];
+
+const CUTOUT_OPTIONS: Array<{ id: CutoutMode; label: string; desc: string }> = [
+  { id: 'smart', label: '智能去背', desc: '自动分离纯色背景，边缘更自然' },
+  { id: 'soft-circle', label: '柔边画框', desc: '复杂背景时保留温暖圆润轮廓' },
+  { id: 'original', label: '保留原图', desc: '完整保留照片环境与构图' },
+];
+
+function SpeciesIcon({ species, className = 'w-4 h-4' }: { species: PetSpecies; className?: string }) {
+  switch (species) {
+    case 'cat':
+      return <Cat className={className} strokeWidth={1.75} aria-hidden="true" />;
+    case 'dog':
+      return <Dog className={className} strokeWidth={1.75} aria-hidden="true" />;
+    default:
+      return <Sparkles className={className} strokeWidth={1.75} aria-hidden="true" />;
+  }
+}
 
 function loadSavedTwins(): PetTwinProfile[] {
   if (typeof window === 'undefined') return [];
@@ -53,7 +98,6 @@ function saveTwinsToStorage(list: PetTwinProfile[]) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, MAX_SAVED_TWINS)));
   } catch {
-    // Quota exceeded: fall back to keeping only the newest 2 twins
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 2)));
     } catch {
@@ -85,11 +129,12 @@ export default function VirtualPetStudio() {
   const [viewMode, setViewMode] = useState<'pet' | 'orbit'>('pet');
   const [showZones, setShowZones] = useState(false);
   const [muted, setMuted] = useState(false);
-  const [happiness, setHappiness] = useState(42);
+  const [happiness, setHappiness] = useState(46);
   const [isPlayingBurst, setIsPlayingBurst] = useState(false);
   const [speech, setSpeech] = useState('轻轻摸摸我的头顶或下巴试试看~');
   const [toast, setToast] = useState<string | null>(null);
   const [reprocessing, setReprocessing] = useState(false);
+  const [inspectorTab, setInspectorTab] = useState<'coat' | 'cutout'>('coat');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const stageRef = useRef<PetTwinCanvasHandle>(null);
@@ -103,7 +148,6 @@ export default function VirtualPetStudio() {
     toastTimerRef.current = setTimeout(() => setToast(null), 2600);
   }, []);
 
-  // Hydrate saved twins and render crisp sample thumbnails client-side
   useEffect(() => {
     setSavedTwins(loadSavedTwins());
     const thumbs: Record<string, string> = {};
@@ -113,7 +157,6 @@ export default function VirtualPetStudio() {
     setSampleThumbs(thumbs);
   }, []);
 
-  // Gentle happiness decay over time so the pet keeps inviting gentle strokes
   useEffect(() => {
     if (!activeProfile) return;
     const id = setInterval(() => {
@@ -122,7 +165,6 @@ export default function VirtualPetStudio() {
     return () => clearInterval(id);
   }, [activeProfile]);
 
-  // Clipboard image paste support on the upload screen
   useEffect(() => {
     if (activeProfile) return;
     const onPaste = async (e: ClipboardEvent) => {
@@ -181,6 +223,15 @@ export default function VirtualPetStudio() {
           setDraftName(baseName);
         }
       }
+      // If user uploads directly from active studio, immediately generate the new twin
+      if (activeProfile) {
+        void generateTwinFromSource({
+          sourceDataUrl: dataUrl,
+          name: draftName.trim() || '新毛孩',
+          species: draftSpecies,
+          cutoutMode: 'smart',
+        });
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : '图片读取失败，请重试');
     }
@@ -198,8 +249,8 @@ export default function VirtualPetStudio() {
     setBuildStep(0);
     setError(null);
 
-    const step1 = setTimeout(() => setBuildStep(1), 260);
-    const step2 = setTimeout(() => setBuildStep(2), 560);
+    const step1 = setTimeout(() => setBuildStep(1), 240);
+    const step2 = setTimeout(() => setBuildStep(2), 520);
 
     try {
       const tolerance = params.tolerance ?? 22;
@@ -209,7 +260,7 @@ export default function VirtualPetStudio() {
           tolerance,
           tryServerCutout: !params.existingProfile,
         }),
-        new Promise((r) => setTimeout(r, 820)),
+        new Promise((r) => setTimeout(r, 760)),
       ]);
 
       const profile: PetTwinProfile = params.existingProfile
@@ -220,7 +271,9 @@ export default function VirtualPetStudio() {
           }
         : {
             id: `twin-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            name: params.name.trim() || (params.species === 'cat' ? '小橘' : params.species === 'dog' ? '毛球' : '小宝'),
+            name:
+              params.name.trim() ||
+              (params.species === 'cat' ? '小橘' : params.species === 'dog' ? '毛球' : '小宝'),
             species: params.species,
             cutoutMode: params.cutoutMode,
             tolerance,
@@ -430,121 +483,228 @@ export default function VirtualPetStudio() {
     const next = !muted;
     setMuted(next);
     petSound.setMuted(next);
-    showToast(next ? '已静音互动音效' : '已开启温柔互动音效');
+    showToast(next ? '已静音互动音效' : '已开启温柔呼噜与互动音效');
   };
 
+  const isDarkTheme = activeProfile?.backdrop === 'moonlight';
   const moodInfo = getMoodInfo(happiness, isPlayingBurst);
   const bond = getBondLevel(activeProfile?.affection ?? 0);
   const activeSpec =
     SPECIES_OPTIONS.find((s) => s.id === (activeProfile?.species ?? draftSpecies)) ??
     SPECIES_OPTIONS[0];
 
+  const focusRing =
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--vp-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--vp-bg)]';
+
   return (
-    <div className="min-h-screen bg-[#fafaf7] text-[#27332e]">
-      {/* Top navigation bar harmonized with Choice / PawTique */}
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-[#e8ebe6]">
-        <div className="max-w-7xl mx-auto px-5 md:px-10 h-16 flex items-center justify-between gap-4">
+    <div
+      data-theme={isDarkTheme ? 'dark' : 'light'}
+      className="vp-atelier min-h-screen flex flex-col overflow-x-hidden"
+    >
+      {/* Hidden shared file input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        className="hidden"
+        aria-label="选择宠物照片"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) void handleFilePicked(f);
+          e.target.value = '';
+        }}
+      />
+
+      {/* Sticky Editorial Top Navigation */}
+      <header
+        className="sticky top-0 z-30 border-b backdrop-blur-md transition-colors duration-300"
+        style={{
+          backgroundColor: 'var(--vp-surface-glass)',
+          borderColor: 'var(--vp-border)',
+        }}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <a
               href="/choice/index.html"
-              className="font-doodle text-3xl font-bold leading-none text-[#27332e] flex items-center gap-1.5"
+              className={`inline-flex items-center gap-2 min-h-[44px] px-2 -ml-2 rounded-xl transition-opacity hover:opacity-80 cursor-pointer ${focusRing}`}
+              aria-label="返回 PawTique CHOICE 首页"
             >
-              choice<span className="text-[#7b876c] text-xl font-sans">✳</span>
+              <span
+                className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+                style={{
+                  backgroundColor: 'var(--vp-accent-soft)',
+                  color: 'var(--vp-accent)',
+                }}
+              >
+                <PawPrint className="w-4 h-4" strokeWidth={1.85} aria-hidden="true" />
+              </span>
+              <span className="vp-serif text-lg sm:text-xl font-semibold tracking-tight truncate">
+                PawTique
+              </span>
             </a>
-            <span className="text-[#d2d8cb]">/</span>
-            <span className="text-sm font-medium tracking-wide truncate">
-              虚拟宠物孪生 · 撸宠室
+
+            <span
+              className="hidden sm:inline-block h-4 w-px"
+              style={{ backgroundColor: 'var(--vp-border-strong)' }}
+              aria-hidden="true"
+            />
+            <span
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium tracking-wide"
+              style={{ color: 'var(--vp-ink-secondary)' }}
+            >
+              <span>虚拟宠物孪生工坊</span>
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {activeProfile && (
-              <button
-                type="button"
-                onClick={() => {
-                  petSound.stopPurr();
-                  setActiveProfile(null);
-                  setActiveTwin(null);
-                }}
-                className="px-3.5 py-1.5 text-xs rounded-md border border-[#dfe5d8] text-[#55644a] hover:bg-[#f2f5ec] transition"
-              >
-                + 上传新宠物
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    petSound.stopPurr();
+                    setActiveProfile(null);
+                    setActiveTwin(null);
+                  }}
+                  className={`inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full text-xs sm:text-sm font-medium border transition-colors duration-200 cursor-pointer hover:opacity-90 ${focusRing}`}
+                  style={{
+                    backgroundColor: 'var(--vp-surface)',
+                    borderColor: 'var(--vp-border)',
+                    color: 'var(--vp-ink)',
+                  }}
+                >
+                  <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <span className="hidden sm:inline">更换毛孩</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextBackdrop: StageBackdrop =
+                      activeProfile.backdrop === 'moonlight' ? 'sunroom' : 'moonlight';
+                    persistProfileUpdate({ ...activeProfile, backdrop: nextBackdrop });
+                  }}
+                  aria-label={isDarkTheme ? '切换到暖阳白昼模式' : '切换到月光夜晚模式'}
+                  aria-pressed={isDarkTheme}
+                  className={`inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] px-3 rounded-full text-xs sm:text-sm font-medium border transition-colors duration-200 cursor-pointer ${focusRing}`}
+                  style={{
+                    backgroundColor: isDarkTheme ? 'var(--vp-accent-soft)' : 'var(--vp-surface)',
+                    borderColor: isDarkTheme ? 'var(--vp-accent)' : 'var(--vp-border)',
+                    color: isDarkTheme ? 'var(--vp-accent)' : 'var(--vp-ink)',
+                  }}
+                >
+                  {isDarkTheme ? (
+                    <Sun className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  ) : (
+                    <Moon className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  )}
+                  <span className="hidden md:inline">{isDarkTheme ? '暖阳' : '月光夜'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  aria-label={muted ? '开启呼噜与互动音效' : '静音互动音效'}
+                  aria-pressed={muted}
+                  className={`inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full border transition-colors duration-200 cursor-pointer ${focusRing}`}
+                  style={{
+                    backgroundColor: 'var(--vp-surface)',
+                    borderColor: 'var(--vp-border)',
+                    color: muted ? 'var(--vp-ink-secondary)' : 'var(--vp-ink)',
+                  }}
+                >
+                  {muted ? (
+                    <VolumeX className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  ) : (
+                    <Volume2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDownloadCard}
+                  className={`inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer ${focusRing}`}
+                  style={{
+                    backgroundColor: 'var(--vp-accent)',
+                    color: 'var(--vp-accent-ink)',
+                  }}
+                >
+                  <Camera className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <span className="hidden sm:inline">保存纪念卡</span>
+                </button>
+              </>
             )}
-            <button
-              type="button"
-              onClick={toggleMute}
-              aria-pressed={muted}
-              className="px-3 py-1.5 text-xs rounded-md border border-[#dfe5d8] text-[#55644a] hover:bg-[#f2f5ec] transition"
-            >
-              {muted ? '🔇 音效关' : '🔊 音效开'}
-            </button>
-            <a
-              href="/choice/index.html"
-              className="px-3.5 py-1.5 text-xs rounded-md bg-[#27332e] text-white hover:bg-[#384741] transition"
-            >
-              返回商店 ↗
-            </a>
+
+            {!activeProfile && (
+              <Link
+                href="/choice/index.html"
+                className={`inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full text-xs sm:text-sm font-medium border transition-colors duration-200 cursor-pointer ${focusRing}`}
+                style={{
+                  backgroundColor: 'var(--vp-surface)',
+                  borderColor: 'var(--vp-border)',
+                  color: 'var(--vp-ink)',
+                }}
+              >
+                <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                <span>返回选品首页</span>
+              </Link>
+            )}
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-5 md:px-10 py-8 md:py-10">
-        {/* Generation Loading Overlay */}
-        {generating && (
-          <section className="max-w-xl mx-auto my-12 bg-white border border-[#e5e9e0] rounded-2xl p-10 text-center shadow-sm">
-            <div className="w-16 h-16 mx-auto mb-5 rounded-full bg-[#f2f6eb] border border-[#dce4d1] flex items-center justify-center text-3xl animate-bounce">
-              🐾
-            </div>
-            <p className="text-[11px] tracking-[0.2em] text-[#7b876c] uppercase mb-2">
-              BUILDING VIRTUAL PET TWIN
-            </p>
-            <h2 className="text-2xl font-medium mb-3">正在唤醒你的虚拟宠物孪生</h2>
-            <p className="text-sm text-[#6b7665] mb-6">{BUILD_STEPS[buildStep]}</p>
-            <div className="w-full h-2 bg-[#edf0e8] rounded-full overflow-hidden mb-5">
+      {/* Main Content */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8 lg:py-10">
+        {!activeProfile || !activeTwin ? (
+          /* ═══════════════════════ UPLOAD & CURATED ONBOARDING ═══════════════════════ */
+          <div className="space-y-8">
+            {/* Centered Editorial Hero */}
+            <section className="max-w-2xl mx-auto text-center space-y-3">
               <div
-                className="h-full bg-[#66735b] transition-all duration-300"
-                style={{ width: `${(buildStep + 1) * 33}%` }}
-              />
-            </div>
-            <div className="flex justify-center gap-4 text-[11px] text-[#8d9685]">
-              {['轮廓提取', '2.5D 柔体网格', '触控区校准'].map((label, idx) => (
-                <span key={label} className={idx <= buildStep ? 'text-[#27332e] font-medium' : ''}>
-                  {idx <= buildStep ? '✓ ' : '○ '}
-                  {label}
-                </span>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* VIEW 1: Upload & Create Virtual Pet Twin */}
-        {!generating && (!activeProfile || !activeTwin) && (
-          <div className="space-y-10">
-            <div className="max-w-2xl">
-              <p className="text-[11px] tracking-[0.22em] text-[#727d6a] uppercase flex items-center gap-2 mb-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#738166]" />
-                PAWTIQUE · INTERACTIVE PET TWIN
-              </p>
-              <h1 className="text-3xl md:text-5xl font-medium tracking-tight leading-tight mb-3">
-                上传一张照片，
-                <br />
-                生成可以<span className="font-doodle text-4xl md:text-6xl text-[#6c7b5d] ml-2">虚拟撸撸</span>的宠物孪生
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide border"
+                style={{
+                  backgroundColor: 'var(--vp-surface)',
+                  borderColor: 'var(--vp-border)',
+                  color: 'var(--vp-accent)',
+                }}
+              >
+                <Layers className="w-3.5 h-3.5" strokeWidth={1.85} aria-hidden="true" />
+                <span>36 层实时 GLSL 体积毛发引擎</span>
+              </div>
+              <h1 className="vp-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold leading-[1.2] tracking-tight">
+                上传一张照片，生成可以伸手撸的立体宠物孪生
               </h1>
-              <p className="text-sm md:text-base text-[#7b8476] leading-relaxed">
-                智能识别毛孩轮廓与五官清晰区，自动包裹 36 层实时 GLSL 立体体积毛发与自然毛流。手指滑过时毛发真实分缕、凹陷并缓慢回弹，搭配柔光月夜与呼吸呼噜声。
+              <p
+                className="text-sm sm:text-base leading-relaxed max-w-xl mx-auto"
+                style={{ color: 'var(--vp-ink-secondary)' }}
+              >
+                自动识别轮廓与五官清晰区，包裹 36 层实时立体毛发。手指滑过时毛发真实分缕、凹陷并缓慢回弹，伴随呼吸节律呼噜声。
               </p>
-            </div>
+            </section>
 
-            <div className="grid lg:grid-cols-[1.25fr_0.95fr] gap-8 items-start">
-              {/* Left: Photo dropzone */}
-              <div className="bg-white border border-[#e5e9e0] rounded-2xl p-6 md:p-8 shadow-sm">
+            {/* Two-Column Atelier Bento */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Left: Photo Upload & Configuration Card (7 cols) */}
+              <section
+                className="lg:col-span-7 rounded-[28px] border p-5 sm:p-7 space-y-6"
+                style={{
+                  backgroundColor: 'var(--vp-surface)',
+                  borderColor: 'var(--vp-border)',
+                  boxShadow: 'var(--vp-shadow-md)',
+                }}
+                aria-label="上传宠物照片并生成孪生"
+              >
+                {/* Dropzone */}
                 <div
                   role="button"
                   tabIndex={0}
                   onClick={() => fileInputRef.current?.click()}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') fileInputRef.current?.click();
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      fileInputRef.current?.click();
+                    }
                   }}
                   onDragOver={(e) => {
                     e.preventDefault();
@@ -554,169 +714,185 @@ export default function VirtualPetStudio() {
                   onDrop={(e) => {
                     e.preventDefault();
                     setIsDraggingFile(false);
-                    const file = e.dataTransfer.files[0];
+                    const file = e.dataTransfer.files?.[0];
                     if (file) void handleFilePicked(file);
                   }}
-                  className={`relative rounded-xl border-2 border-dashed p-8 md:p-10 text-center transition cursor-pointer ${
-                    isDraggingFile
-                      ? 'border-[#66735b] bg-[#f3f6ee]'
-                      : 'border-[#d6ddd0] bg-[#fafbf8] hover:border-[#8c9b7e]'
-                  }`}
+                  className={`relative rounded-2xl border-2 border-dashed p-6 sm:p-8 text-center transition-colors duration-200 cursor-pointer ${focusRing}`}
+                  style={{
+                    borderColor: isDraggingFile ? 'var(--vp-accent)' : 'var(--vp-border-strong)',
+                    backgroundColor: isDraggingFile ? 'var(--vp-accent-soft)' : 'var(--vp-bg)',
+                  }}
                 >
                   {draftPhoto ? (
-                    <div className="space-y-4">
-                      <div className="relative w-56 h-56 mx-auto rounded-2xl overflow-hidden bg-white border border-[#e6eae1] shadow-sm">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={draftPhoto}
-                          alt="已选择的宠物照片"
-                          className="w-full h-full object-contain"
-                        />
+                    <div className="flex flex-col sm:flex-row items-center gap-5 text-left">
+                      <img
+                        src={draftPhoto}
+                        alt="已选择的宠物照片预览"
+                        className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover border shrink-0"
+                        style={{ borderColor: 'var(--vp-border)' }}
+                      />
+                      <div className="space-y-2 min-w-0">
+                        <span
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full"
+                          style={{
+                            backgroundColor: 'var(--vp-sage-soft)',
+                            color: 'var(--vp-sage)',
+                          }}
+                        >
+                          <Check className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
+                          照片已就绪
+                        </span>
+                        <p className="text-sm font-semibold">
+                          点击或拖拽新图片即可随时更换
+                        </p>
+                        <p className="text-xs leading-relaxed" style={{ color: 'var(--vp-ink-secondary)' }}>
+                          建议正面或半身清晰照片，系统会自动保留眼睛与鼻头的精致光泽，其余部位包裹立体体积毛发。
+                        </p>
                       </div>
-                      <p className="text-xs text-[#6e7966]">点击或拖拽新的图片即可更换</p>
                     </div>
                   ) : (
-                    <div className="py-6">
-                      <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#edf2e6] flex items-center justify-center text-3xl">
-                        📸
+                    <div className="py-4 space-y-3">
+                      <div
+                        className="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center"
+                        style={{
+                          backgroundColor: 'var(--vp-surface)',
+                          color: 'var(--vp-accent)',
+                          boxShadow: 'var(--vp-shadow-sm)',
+                        }}
+                      >
+                        <Upload className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
                       </div>
-                      <h2 className="text-lg font-medium mb-1.5">点击上传或拖入宠物照片</h2>
-                      <p className="text-xs text-[#86907e] leading-relaxed max-w-sm mx-auto">
-                        支持 JPG / PNG / WebP，也支持直接 <kbd className="px-1.5 py-0.5 bg-white border border-[#dce2d5] rounded text-[11px]">Ctrl/⌘+V</kbd> 粘贴图片。
-                        <br />
-                        建议正面、光线自然、主体清晰的照片，撸起来最立体。
-                      </p>
+                      <div className="space-y-1">
+                        <p className="text-base font-semibold">
+                          点击上传、拖拽图片，或按 Ctrl/⌘ + V 粘贴照片
+                        </p>
+                        <p className="text-xs sm:text-sm" style={{ color: 'var(--vp-ink-secondary)' }}>
+                          支持 JPG、PNG、WebP · 全程浏览器本地实时处理，保护隐私
+                        </p>
+                      </div>
                     </div>
                   )}
-
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) void handleFilePicked(f);
-                    }}
-                  />
                 </div>
 
-                {/* Quick sample pets */}
-                <div className="mt-6 pt-6 border-t border-[#edf0e8]">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-medium text-[#5c6854]">
-                      手边没照片？先选一只示例毛孩试试撸宠手感
+                {/* Form Fields: Name & Species */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="vp-pet-name"
+                      className="block text-xs font-semibold tracking-wide uppercase"
+                      style={{ color: 'var(--vp-ink-secondary)' }}
+                    >
+                      毛孩昵称
+                    </label>
+                    <input
+                      id="vp-pet-name"
+                      type="text"
+                      maxLength={14}
+                      value={draftName}
+                      onChange={(e) => setDraftName(e.target.value)}
+                      placeholder="例如：橘宝、小糯、团子"
+                      className={`w-full min-h-[44px] px-4 rounded-xl border text-sm font-medium transition-colors ${focusRing}`}
+                      style={{
+                        backgroundColor: 'var(--vp-bg)',
+                        borderColor: 'var(--vp-border)',
+                        color: 'var(--vp-ink)',
+                      }}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <span
+                      className="block text-xs font-semibold tracking-wide uppercase"
+                      style={{ color: 'var(--vp-ink-secondary)' }}
+                    >
+                      宠物品种（决定呼噜与互动音效）
                     </span>
-                    <span className="font-doodle text-lg text-[#8c9a7d]">try a twin</span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-3">
-                    {SAMPLE_PETS.map((sample) => (
-                      <button
-                        key={sample.id}
-                        type="button"
-                        onClick={() => handleSampleClick(sample)}
-                        className="group text-left rounded-xl border border-[#e6eae1] bg-[#fafbf8] hover:border-[#889979] hover:bg-white p-2.5 transition"
-                      >
-                        <div className="aspect-square rounded-lg overflow-hidden bg-[#f2f3ee] mb-2">
-                          {sampleThumbs[sample.id] && (
-                            /* eslint-disable-next-line @next/next/no-img-element */
-                            <img
-                              src={sampleThumbs[sample.id]}
-                              alt={sample.name}
-                              className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                            />
-                          )}
-                        </div>
-                        <div className="text-xs font-medium text-[#27332e]">{sample.name}</div>
-                        <div className="text-[11px] text-[#8a9482] truncate">{sample.tagline}</div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Right: Twin settings & CTA */}
-              <div className="bg-white border border-[#e5e9e0] rounded-2xl p-6 md:p-8 shadow-sm space-y-6">
-                <div>
-                  <p className="text-[11px] tracking-[0.18em] text-[#7c8870] uppercase mb-1">
-                    TWIN PROFILE
-                  </p>
-                  <h2 className="text-xl font-medium">设定它的孪生档案</h2>
-                </div>
-
-                <div>
-                  <label className="block text-xs text-[#64705b] mb-2" htmlFor="petNameInput">
-                    宠物昵称
-                  </label>
-                  <input
-                    id="petNameInput"
-                    type="text"
-                    maxLength={16}
-                    value={draftName}
-                    onChange={(e) => setDraftName(e.target.value)}
-                    placeholder="例如：麻薯、橘宝、豆包…"
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#dce2d6] bg-[#fcfdf9] text-sm focus:outline-none focus:border-[#66735b]"
-                  />
-                </div>
-
-                <div>
-                  <span className="block text-xs text-[#64705b] mb-2">物种与互动音效</span>
-                  <div className="grid grid-cols-3 gap-2">
-                    {SPECIES_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setDraftSpecies(opt.id)}
-                        className={`p-3 rounded-xl border text-left transition ${
-                          draftSpecies === opt.id
-                            ? 'border-[#5e714f] bg-[#f1f5ea] text-[#27332e]'
-                            : 'border-[#e5e9e0] bg-white text-[#697461] hover:bg-[#fafbf8]'
-                        }`}
-                      >
-                        <div className="text-base mb-0.5">{opt.treatIcon}</div>
-                        <div className="text-xs font-medium">{opt.label}</div>
-                        <div className="text-[10px] text-[#8b9484]">{opt.soundHint}</div>
-                      </button>
-                    ))}
+                    <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="宠物品种">
+                      {SPECIES_OPTIONS.map((sp) => {
+                        const selected = draftSpecies === sp.id;
+                        return (
+                          <button
+                            key={sp.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            onClick={() => setDraftSpecies(sp.id)}
+                            className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-xl text-xs font-semibold border transition-colors duration-200 cursor-pointer ${focusRing}`}
+                            style={{
+                              backgroundColor: selected ? 'var(--vp-accent-soft)' : 'var(--vp-bg)',
+                              borderColor: selected ? 'var(--vp-accent)' : 'var(--vp-border)',
+                              color: selected ? 'var(--vp-accent)' : 'var(--vp-ink)',
+                            }}
+                          >
+                            <SpeciesIcon species={sp.id} className="w-4 h-4" />
+                            <span>{sp.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 
-                <div>
-                  <span className="block text-xs text-[#64705b] mb-2">抠图方式（生成后仍可随时切换）</span>
-                  <div className="grid grid-cols-3 gap-2">
-                    {(
-                      [
-                        { id: 'smart', label: '智能抠图', desc: '自动去纯色背景' },
-                        { id: 'soft-circle', label: '柔和圆框', desc: '适合复杂户外照' },
-                        { id: 'original', label: '保留原图', desc: '圆角立体卡片' },
-                      ] as const
-                    ).map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => setDraftCutout(m.id)}
-                        className={`p-2.5 rounded-xl border text-left transition ${
-                          draftCutout === m.id
-                            ? 'border-[#5e714f] bg-[#f1f5ea] text-[#27332e]'
-                            : 'border-[#e5e9e0] bg-white text-[#697461] hover:bg-[#fafbf8]'
-                        }`}
-                      >
-                        <div className="text-xs font-medium">{m.label}</div>
-                        <div className="text-[10px] text-[#8b9484] mt-0.5">{m.desc}</div>
-                      </button>
-                    ))}
+                {/* Cutout Mode Selector */}
+                <div className="space-y-2">
+                  <span
+                    className="block text-xs font-semibold tracking-wide uppercase"
+                    style={{ color: 'var(--vp-ink-secondary)' }}
+                  >
+                    抠图方式
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5" role="radiogroup" aria-label="抠图方式">
+                    {CUTOUT_OPTIONS.map((opt) => {
+                      const selected = draftCutout === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          onClick={() => setDraftCutout(opt.id)}
+                          className={`text-left min-h-[44px] px-3.5 py-2.5 rounded-xl border transition-colors duration-200 cursor-pointer ${focusRing}`}
+                          style={{
+                            backgroundColor: selected ? 'var(--vp-accent-soft)' : 'var(--vp-bg)',
+                            borderColor: selected ? 'var(--vp-accent)' : 'var(--vp-border)',
+                          }}
+                        >
+                          <div
+                            className="text-xs font-semibold"
+                            style={{ color: selected ? 'var(--vp-accent)' : 'var(--vp-ink)' }}
+                          >
+                            {opt.label}
+                          </div>
+                          <div
+                            className="text-[11px] mt-0.5 leading-snug"
+                            style={{ color: 'var(--vp-ink-secondary)' }}
+                          >
+                            {opt.desc}
+                          </div>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
                 {error && (
-                  <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3.5 py-2.5">
+                  <div
+                    role="alert"
+                    className="px-4 py-3 rounded-xl text-xs sm:text-sm font-medium border"
+                    style={{
+                      backgroundColor: '#FEF2F2',
+                      borderColor: '#FECACA',
+                      color: '#B91C1C',
+                    }}
+                  >
                     {error}
-                  </p>
+                  </div>
                 )}
 
+                {/* Primary CTA */}
                 <button
                   type="button"
-                  disabled={!draftPhoto}
+                  disabled={!draftPhoto || generating}
                   onClick={() => {
                     if (!draftPhoto) return;
                     void generateTwinFromSource({
@@ -726,542 +902,779 @@ export default function VirtualPetStudio() {
                       cutoutMode: draftCutout,
                     });
                   }}
-                  className="w-full py-3.5 px-5 rounded-lg bg-[#27332e] text-white text-sm font-medium flex items-center justify-between hover:bg-[#384841] disabled:opacity-40 disabled:cursor-not-allowed transition"
+                  className={`w-full min-h-[52px] px-6 rounded-2xl text-sm sm:text-base font-semibold inline-flex items-center justify-center gap-2 transition-opacity duration-200 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${focusRing}`}
+                  style={{
+                    backgroundColor: 'var(--vp-accent)',
+                    color: 'var(--vp-accent-ink)',
+                  }}
                 >
-                  <span>生成可撸虚拟宠物孪生</span>
-                  <span>↗</span>
+                  {generating ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                      <span>{BUILD_STEPS[buildStep]}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+                      <span>生成 36 层立体毛发虚拟孪生</span>
+                    </>
+                  )}
                 </button>
-
-                <ul className="text-[11px] text-[#838d7c] space-y-1.5 pt-2 border-t border-[#eef1ea]">
-                  <li>• 照片仅在本地浏览器处理（如配置去背服务则仅做抠图），不会外泄</li>
-                  <li>• 支持 2.5D 柔体按压回弹、分区域撸宠反应、喂零食与保存纪念卡</li>
-                </ul>
-              </div>
-            </div>
-
-            {/* Saved Twins Gallery */}
-            {savedTwins.length > 0 && (
-              <section className="pt-4">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-lg font-medium">
-                    我保存的宠物孪生 <span className="font-doodle text-xl text-[#8b987d] ml-2">saved twins</span>
-                  </h2>
-                  <span className="text-xs text-[#8d9686]">点击继续撸宠</span>
-                </div>
-                <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
-                  {savedTwins.map((item) => {
-                    const itemBond = getBondLevel(item.affection);
-                    return (
-                      <div
-                        key={item.id}
-                        className="bg-white border border-[#e5e9e0] rounded-xl p-4 flex items-center gap-3.5 hover:border-[#94a485] transition"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => handleOpenSavedTwin(item)}
-                          className="flex items-center gap-3.5 flex-1 min-w-0 text-left"
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={item.thumbnailDataUrl}
-                            alt={item.name}
-                            className="w-14 h-14 rounded-xl object-contain bg-[#f4f6f0] border border-[#e8ece2] shrink-0"
-                          />
-                          <div className="min-w-0">
-                            <div className="text-sm font-medium truncate">{item.name}</div>
-                            <div className="text-[11px] text-[#7a8670]">
-                              Lv.{itemBond.level} {itemBond.title}
-                            </div>
-                            <div className="text-[10px] text-[#9aa392]">已撸 {item.petCount} 次</div>
-                          </div>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteSavedTwin(item.id)}
-                          aria-label={`删除 ${item.name}`}
-                          className="text-xs text-[#a1aa99] hover:text-red-600 px-1.5 py-1"
-                        >
-                          ×
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
-          </div>
-        )}
-
-        {/* VIEW 2: Live Interactive Petting Studio */}
-        {!generating && activeProfile && activeTwin && (
-          <div className="grid lg:grid-cols-[1.45fr_0.9fr] gap-7 items-start">
-            {/* Left: Living Twin Stage */}
-            <div className="space-y-4">
-              {/* Top HUD Strip */}
-              <div className="bg-white border border-[#e5e9e0] rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3 flex-wrap">
-                  <span
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-white"
-                    style={{ backgroundColor: moodInfo.badgeColor }}
-                  >
-                    <span>●</span>
-                    {moodInfo.label}
-                  </span>
-                  <div className="text-xs">
-                    <span className="font-medium text-[#27332e]">
-                      Lv.{bond.level} {bond.title}
-                    </span>
-                    <span className="text-[#8e9887] ml-2">已撸 {activeProfile.petCount} 次</span>
-                  </div>
-                  <div className="w-24 h-1.5 bg-[#edf0e8] rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-[#66735b] transition-all duration-300"
-                      style={{ width: `${Math.round(bond.progress * 100)}%` }}
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('pet')}
-                    className={`px-3 py-1 text-xs rounded-md transition ${
-                      viewMode === 'pet'
-                        ? 'bg-[#27332e] text-white'
-                        : 'text-[#6c7863] hover:bg-[#f2f5ec]'
-                    }`}
-                  >
-                    🤚 撸撸互动
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('orbit')}
-                    className={`px-3 py-1 text-xs rounded-md transition ${
-                      viewMode === 'orbit'
-                        ? 'bg-[#27332e] text-white'
-                        : 'text-[#6c7863] hover:bg-[#f2f5ec]'
-                    }`}
-                  >
-                    ⬡ 3D 环视
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      persistProfileUpdate({
-                        ...activeProfile,
-                        backdrop: activeProfile.backdrop === 'moonlight' ? 'sunroom' : 'moonlight',
-                      })
-                    }
-                    className={`px-2.5 py-1 text-xs rounded-md border transition ${
-                      activeProfile.backdrop === 'moonlight'
-                        ? 'border-[#3e4c68] bg-[#1e2638] text-[#dbe8ff]'
-                        : 'border-[#e4e8df] text-[#6d7866] hover:bg-[#f6f8f2]'
-                    }`}
-                  >
-                    {activeProfile.backdrop === 'moonlight' ? '☀️ 暖阳' : '🌙 月光夜'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowZones((z) => !z)}
-                    aria-pressed={showZones}
-                    className={`px-2.5 py-1 text-xs rounded-md border transition ${
-                      showZones
-                        ? 'border-[#66735b] bg-[#eef3e7] text-[#27332e]'
-                        : 'border-[#e4e8df] text-[#7a8572] hover:bg-[#f6f8f2]'
-                    }`}
-                  >
-                    分区提示
-                  </button>
-                </div>
-              </div>
-
-              {/* Pet Speech Bubble */}
-              <div className="bg-white border border-[#e5e9e0] rounded-2xl px-5 py-3 flex items-center gap-3 shadow-sm">
-                <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
-                  style={{ backgroundColor: activeProfile.palette.primary }}
-                />
-                <p className="text-sm text-[#39453e] flex-1">
-                  <strong className="font-medium text-[#27332e] mr-1.5">
-                    {activeProfile.name}：
-                  </strong>
-                  「{speech}」
-                </p>
-                {reprocessing && (
-                  <span className="text-[11px] text-[#88947d]">更新抠图中…</span>
-                )}
-              </div>
-
-              {/* Interactive 28-Layer Volumetric Fur Soft-Body Pet Canvas */}
-              <PetTwinCanvas
-                ref={stageRef}
-                twin={activeTwin}
-                species={activeProfile.species}
-                tool={tool}
-                viewMode={viewMode}
-                plushDepth={activeProfile.plushDepth}
-                coatLength={activeProfile.coatLength}
-                bodyPlump={activeProfile.bodyPlump}
-                backdrop={activeProfile.backdrop}
-                showZones={showZones}
-                breathSpeed={moodInfo.breathSpeed}
-                onStrokeStart={handleStrokeStart}
-                onStrokeTick={handleStrokeTick}
-                onStrokeEnd={handleStrokeEnd}
-              />
-
-              {/* Bottom Interaction Dock */}
-              <div className="bg-white border border-[#e5e9e0] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setViewMode('pet');
-                      setTool('pet');
-                    }}
-                    className={`px-4 py-2 rounded-xl text-xs font-medium transition ${
-                      tool === 'pet' && viewMode === 'pet'
-                        ? 'bg-[#27332e] text-white'
-                        : 'bg-[#f4f6f0] text-[#495742] hover:bg-[#e9eee2]'
-                    }`}
-                  >
-                    🤚 抚摸撸撸
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setViewMode('pet');
-                      setTool('brush');
-                    }}
-                    className={`px-4 py-2 rounded-xl text-xs font-medium transition ${
-                      tool === 'brush' && viewMode === 'pet'
-                        ? 'bg-[#27332e] text-white'
-                        : 'bg-[#f4f6f0] text-[#495742] hover:bg-[#e9eee2]'
-                    }`}
-                  >
-                    🪮 温柔梳毛
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleTriggerQuickAction('treat')}
-                    className="px-4 py-2 rounded-xl text-xs font-medium bg-[#f7f2e4] text-[#6d5227] hover:bg-[#efe6ce] transition"
-                  >
-                    {activeSpec.treatIcon} 喂{activeSpec.treatName}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleTriggerQuickAction('play')}
-                    className="px-4 py-2 rounded-xl text-xs font-medium bg-[#eef4e7] text-[#445c36] hover:bg-[#e1ebd6] transition"
-                  >
-                    🎾 逗逗玩耍
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleDownloadCard}
-                  className="px-4 py-2 rounded-xl text-xs font-medium border border-[#d9e0d1] text-[#3a4835] hover:bg-[#f4f7ef] transition"
-                >
-                  📸 保存纪念卡
-                </button>
-              </div>
-            </div>
-
-            {/* Right: Twin Identity & Fine-Tuning Panel */}
-            <aside className="space-y-5">
-              {/* Twin Identity Card */}
-              <section className="bg-white border border-[#e5e9e0] rounded-2xl p-5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-[10px] tracking-[0.2em] text-[#838e79] uppercase">
-                      TWIN DOSSIER
-                    </p>
-                    <h2 className="text-base font-medium mt-0.5">毛孩孪生档案</h2>
-                  </div>
-                  <div className="flex items-center gap-1.5" title="自动提取的毛色色板">
-                    {[
-                      activeProfile.palette.primary,
-                      activeProfile.palette.secondary,
-                      activeProfile.palette.glow,
-                    ].map((hex, i) => (
-                      <span
-                        key={i}
-                        className="w-4 h-4 rounded-full border border-black/10"
-                        style={{ backgroundColor: hex }}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-[1fr_auto] gap-2.5 items-end">
-                  <div>
-                    <label className="block text-[11px] text-[#7a8572] mb-1" htmlFor="editName">
-                      昵称
-                    </label>
-                    <input
-                      id="editName"
-                      type="text"
-                      maxLength={16}
-                      value={activeProfile.name}
-                      onChange={(e) =>
-                        persistProfileUpdate({ ...activeProfile, name: e.target.value })
-                      }
-                      className="w-full px-3 py-1.5 text-sm rounded-lg border border-[#e0e5da] bg-[#fcfdf9] focus:outline-none focus:border-[#66735b]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] text-[#7a8572] mb-1" htmlFor="editSpecies">
-                      物种
-                    </label>
-                    <select
-                      id="editSpecies"
-                      value={activeProfile.species}
-                      onChange={(e) =>
-                        persistProfileUpdate({
-                          ...activeProfile,
-                          species: e.target.value as PetSpecies,
-                        })
-                      }
-                      className="px-2.5 py-1.5 text-sm rounded-lg border border-[#e0e5da] bg-white focus:outline-none"
-                    >
-                      {SPECIES_OPTIONS.map((o) => (
-                        <option key={o.id} value={o.id}>
-                          {o.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#eef1ea] text-center">
-                  <div className="bg-[#fafbf8] rounded-xl py-2.5">
-                    <div className="text-base font-medium">{activeProfile.petCount}</div>
-                    <div className="text-[10px] text-[#87917f]">累计撸宠</div>
-                  </div>
-                  <div className="bg-[#fafbf8] rounded-xl py-2.5">
-                    <div className="text-base font-medium">{happiness}%</div>
-                    <div className="text-[10px] text-[#87917f]">当前开心值</div>
-                  </div>
-                  <div className="bg-[#fafbf8] rounded-xl py-2.5">
-                    <div className="text-base font-medium">Lv.{bond.level}</div>
-                    <div className="text-[10px] text-[#87917f]">{bond.title}</div>
-                  </div>
-                </div>
               </section>
 
-              {/* Cutout & Real Fur Feel Controls */}
-              <section className="bg-white border border-[#e5e9e0] rounded-2xl p-5 space-y-4">
-                <h3 className="text-sm font-medium">真实毛发与体型手感</h3>
-
-                <label className="block text-[11px] text-[#7a8572]">
-                  <div className="flex justify-between mb-1">
-                    <span>毛发长度（短毛 ↔ 长毛蓬松）</span>
-                    <span className="text-[#27332e] font-medium">
-                      {activeProfile.coatLength < 0.35
-                        ? '短毛绒感'
-                        : activeProfile.coatLength < 0.72
-                          ? '中长柔毛'
-                          : '长毛蓬松'}
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.15}
-                    max={1}
-                    step={0.05}
-                    value={activeProfile.coatLength}
-                    onChange={(e) =>
-                      persistProfileUpdate({
-                        ...activeProfile,
-                        coatLength: Number(e.target.value),
-                      })
-                    }
-                    className="w-full accent-[#66735b]"
-                  />
-                </label>
-
-                <label className="block text-[11px] text-[#7a8572]">
-                  <div className="flex justify-between mb-1">
-                    <span>体型胖瘦（苗条 ↔ 圆润软绵）</span>
-                    <span className="text-[#27332e] font-medium">
-                      {Math.round(activeProfile.bodyPlump * 100)}%
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.85}
-                    max={1.25}
-                    step={0.02}
-                    value={activeProfile.bodyPlump}
-                    onChange={(e) =>
-                      persistProfileUpdate({
-                        ...activeProfile,
-                        bodyPlump: Number(e.target.value),
-                      })
-                    }
-                    className="w-full accent-[#66735b]"
-                  />
-                </label>
-
-                <label className="block text-[11px] text-[#7a8572]">
-                  <div className="flex justify-between mb-1">
-                    <span>立体饱满度</span>
-                    <span className="text-[#27332e] font-medium">
-                      {Math.round(activeProfile.plushDepth * 100)}%
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.15}
-                    max={1}
-                    step={0.05}
-                    value={activeProfile.plushDepth}
-                    onChange={(e) =>
-                      persistProfileUpdate({
-                        ...activeProfile,
-                        plushDepth: Number(e.target.value),
-                      })
-                    }
-                    className="w-full accent-[#66735b]"
-                  />
-                </label>
-
-                <div className="pt-2 border-t border-[#eef1ea]">
-                  <span className="block text-[11px] text-[#7a8572] mb-1.5">背景抠图方式</span>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {(
-                      [
-                        { id: 'smart', label: '智能抠图' },
-                        { id: 'soft-circle', label: '柔和圆框' },
-                        { id: 'original', label: '保留原图' },
-                      ] as const
-                    ).map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => reprocessActiveTwin(m.id, activeProfile.tolerance)}
-                        className={`py-1.5 text-xs rounded-lg border transition ${
-                          activeProfile.cutoutMode === m.id
-                            ? 'border-[#5e714f] bg-[#f1f5ea] text-[#27332e] font-medium'
-                            : 'border-[#e5e9e0] text-[#6d7866] hover:bg-[#fafbf8]'
-                        }`}
-                      >
-                        {m.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {activeProfile.cutoutMode === 'smart' && !activeTwin.usedServerCutout && (
-                  <label className="block text-[11px] text-[#7a8572]">
-                    <div className="flex justify-between mb-1">
-                      <span>智能抠图容差（边缘有白边时调大）</span>
-                      <span className="text-[#27332e] font-medium">{activeProfile.tolerance}</span>
+              {/* Right: Curated Sample Pets & Saved Vault (5 cols) */}
+              <aside className="lg:col-span-5 space-y-6">
+                {/* Curated Samples */}
+                <section
+                  className="rounded-[28px] border p-5 sm:p-6 space-y-4"
+                  style={{
+                    backgroundColor: 'var(--vp-surface)',
+                    borderColor: 'var(--vp-border)',
+                    boxShadow: 'var(--vp-shadow-sm)',
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <h2 className="vp-serif text-lg font-semibold">先选一只示例毛孩试试手</h2>
+                      <p className="text-xs mt-0.5" style={{ color: 'var(--vp-ink-secondary)' }}>
+                        一键进入 36 层立体毛发撸宠舞台
+                      </p>
                     </div>
-                    <input
-                      type="range"
-                      min={8}
-                      max={64}
-                      step={2}
-                      value={activeProfile.tolerance}
-                      onChange={(e) =>
-                        reprocessActiveTwin('smart', Number(e.target.value))
-                      }
-                      className="w-full accent-[#66735b]"
-                    />
-                  </label>
-                )}
-
-                <div>
-                  <span className="block text-[11px] text-[#7a8572] mb-1.5">互动场景</span>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {BACKDROP_OPTIONS.map((bg) => (
-                      <button
-                        key={bg.id}
-                        type="button"
-                        onClick={() =>
-                          persistProfileUpdate({
-                            ...activeProfile,
-                            backdrop: bg.id as StageBackdrop,
-                          })
-                        }
-                        className={`px-2.5 py-2 rounded-lg border text-xs flex items-center gap-2 transition ${
-                          activeProfile.backdrop === bg.id
-                            ? 'border-[#5e714f] bg-[#f1f5ea] text-[#27332e] font-medium'
-                            : 'border-[#e5e9e0] text-[#6d7866] hover:bg-[#fafbf8]'
-                        }`}
-                      >
-                        <span
-                          className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
-                          style={{ background: bg.canvasBg }}
-                        />
-                        {bg.label}
-                      </button>
-                    ))}
                   </div>
-                </div>
-              </section>
 
-              {/* Saved twins quick switch */}
-              {savedTwins.length > 1 && (
-                <section className="bg-white border border-[#e5e9e0] rounded-2xl p-5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-medium">切换宠物孪生</h3>
-                    <span className="text-[11px] text-[#8d9685]">{savedTwins.length} 只</span>
-                  </div>
-                  <div className="flex gap-2 overflow-x-auto pb-1">
-                    {savedTwins.map((item) => (
+                  <div className="space-y-2.5">
+                    {SAMPLE_PETS.map((sample) => (
                       <button
-                        key={item.id}
+                        key={sample.id}
                         type="button"
-                        onClick={() => handleOpenSavedTwin(item)}
-                        className={`shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-xl border text-xs transition ${
-                          item.id === activeProfile.id
-                            ? 'border-[#5e714f] bg-[#f1f5ea] font-medium'
-                            : 'border-[#e5e9e0] hover:bg-[#fafbf8]'
-                        }`}
+                        disabled={generating}
+                        onClick={() => handleSampleClick(sample)}
+                        className={`w-full flex items-center gap-3.5 p-3 rounded-2xl border text-left transition-colors duration-200 cursor-pointer hover:border-[var(--vp-accent)] disabled:opacity-50 ${focusRing}`}
+                        style={{
+                          backgroundColor: 'var(--vp-bg)',
+                          borderColor: 'var(--vp-border)',
+                        }}
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={item.thumbnailDataUrl}
-                          alt={item.name}
-                          className="w-7 h-7 rounded-lg object-contain bg-white"
-                        />
-                        <span>{item.name}</span>
+                        <div
+                          className="w-16 h-16 rounded-xl overflow-hidden shrink-0 flex items-center justify-center border"
+                          style={{
+                            backgroundColor: 'var(--vp-surface)',
+                            borderColor: 'var(--vp-border)',
+                          }}
+                        >
+                          {sampleThumbs[sample.id] ? (
+                            <img
+                              src={sampleThumbs[sample.id]}
+                              alt={`${sample.name}示例预览`}
+                              className="w-full h-full object-contain"
+                            />
+                          ) : (
+                            <ImageIcon className="w-5 h-5 opacity-40" aria-hidden="true" />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-semibold">{sample.name}</span>
+                            <span
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium"
+                              style={{
+                                backgroundColor: 'var(--vp-surface)',
+                                color: 'var(--vp-ink-secondary)',
+                              }}
+                            >
+                              <SpeciesIcon species={sample.species} className="w-3 h-3" />
+                              {sample.tagline}
+                            </span>
+                          </div>
+                          <p
+                            className="text-xs mt-1 truncate"
+                            style={{ color: 'var(--vp-ink-secondary)' }}
+                          >
+                            点击立即体验立体毛发分缕与呼吸呼噜声
+                          </p>
+                        </div>
                       </button>
                     ))}
                   </div>
                 </section>
-              )}
 
-              {/* Storefront bridge */}
-              <section className="bg-[#f3f5ee] border border-[#e2e8d9] rounded-2xl p-5">
-                <p className="text-[10px] tracking-[0.2em] text-[#6f7e60] uppercase mb-1">
-                  MAKE IT TANGIBLE
-                </p>
-                <h3 className="text-sm font-medium mb-1.5">
-                  想把「{activeProfile.name}」做成实体纪念品？
-                </h3>
-                <p className="text-xs text-[#75816b] leading-relaxed mb-3.5">
-                  把这份专属毛色与轮廓带进商店，定制项链、羊毛毡摆件或手工肖像好物。
-                </p>
-                <Link
-                  href="/choice/index.html"
-                  className="inline-flex items-center gap-2 text-xs font-medium text-[#27332e] border-b border-[#869477] pb-0.5 hover:opacity-75"
+                {/* Saved Twins Vault */}
+                {savedTwins.length > 0 && (
+                  <section
+                    className="rounded-[28px] border p-5 sm:p-6 space-y-4"
+                    style={{
+                      backgroundColor: 'var(--vp-surface)',
+                      borderColor: 'var(--vp-border)',
+                      boxShadow: 'var(--vp-shadow-sm)',
+                    }}
+                  >
+                    <div className="flex items-center justify-between">
+                      <h2 className="vp-serif text-lg font-semibold">已保存的毛孩档案</h2>
+                      <span
+                        className="text-xs font-medium tabular-nums"
+                        style={{ color: 'var(--vp-ink-secondary)' }}
+                      >
+                        {savedTwins.length} / {MAX_SAVED_TWINS}
+                      </span>
+                    </div>
+                    <div className="space-y-2">
+                      {savedTwins.map((item) => (
+                        <div
+                          key={item.id}
+                          className="flex items-center gap-3 p-2.5 rounded-2xl border"
+                          style={{
+                            backgroundColor: 'var(--vp-bg)',
+                            borderColor: 'var(--vp-border)',
+                          }}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => handleOpenSavedTwin(item)}
+                            className={`flex-1 min-w-0 flex items-center gap-3 text-left min-h-[44px] rounded-xl cursor-pointer ${focusRing}`}
+                          >
+                            <img
+                              src={item.thumbnailDataUrl}
+                              alt={`${item.name}缩略图`}
+                              className="w-11 h-11 rounded-xl object-contain shrink-0 border"
+                              style={{
+                                backgroundColor: 'var(--vp-surface)',
+                                borderColor: 'var(--vp-border)',
+                              }}
+                            />
+                            <div className="min-w-0">
+                              <div className="text-sm font-semibold truncate">{item.name}</div>
+                              <div
+                                className="text-xs tabular-nums"
+                                style={{ color: 'var(--vp-ink-secondary)' }}
+                              >
+                                已撸 {item.petCount} 次 · Lv.{getBondLevel(item.affection).level}
+                              </div>
+                            </div>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteSavedTwin(item.id)}
+                            aria-label={`删除 ${item.name} 档案`}
+                            className={`min-w-[44px] min-h-[44px] rounded-xl inline-flex items-center justify-center transition-colors duration-150 cursor-pointer hover:text-red-600 ${focusRing}`}
+                            style={{ color: 'var(--vp-ink-secondary)' }}
+                          >
+                            <Trash2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </aside>
+            </div>
+          </div>
+        ) : (
+          /* ═══════════════════════ ACTIVE IMMERSIVE PETTING STUDIO ═══════════════════════ */
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Left / Center: Hero Stage + Floating Tactile Dock (8 cols) */}
+            <section className="lg:col-span-8 space-y-4" aria-label="虚拟宠物互动舞台">
+              <div
+                className="relative rounded-[28px] border p-2 sm:p-2.5 transition-colors duration-300"
+                style={{
+                  backgroundColor: 'var(--vp-surface)',
+                  borderColor: 'var(--vp-border)',
+                  boxShadow: 'var(--vp-shadow-md)',
+                }}
+              >
+                {/* Top-Left Minimal Identity & Bond Pill */}
+                <div
+                  className="pointer-events-none absolute top-5 left-5 z-20 hidden sm:flex items-center gap-2.5 px-3.5 py-2 rounded-full backdrop-blur-md border"
+                  style={{
+                    backgroundColor: 'var(--vp-surface-glass)',
+                    borderColor: 'var(--vp-border)',
+                  }}
                 >
-                  去商店挑一件定制好物 ↗
-                </Link>
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: moodInfo.badgeColor }}
+                    aria-hidden="true"
+                  />
+                  <span className="text-xs font-semibold">{activeProfile.name}</span>
+                  <span
+                    className="text-xs tabular-nums"
+                    style={{ color: 'var(--vp-ink-secondary)' }}
+                  >
+                    Lv.{bond.level} · {moodInfo.label}
+                  </span>
+                </div>
+
+                {/* Top-Right Compact Stats Pill */}
+                <div
+                  className="pointer-events-none absolute top-5 right-5 z-20 hidden sm:flex items-center gap-3 px-3.5 py-2 rounded-full backdrop-blur-md border text-xs font-medium tabular-nums"
+                  style={{
+                    backgroundColor: 'var(--vp-surface-glass)',
+                    borderColor: 'var(--vp-border)',
+                    color: 'var(--vp-ink)',
+                  }}
+                >
+                  <span className="inline-flex items-center gap-1">
+                    <Heart
+                      className="w-3.5 h-3.5"
+                      style={{ color: 'var(--vp-accent)' }}
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                    已撸 {activeProfile.petCount} 次
+                  </span>
+                  <span
+                    className="h-3 w-px"
+                    style={{ backgroundColor: 'var(--vp-border-strong)' }}
+                    aria-hidden="true"
+                  />
+                  <span>愉悦 {happiness}%</span>
+                </div>
+
+                {/* 36-Layer Volumetric Shell Fur Canvas */}
+                <PetTwinCanvas
+                  ref={stageRef}
+                  twin={activeTwin}
+                  species={activeProfile.species}
+                  tool={tool}
+                  viewMode={viewMode}
+                  plushDepth={activeProfile.plushDepth}
+                  coatLength={activeProfile.coatLength}
+                  bodyPlump={activeProfile.bodyPlump}
+                  backdrop={activeProfile.backdrop}
+                  showZones={showZones}
+                  breathSpeed={happiness > 75 ? 0.58 : 0.42}
+                  onStrokeStart={handleStrokeStart}
+                  onStrokeTick={handleStrokeTick}
+                  onStrokeEnd={handleStrokeEnd}
+                />
+
+                {/* Bottom-Center Floating Tactile Glass Dock */}
+                <div className="absolute bottom-3.5 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-16px)]">
+                  <div
+                    role="toolbar"
+                    aria-label="抚摸与互动工具栏"
+                    className="flex items-center gap-1 sm:gap-2 px-1.5 sm:px-2.5 py-1.5 sm:py-2 rounded-full border backdrop-blur-xl"
+                    style={{
+                      backgroundColor: 'var(--vp-surface-glass)',
+                      borderColor: 'var(--vp-border)',
+                      boxShadow: 'var(--vp-shadow-dock)',
+                    }}
+                  >
+                    {(
+                      [
+                        { id: 'pet', label: '抚摸', Icon: Hand },
+                        { id: 'brush', label: '顺毛', Icon: Sparkles },
+                      ] as const
+                    ).map(({ id, label, Icon }) => {
+                      const active = viewMode === 'pet' && tool === id;
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          aria-label={label}
+                          aria-pressed={active}
+                          onClick={() => {
+                            setViewMode('pet');
+                            setTool(id);
+                          }}
+                          className={`inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] px-2.5 sm:px-4 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 whitespace-nowrap cursor-pointer ${focusRing}`}
+                          style={{
+                            backgroundColor: active ? 'var(--vp-accent)' : 'transparent',
+                            color: active ? 'var(--vp-accent-ink)' : 'var(--vp-ink)',
+                          }}
+                        >
+                          <Icon className="w-4 h-4 shrink-0" strokeWidth={1.8} aria-hidden="true" />
+                          <span className="hidden xs:inline sm:inline">{label}</span>
+                        </button>
+                      );
+                    })}
+
+                    <button
+                      type="button"
+                      aria-label={`喂${activeSpec.treatName}`}
+                      onClick={() => handleTriggerQuickAction('treat')}
+                      className={`inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] px-2.5 sm:px-3.5 rounded-full text-xs sm:text-sm font-medium transition-colors duration-200 whitespace-nowrap cursor-pointer hover:bg-[var(--vp-accent-soft)] ${focusRing}`}
+                      style={{ color: 'var(--vp-ink)' }}
+                    >
+                      <Cookie className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span className="hidden sm:inline">喂{activeSpec.treatName}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      aria-label="互动玩耍"
+                      onClick={() => handleTriggerQuickAction('play')}
+                      className={`inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] px-2.5 sm:px-3.5 rounded-full text-xs sm:text-sm font-medium transition-colors duration-200 whitespace-nowrap cursor-pointer hover:bg-[var(--vp-accent-soft)] ${focusRing}`}
+                      style={{ color: 'var(--vp-ink)' }}
+                    >
+                      <Gamepad2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span className="hidden sm:inline">玩耍</span>
+                    </button>
+
+                    <span
+                      className="h-5 sm:h-6 w-px shrink-0"
+                      style={{ backgroundColor: 'var(--vp-border-strong)' }}
+                      aria-hidden="true"
+                    />
+
+                    <button
+                      type="button"
+                      aria-label={viewMode === 'orbit' ? '切换回抚摸模式' : '切换 3D 环视毛发'}
+                      aria-pressed={viewMode === 'orbit'}
+                      onClick={() => setViewMode((m) => (m === 'orbit' ? 'pet' : 'orbit'))}
+                      className={`inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] px-2.5 sm:px-3 rounded-full text-xs font-medium transition-colors duration-200 whitespace-nowrap cursor-pointer ${focusRing}`}
+                      style={{
+                        backgroundColor:
+                          viewMode === 'orbit' ? 'var(--vp-accent-soft)' : 'transparent',
+                        color: viewMode === 'orbit' ? 'var(--vp-accent)' : 'var(--vp-ink)',
+                      }}
+                    >
+                      <Orbit className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span className="hidden md:inline">3D 环视</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      aria-label={showZones ? '隐藏敏感区指引' : '显示敏感区指引'}
+                      aria-pressed={showZones}
+                      onClick={() => setShowZones((z) => !z)}
+                      className={`inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full transition-colors duration-200 cursor-pointer ${focusRing}`}
+                      style={{
+                        backgroundColor: showZones ? 'var(--vp-accent-soft)' : 'transparent',
+                        color: showZones ? 'var(--vp-accent)' : 'var(--vp-ink-secondary)',
+                      }}
+                    >
+                      <Crosshair className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Editorial Whisper Bar below Stage */}
+              <div
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3.5 rounded-2xl border"
+                style={{
+                  backgroundColor: 'var(--vp-surface)',
+                  borderColor: 'var(--vp-border)',
+                }}
+              >
+                <p className="vp-serif text-sm sm:text-base italic leading-relaxed">
+                  「{speech}」
+                </p>
+                <div
+                  className="inline-flex items-center gap-1.5 text-xs font-medium shrink-0"
+                  style={{ color: 'var(--vp-ink-secondary)' }}
+                >
+                  <Keyboard className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  <span>按住 Space 持续撸毛</span>
+                </div>
+              </div>
+            </section>
+
+            {/* Right: Atelier Inspector Panel (4 cols) */}
+            <aside className="lg:col-span-4 space-y-4">
+              {/* Bond & Happiness Summary Card */}
+              <section
+                className="rounded-[24px] border p-5 space-y-4"
+                style={{
+                  backgroundColor: 'var(--vp-surface)',
+                  borderColor: 'var(--vp-border)',
+                  boxShadow: 'var(--vp-shadow-sm)',
+                }}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <h2 className="vp-serif text-xl font-semibold truncate">
+                        {activeProfile.name}
+                      </h2>
+                      <span
+                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold"
+                        style={{
+                          backgroundColor: 'var(--vp-accent-soft)',
+                          color: 'var(--vp-accent)',
+                        }}
+                      >
+                        Lv.{bond.level} {bond.title}
+                      </span>
+                    </div>
+                    <p className="text-xs mt-1" style={{ color: 'var(--vp-ink-secondary)' }}>
+                      当前心情：{moodInfo.label} · 累计互动 {activeProfile.petCount} 次
+                    </p>
+                  </div>
+                  <div
+                    className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border"
+                    style={{
+                      backgroundColor: 'var(--vp-bg)',
+                      borderColor: 'var(--vp-border)',
+                      color: 'var(--vp-accent)',
+                    }}
+                  >
+                    <SpeciesIcon species={activeProfile.species} className="w-5 h-5" />
+                  </div>
+                </div>
+
+                {/* Accessible Happiness Meter */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs font-medium">
+                    <span style={{ color: 'var(--vp-ink-secondary)' }}>愉悦与呼噜指数</span>
+                    <span className="tabular-nums font-semibold">{happiness}%</span>
+                  </div>
+                  <div
+                    role="progressbar"
+                    aria-label="宠物愉悦指数"
+                    aria-valuenow={happiness}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    className="h-2 rounded-full overflow-hidden"
+                    style={{ backgroundColor: 'var(--vp-bg-subtle)' }}
+                  >
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{
+                        width: `${happiness}%`,
+                        backgroundColor: 'var(--vp-accent)',
+                      }}
+                    />
+                  </div>
+                </div>
+              </section>
+
+              {/* Tabbed Progressive-Disclosure Inspector */}
+              <section
+                className="rounded-[24px] border p-5 space-y-5"
+                style={{
+                  backgroundColor: 'var(--vp-surface)',
+                  borderColor: 'var(--vp-border)',
+                  boxShadow: 'var(--vp-shadow-sm)',
+                }}
+              >
+                {/* Segmented Tabs */}
+                <div
+                  role="tablist"
+                  aria-label="工坊参数面板"
+                  className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl border"
+                  style={{
+                    backgroundColor: 'var(--vp-bg)',
+                    borderColor: 'var(--vp-border)',
+                  }}
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={inspectorTab === 'coat'}
+                    onClick={() => setInspectorTab('coat')}
+                    className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer ${focusRing}`}
+                    style={{
+                      backgroundColor:
+                        inspectorTab === 'coat' ? 'var(--vp-surface)' : 'transparent',
+                      color:
+                        inspectorTab === 'coat' ? 'var(--vp-ink)' : 'var(--vp-ink-secondary)',
+                      boxShadow: inspectorTab === 'coat' ? 'var(--vp-shadow-sm)' : 'none',
+                    }}
+                  >
+                    <SlidersHorizontal className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    <span>毛发与光影</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={inspectorTab === 'cutout'}
+                    onClick={() => setInspectorTab('cutout')}
+                    className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer ${focusRing}`}
+                    style={{
+                      backgroundColor:
+                        inspectorTab === 'cutout' ? 'var(--vp-surface)' : 'transparent',
+                      color:
+                        inspectorTab === 'cutout' ? 'var(--vp-ink)' : 'var(--vp-ink-secondary)',
+                      boxShadow: inspectorTab === 'cutout' ? 'var(--vp-shadow-sm)' : 'none',
+                    }}
+                  >
+                    <Scissors className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    <span>抠图与档案</span>
+                  </button>
+                </div>
+
+                {inspectorTab === 'coat' ? (
+                  <div className="space-y-5">
+                    {/* Coat Length Slider */}
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between text-xs font-semibold">
+                        <label htmlFor="slider-coat-length">毛发长度</label>
+                        <span
+                          className="tabular-nums"
+                          style={{ color: 'var(--vp-accent)' }}
+                        >
+                          {activeProfile.coatLength < 0.35
+                            ? '短毛丝绒'
+                            : activeProfile.coatLength < 0.72
+                              ? '自然中长毛'
+                              : '长毛蓬松'}{' '}
+                          ({Math.round(activeProfile.coatLength * 100)}%)
+                        </span>
+                      </div>
+                      <input
+                        id="slider-coat-length"
+                        type="range"
+                        min={0.15}
+                        max={1}
+                        step={0.05}
+                        value={activeProfile.coatLength}
+                        onChange={(e) =>
+                          persistProfileUpdate({
+                            ...activeProfile,
+                            coatLength: Number(e.target.value),
+                          })
+                        }
+                        className="vp-slider"
+                      />
+                    </div>
+
+                    {/* Body Plumpness Slider */}
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between text-xs font-semibold">
+                        <label htmlFor="slider-body-plump">体型胖瘦</label>
+                        <span
+                          className="tabular-nums"
+                          style={{ color: 'var(--vp-accent)' }}
+                        >
+                          {Math.round(activeProfile.bodyPlump * 100)}%
+                        </span>
+                      </div>
+                      <input
+                        id="slider-body-plump"
+                        type="range"
+                        min={0.85}
+                        max={1.3}
+                        step={0.05}
+                        value={activeProfile.bodyPlump}
+                        onChange={(e) =>
+                          persistProfileUpdate({
+                            ...activeProfile,
+                            bodyPlump: Number(e.target.value),
+                          })
+                        }
+                        className="vp-slider"
+                      />
+                    </div>
+
+                    {/* Plush 2.5D Depth Slider */}
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between text-xs font-semibold">
+                        <label htmlFor="slider-plush-depth">立体蓬松浮雕</label>
+                        <span
+                          className="tabular-nums"
+                          style={{ color: 'var(--vp-accent)' }}
+                        >
+                          {Math.round(activeProfile.plushDepth * 100)}%
+                        </span>
+                      </div>
+                      <input
+                        id="slider-plush-depth"
+                        type="range"
+                        min={0.25}
+                        max={1}
+                        step={0.05}
+                        value={activeProfile.plushDepth}
+                        onChange={(e) =>
+                          persistProfileUpdate({
+                            ...activeProfile,
+                            plushDepth: Number(e.target.value),
+                          })
+                        }
+                        className="vp-slider"
+                      />
+                    </div>
+
+                    {/* Scene Lighting Swatches */}
+                    <div className="space-y-2.5 pt-1">
+                      <span className="block text-xs font-semibold">场景光影</span>
+                      <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="场景光影">
+                        {BACKDROP_OPTIONS.map((bg) => {
+                          const selected = activeProfile.backdrop === bg.id;
+                          return (
+                            <button
+                              key={bg.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={selected}
+                              onClick={() =>
+                                persistProfileUpdate({ ...activeProfile, backdrop: bg.id })
+                              }
+                              className={`flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-xl border text-left transition-colors duration-200 cursor-pointer ${focusRing}`}
+                              style={{
+                                backgroundColor: selected
+                                  ? 'var(--vp-accent-soft)'
+                                  : 'var(--vp-bg)',
+                                borderColor: selected ? 'var(--vp-accent)' : 'var(--vp-border)',
+                              }}
+                            >
+                              <span
+                                className="w-5 h-5 rounded-full shrink-0 border border-black/15"
+                                style={{ background: bg.gradient }}
+                                aria-hidden="true"
+                              />
+                              <span className="text-xs font-semibold truncate">{bg.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-5">
+                    {/* Cutout Reprocessing */}
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold">抠图模式</span>
+                        {reprocessing && (
+                          <span
+                            className="inline-flex items-center gap-1 text-xs"
+                            style={{ color: 'var(--vp-accent)' }}
+                          >
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                            重算中…
+                          </span>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        {CUTOUT_OPTIONS.map((opt) => {
+                          const selected = activeProfile.cutoutMode === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() =>
+                                reprocessActiveTwin(opt.id, activeProfile.tolerance)
+                              }
+                              className={`min-h-[44px] px-2 rounded-xl text-xs font-semibold border transition-colors duration-200 cursor-pointer ${focusRing}`}
+                              style={{
+                                backgroundColor: selected
+                                  ? 'var(--vp-accent-soft)'
+                                  : 'var(--vp-bg)',
+                                borderColor: selected ? 'var(--vp-accent)' : 'var(--vp-border)',
+                                color: selected ? 'var(--vp-accent)' : 'var(--vp-ink)',
+                              }}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {activeProfile.cutoutMode === 'smart' && (
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between text-xs font-semibold">
+                          <label htmlFor="slider-tolerance">背景去除容差</label>
+                          <span className="tabular-nums" style={{ color: 'var(--vp-accent)' }}>
+                            {activeProfile.tolerance}
+                          </span>
+                        </div>
+                        <input
+                          id="slider-tolerance"
+                          type="range"
+                          min={10}
+                          max={48}
+                          step={2}
+                          value={activeProfile.tolerance}
+                          onChange={(e) =>
+                            reprocessActiveTwin('smart', Number(e.target.value))
+                          }
+                          className="vp-slider"
+                        />
+                      </div>
+                    )}
+
+                    {/* Quick Twin Switcher */}
+                    <div className="space-y-2.5 pt-2 border-t" style={{ borderColor: 'var(--vp-border)' }}>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold">切换毛孩</span>
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          className={`inline-flex items-center gap-1 min-h-[36px] px-3 rounded-full text-xs font-semibold cursor-pointer ${focusRing}`}
+                          style={{
+                            backgroundColor: 'var(--vp-accent-soft)',
+                            color: 'var(--vp-accent)',
+                          }}
+                        >
+                          <Plus className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
+                          上传新照片
+                        </button>
+                      </div>
+
+                      <div className="space-y-2">
+                        {savedTwins.map((item) => {
+                          const isCurrent = item.id === activeProfile.id;
+                          return (
+                            <div
+                              key={item.id}
+                              className="flex items-center gap-2.5 p-2 rounded-xl border"
+                              style={{
+                                backgroundColor: isCurrent
+                                  ? 'var(--vp-accent-soft)'
+                                  : 'var(--vp-bg)',
+                                borderColor: isCurrent ? 'var(--vp-accent)' : 'var(--vp-border)',
+                              }}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => handleOpenSavedTwin(item)}
+                                className={`flex-1 min-w-0 flex items-center gap-2.5 text-left min-h-[44px] rounded-lg cursor-pointer ${focusRing}`}
+                              >
+                                <img
+                                  src={item.thumbnailDataUrl}
+                                  alt={item.name}
+                                  className="w-10 h-10 rounded-lg object-contain shrink-0 border"
+                                  style={{
+                                    backgroundColor: 'var(--vp-surface)',
+                                    borderColor: 'var(--vp-border)',
+                                  }}
+                                />
+                                <div className="min-w-0">
+                                  <div className="text-xs font-semibold truncate">{item.name}</div>
+                                  <div
+                                    className="text-[11px] tabular-nums"
+                                    style={{ color: 'var(--vp-ink-secondary)' }}
+                                  >
+                                    已撸 {item.petCount} 次
+                                  </div>
+                                </div>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteSavedTwin(item.id)}
+                                aria-label={`删除 ${item.name}`}
+                                className={`min-w-[44px] min-h-[44px] rounded-lg inline-flex items-center justify-center cursor-pointer hover:text-red-600 ${focusRing}`}
+                                style={{ color: 'var(--vp-ink-secondary)' }}
+                              >
+                                <Trash2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </section>
             </aside>
           </div>
         )}
       </main>
 
-      {/* Toast notification */}
+      {/* Accessible Live Toast */}
       {toast && (
         <div
           role="status"
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-lg bg-[#27332e] text-white text-xs shadow-lg"
+          aria-live="polite"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full text-xs sm:text-sm font-medium border backdrop-blur-md"
+          style={{
+            backgroundColor: 'var(--vp-ink)',
+            color: 'var(--vp-bg)',
+            borderColor: 'var(--vp-border-strong)',
+            boxShadow: 'var(--vp-shadow-dock)',
+          }}
         >
           {toast}
         </div>

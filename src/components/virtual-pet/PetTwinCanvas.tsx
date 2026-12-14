@@ -1293,7 +1293,7 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
       onPointerCancel={handlePointerUp}
       onPointerLeave={handlePointerLeave}
       style={{ background: bgInfo.gradient }}
-      className={`relative w-full h-[470px] md:h-[550px] rounded-2xl overflow-hidden select-none touch-none border border-[#e5e8df] transition-colors ${
+      className={`relative w-full h-[460px] sm:h-[520px] lg:h-[590px] rounded-[24px] overflow-hidden select-none touch-none transition-colors duration-300 ${
         viewMode === 'orbit'
           ? 'cursor-grab active:cursor-grabbing'
           : tool === 'pet' || tool === 'brush'
@@ -1312,7 +1312,7 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
         }}
       />
 
-      {/* 28-Layer GLSL Volumetric Shell Fur Canvas */}
+      {/* 36-Layer GLSL Volumetric Shell Fur Canvas */}
       <canvas ref={glCanvasRef} className="absolute inset-0 w-full h-full block" />
 
       {/* Articulated Hand + Subtle FX Overlay */}
@@ -1320,7 +1320,7 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
 
       {/* Optional Touch Zone Guide */}
       {showZones && viewMode === 'pet' && (
-        <div className="pointer-events-none absolute inset-x-[18%] inset-y-[12%] flex flex-col justify-between text-[11px] font-medium">
+        <div className="pointer-events-none absolute inset-x-[18%] inset-y-[13%] flex flex-col justify-between text-xs font-medium">
           {(
             [
               { key: 'head', label: '头顶 / 耳朵 · 歪头贴贴', h: 'h-[26%]' },
@@ -1331,12 +1331,12 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
           ).map((z) => (
             <div
               key={z.key}
-              className={`${z.h} rounded-xl border border-dashed flex items-center justify-center transition ${
+              className={`${z.h} rounded-2xl border border-dashed flex items-center justify-center transition-colors duration-200 ${
                 activeZone === z.key
-                  ? 'border-[#5f7848] bg-[#edf3e6]/65 text-[#27332e]'
+                  ? 'border-[#b86535] bg-[#f7eae0]/80 text-[#1f2922]'
                   : bgInfo.dark
-                    ? 'border-white/30 bg-white/5 text-white/80'
-                    : 'border-[#96a488]/60 bg-white/35 text-[#495742]'
+                    ? 'border-white/30 bg-white/5 text-white/85'
+                    : 'border-[#4d594e]/40 bg-white/45 text-[#1f2922]'
               }`}
             >
               {z.label}
@@ -1345,21 +1345,21 @@ const PetTwinCanvas = forwardRef<PetTwinCanvasHandle, PetTwinCanvasProps>(functi
         </div>
       )}
 
-      {/* Subtle stage hint */}
+      {/* Subtle stage whisper (positioned above the floating dock) */}
       <div
-        className={`pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full text-[11px] backdrop-blur-sm border whitespace-nowrap ${
+        className={`pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full text-xs font-medium backdrop-blur-md border whitespace-nowrap transition-opacity duration-200 ${
           bgInfo.dark
-            ? 'bg-black/40 text-white/80 border-white/15'
-            : 'bg-white/75 text-[#5b6654] border-[#e5e8df]'
+            ? 'bg-[#0b1020]/60 text-[#dbe6ff] border-white/15'
+            : 'bg-white/80 text-[#3c483d] border-[#e5dfd3]'
         }`}
       >
         {viewMode === 'orbit'
-          ? '拖动 3D 环视 28 层立体毛发 · 切回「撸撸互动」继续抚摸'
+          ? '拖动 3D 环视 36 层立体毛发'
           : activeZone
-            ? `正在抚摸：${ZONE_LABELS[activeZone]} · 顺毛/逆毛均可拨动毛流`
+            ? `正在抚摸：${ZONE_LABELS[activeZone]}`
             : webglFallback
-              ? '按住滑动或按住空格键，即可温柔撸宠'
-              : '按住滑动抚摸（或按住空格键）· 毛发会随手势分缕凹陷并回弹'}
+              ? '按住滑动或按住空格键抚摸'
+              : '按住滑动拨动毛流 · 或按住 Space 持续撸毛'}
       </div>
     </div>
   );
