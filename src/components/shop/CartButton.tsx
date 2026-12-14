@@ -13,7 +13,7 @@ export default function CartButton() {
     refresh();
   }, [refresh]);
 
-  if (!configured || pathname === '/cart') return null;
+  if (!configured || pathname === '/cart' || pathname?.startsWith('/virtual-pet') || pathname?.startsWith('/configure/virtual-pet')) return null;
 
   const count = cart?.totalQuantity ?? 0;
 
