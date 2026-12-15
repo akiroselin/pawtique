@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
+  Box,
   Camera,
   Cat,
   Check,
@@ -23,6 +24,7 @@ import {
   PawPrint,
   Play,
   Plus,
+  RefreshCw,
   Scissors,
   SlidersHorizontal,
   Sparkles,
@@ -34,6 +36,11 @@ import {
 } from 'lucide-react';
 import PetTwinCanvas, { type PetTwinCanvasHandle } from './PetTwinCanvas';
 import KlingLiveStage, { type KlingLiveStageHandle } from './KlingLiveStage';
+import TripoSplatStage, { type TripoSplatStageHandle } from './TripoSplatStage';
+import {
+  parseGaussianFile,
+  type ParsedGaussianSplat,
+} from '@/lib/virtual-pet/splatParser';
 import { KLING_LIVE_STATE_PRESETS, type KlingLiveStateKey } from '@/lib/kling/types';
 import { fileToResizedDataUrl, processPetPhoto } from '@/lib/virtual-pet/analyzer';
 import { SAMPLE_PETS, type SamplePet } from '@/lib/virtual-pet/samples';
@@ -138,16 +145,27 @@ export default function VirtualPetStudio() {
   const [speech, setSpeech] = useState('轻轻摸摸我的头顶或下巴试试看~');
   const [toast, setToast] = useState<string | null>(null);
   const [reprocessing, setReprocessing] = useState(false);
-  const [inspectorTab, setInspectorTab] = useState<'coat' | 'live' | 'cutout'>('coat');
-  const [stageEngine, setStageEngine] = useState<'fur' | 'kling'>('fur');
+  const [inspectorTab, setInspectorTab] = useState<'coat' | 'splat' | 'cutout'>('coat');
+  const [stageEngine, setStageEngine] = useState<'fur' | 'splat' | 'kling'>('fur');
   const [klingConfigured, setKlingConfigured] = useState<boolean | null>(null);
   const [klingJobs, setKlingJobs] = useState<
     Partial<Record<KlingLiveStateKey, { status: 'submitting' | 'pending' | 'processing' | 'failed'; error?: string }>>
   >({});
 
+  // Local TripoSplat 3D Gaussian state
+  const [tripoEndpoint, setTripoEndpoint] = useState('http://127.0.0.1:8008');
+  const [tripoStatus, setTripoStatus] = useState<'idle' | 'checking' | 'online' | 'offline'>('idle');
+  const [tripoStatusMsg, setTripoStatusMsg] = useState<string | null>(null);
+  const [tripoNumGaussians, setTripoNumGaussians] = useState<65536 | 131072 | 262144>(65536);
+  const [tripoGenerating, setTripoGenerating] = useState(false);
+  const [splatFlipY, setSplatFlipY] = useState(true);
+  const [rawSplatAsset, setRawSplatAsset] = useState<{ buffer: ArrayBuffer; name: string } | null>(null);
+  const [activeSplat, setActiveSplat] = useState<ParsedGaussianSplat | null>(null);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const stageRef = useRef<PetTwinCanvasHandle>(null);
   const klingStageRef = useRef<KlingLiveStageHandle>(null);
+  const splatStageRef = useRef<TripoSplatStageHandle>(null);
   const pollTimersRef = useRef<Partial<Record<KlingLiveStateKey, ReturnType<typeof setTimeout>>>>({});
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const playTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -172,6 +190,13 @@ export default function VirtualPetStudio() {
       .then((r) => r.json())
       .then((data) => setKlingConfigured(Boolean(data?.configured)))
       .catch(() => setKlingConfigured(false));
+
+    try {
+      const savedEndpoint = localStorage.getItem('pawtique-triposplat-endpoint');
+      if (savedEndpoint) setTripoEndpoint(savedEndpoint);
+    } catch {
+      // ignore storage errors
+    }
   }, []);
 
   useEffect(() => {
@@ -467,6 +492,8 @@ export default function VirtualPetStudio() {
     setViewMode('pet');
     if (stageEngine === 'kling') {
       klingStageRef.current?.triggerAction(kind);
+    } else if (stageEngine === 'splat') {
+      splatStageRef.current?.triggerAction(kind);
     } else {
       stageRef.current?.triggerAction(kind);
     }
@@ -485,7 +512,12 @@ export default function VirtualPetStudio() {
 
   const handleDownloadCard = () => {
     if (!activeProfile) return;
-    const activeHandle = stageEngine === 'kling' ? klingStageRef.current : stageRef.current;
+    const activeHandle =
+      stageEngine === 'kling'
+        ? klingStageRef.current
+        : stageEngine === 'splat'
+          ? splatStageRef.current
+          : stageRef.current;
     if (!activeHandle) return;
     const bond = getBondLevel(activeProfile.affection);
     const mood = getMoodInfo(happiness, isPlayingBurst);
@@ -638,6 +670,104 @@ export default function VirtualPetStudio() {
     setStageEngine('kling');
     const label = KLING_LIVE_STATE_PRESETS.find((p) => p.key === stateKey)?.label ?? stateKey;
     showToast(`已载入「${label}」动态视频并切换至写实动态舞台`);
+  };
+
+  const handleLoadSplatBuffer = useCallback(
+    (buffer: ArrayBuffer, fileName: string, flipY: boolean) => {
+      try {
+        const parsed = parseGaussianFile(buffer, fileName, flipY);
+        setRawSplatAsset({ buffer, name: fileName });
+        setActiveSplat(parsed);
+        setStageEngine('splat');
+        showToast(`已载入 3D 高斯模型（${(parsed.count / 1000).toFixed(1)}K 个毛发高斯点）`);
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : '解析 .ply / .splat 文件失败');
+      }
+    },
+    [showToast],
+  );
+
+  const handleSplatFilePicked = async (file: File) => {
+    try {
+      const buf = await file.arrayBuffer();
+      handleLoadSplatBuffer(buf, file.name, splatFlipY);
+    } catch {
+      showToast('读取 .ply / .splat 文件失败');
+    }
+  };
+
+  const handleToggleSplatFlipY = () => {
+    const nextFlip = !splatFlipY;
+    setSplatFlipY(nextFlip);
+    if (rawSplatAsset) {
+      handleLoadSplatBuffer(rawSplatAsset.buffer, rawSplatAsset.name, nextFlip);
+    }
+  };
+
+  const handleCheckTripoSplat = async () => {
+    const clean = tripoEndpoint.trim().replace(/\/+$/, '');
+    try {
+      localStorage.setItem('pawtique-triposplat-endpoint', clean);
+    } catch {
+      // ignore
+    }
+    setTripoStatus('checking');
+    setTripoStatusMsg(null);
+    try {
+      const res = await fetch(`/api/triposplat/status?endpoint=${encodeURIComponent(clean)}`);
+      const data = await res.json();
+      if (data?.reachable) {
+        setTripoStatus('online');
+        setTripoStatusMsg(`已连接本地 TripoSplat（设备：${data.device || 'GPU'}）`);
+        showToast('本地 TripoSplat 服务连接成功');
+      } else {
+        setTripoStatus('offline');
+        setTripoStatusMsg(data?.message || '无法连接 TripoSplat 服务');
+      }
+    } catch {
+      setTripoStatus('offline');
+      setTripoStatusMsg('网络错误：请确认本地 scripts/triposplat_server.py 已运行');
+    }
+  };
+
+  const handleGenerateTripoSplat = async () => {
+    if (!activeProfile) return;
+    const clean = tripoEndpoint.trim().replace(/\/+$/, '');
+    try {
+      localStorage.setItem('pawtique-triposplat-endpoint', clean);
+    } catch {
+      // ignore
+    }
+    setTripoGenerating(true);
+    setTripoStatusMsg('正在调用本地 TripoSplat 生成 3D 高斯宠物（约 15–30 秒）…');
+    try {
+      const res = await fetch('/api/triposplat/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          imageDataUrl: activeProfile.sourceDataUrl,
+          numGaussians: tripoNumGaussians,
+          format: 'splat',
+          endpointUrl: clean,
+        }),
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error || `生成失败 (HTTP ${res.status})`);
+      }
+      const fmt = res.headers.get('x-splat-format') === 'ply' ? 'ply' : 'splat';
+      const buffer = await res.arrayBuffer();
+      setTripoStatus('online');
+      setTripoStatusMsg('3D 高斯生成完成！');
+      handleLoadSplatBuffer(buffer, `triposplat-${activeProfile.name}.${fmt}`, splatFlipY);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '生成失败';
+      setTripoStatus('offline');
+      setTripoStatusMsg(msg);
+      showToast(msg);
+    } finally {
+      setTripoGenerating(false);
+    }
   };
 
   const toggleMute = () => {
@@ -1290,8 +1420,20 @@ export default function VirtualPetStudio() {
                   <span>愉悦 {happiness}%</span>
                 </div>
 
-                {/* Dual-Mode Petting Stage: 36-Layer GLSL Volumetric Fur OR Kling Multi-State Live Video */}
-                {stageEngine === 'kling' ? (
+                {/* Multi-Engine Petting Stage: 36-Layer Fur | TripoSplat 3D Gaussian | Kling Live Video */}
+                {stageEngine === 'splat' ? (
+                  <TripoSplatStage
+                    ref={splatStageRef}
+                    splat={activeSplat}
+                    sourcePhoto={activeProfile.sourceDataUrl}
+                    tool={tool}
+                    viewMode={viewMode}
+                    backdrop={activeProfile.backdrop}
+                    onStrokeStart={handleStrokeStart}
+                    onStrokeTick={handleStrokeTick}
+                    onStrokeEnd={handleStrokeEnd}
+                  />
+                ) : stageEngine === 'kling' ? (
                   <KlingLiveStage
                     ref={klingStageRef}
                     sourcePhoto={activeProfile.sourceDataUrl}
@@ -1536,7 +1678,7 @@ export default function VirtualPetStudio() {
                   {(
                     [
                       { id: 'coat', label: '毛发光影', Icon: SlidersHorizontal },
-                      { id: 'live', label: '写实动态', Icon: Film },
+                      { id: 'splat', label: '3D 高斯', Icon: Box },
                       { id: 'cutout', label: '抠图档案', Icon: Scissors },
                     ] as const
                   ).map(({ id, label, Icon }) => {
@@ -1562,7 +1704,7 @@ export default function VirtualPetStudio() {
                   })}
                 </div>
 
-                {inspectorTab === 'live' ? (
+                {inspectorTab === 'splat' ? (
                   <div className="space-y-4">
                     {/* Engine Mode Switcher */}
                     <div className="space-y-2">
@@ -1583,146 +1725,291 @@ export default function VirtualPetStudio() {
                           }}
                         >
                           <Layers className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                          <span>36 层实时毛发</span>
+                          <span>36 层毛发</span>
                         </button>
                         <button
                           type="button"
                           role="radio"
-                          aria-checked={stageEngine === 'kling'}
-                          onClick={() => setStageEngine('kling')}
+                          aria-checked={stageEngine === 'splat'}
+                          onClick={() => setStageEngine('splat')}
                           className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${focusRing}`}
                           style={{
                             backgroundColor:
-                              stageEngine === 'kling' ? 'var(--vp-accent-soft)' : 'var(--vp-bg)',
+                              stageEngine === 'splat' ? 'var(--vp-accent-soft)' : 'var(--vp-bg)',
                             borderColor:
-                              stageEngine === 'kling' ? 'var(--vp-accent)' : 'var(--vp-border)',
-                            color: stageEngine === 'kling' ? 'var(--vp-accent)' : 'var(--vp-ink)',
+                              stageEngine === 'splat' ? 'var(--vp-accent)' : 'var(--vp-border)',
+                            color: stageEngine === 'splat' ? 'var(--vp-accent)' : 'var(--vp-ink)',
                           }}
                         >
-                          <Film className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                          <span>Kling 写实动态</span>
+                          <Box className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                          <span>TripoSplat 3D</span>
                         </button>
                       </div>
                     </div>
 
-                    {/* Kling Config Status Banner */}
-                    {klingConfigured === false && (
-                      <div
-                        className="p-3.5 rounded-2xl border text-xs leading-relaxed space-y-1.5"
+                    {/* Method A: Direct Offline .ply / .splat Upload */}
+                    <div
+                      className="p-3.5 rounded-2xl border space-y-2.5"
+                      style={{
+                        backgroundColor: 'var(--vp-bg)',
+                        borderColor: activeSplat ? 'var(--vp-accent)' : 'var(--vp-border)',
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold">方式一：直接载入本地 .ply / .splat</span>
+                        {activeSplat && (
+                          <span
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums"
+                            style={{
+                              backgroundColor: 'var(--vp-sage-soft)',
+                              color: 'var(--vp-sage)',
+                            }}
+                          >
+                            <Check className="w-3 h-3" strokeWidth={2} aria-hidden="true" />
+                            {(activeSplat.count / 1000).toFixed(1)}K 点
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] leading-relaxed" style={{ color: 'var(--vp-ink-secondary)' }}>
+                        用本地 TripoSplat（Gradio / ComfyUI）跑出文件后直接选入，无需内网穿透，浏览器 60fps 真 360° 撸宠。
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <label
+                          className={`flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-xl text-xs font-semibold border cursor-pointer transition-colors hover:border-[var(--vp-accent)] ${focusRing}`}
+                          style={{
+                            backgroundColor: 'var(--vp-surface)',
+                            borderColor: 'var(--vp-border)',
+                            color: 'var(--vp-ink)',
+                          }}
+                        >
+                          <Upload className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                          <span>{activeSplat ? '更换 .ply / .splat' : '选择 .ply / .splat 文件'}</span>
+                          <input
+                            type="file"
+                            accept=".ply,.splat,application/octet-stream"
+                            className="hidden"
+                            aria-label="选择本地 TripoSplat 导出的 .ply 或 .splat 文件"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) void handleSplatFilePicked(f);
+                              e.target.value = '';
+                            }}
+                          />
+                        </label>
+                        {activeSplat && (
+                          <button
+                            type="button"
+                            onClick={handleToggleSplatFlipY}
+                            aria-label="上下翻转 3D 高斯朝向"
+                            className={`inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl border cursor-pointer transition-colors ${focusRing}`}
+                            style={{
+                              backgroundColor: 'var(--vp-surface)',
+                              borderColor: 'var(--vp-border)',
+                              color: 'var(--vp-ink)',
+                            }}
+                            title="如果模型倒置，点击翻转 Y 轴"
+                          >
+                            <RefreshCw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Method B: Local GPU TripoSplat Bridge */}
+                    <div
+                      className="p-3.5 rounded-2xl border space-y-3"
+                      style={{
+                        backgroundColor: 'var(--vp-bg)',
+                        borderColor: 'var(--vp-border)',
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold">方式二：直连本地 TripoSplat 服务</span>
+                        {tripoStatus === 'online' && (
+                          <span
+                            className="text-[11px] font-semibold"
+                            style={{ color: 'var(--vp-sage)' }}
+                          >
+                            在线
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="url"
+                          value={tripoEndpoint}
+                          onChange={(e) => setTripoEndpoint(e.target.value)}
+                          placeholder="http://127.0.0.1:8008 或 https://*.trycloudflare.com"
+                          aria-label="本地 TripoSplat 服务地址"
+                          className={`flex-1 min-w-0 min-h-[44px] px-3 rounded-xl border text-xs font-mono ${focusRing}`}
+                          style={{
+                            backgroundColor: 'var(--vp-surface)',
+                            borderColor: 'var(--vp-border)',
+                            color: 'var(--vp-ink)',
+                          }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => void handleCheckTripoSplat()}
+                          disabled={tripoStatus === 'checking'}
+                          className={`min-h-[44px] px-3 rounded-xl text-xs font-semibold border cursor-pointer shrink-0 ${focusRing}`}
+                          style={{
+                            backgroundColor: 'var(--vp-surface)',
+                            borderColor: 'var(--vp-border)',
+                            color: 'var(--vp-ink)',
+                          }}
+                        >
+                          {tripoStatus === 'checking' ? '检测中' : '测速'}
+                        </button>
+                      </div>
+
+                      {/* Gaussian density selector */}
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {(
+                          [
+                            { v: 65536, label: '65K 快速' },
+                            { v: 131072, label: '131K 均衡' },
+                            { v: 262144, label: '262K 极致' },
+                          ] as const
+                        ).map((opt) => {
+                          const selected = tripoNumGaussians === opt.v;
+                          return (
+                            <button
+                              key={opt.v}
+                              type="button"
+                              onClick={() => setTripoNumGaussians(opt.v)}
+                              className={`min-h-[38px] px-2 rounded-lg text-[11px] font-semibold border cursor-pointer ${focusRing}`}
+                              style={{
+                                backgroundColor: selected
+                                  ? 'var(--vp-accent-soft)'
+                                  : 'var(--vp-surface)',
+                                borderColor: selected ? 'var(--vp-accent)' : 'var(--vp-border)',
+                                color: selected ? 'var(--vp-accent)' : 'var(--vp-ink)',
+                              }}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={tripoGenerating}
+                        onClick={() => void handleGenerateTripoSplat()}
+                        className={`w-full min-h-[44px] px-4 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-opacity cursor-pointer disabled:opacity-50 ${focusRing}`}
                         style={{
-                          backgroundColor: 'var(--vp-bg)',
-                          borderColor: 'var(--vp-border-strong)',
+                          backgroundColor: 'var(--vp-accent)',
+                          color: 'var(--vp-accent-ink)',
+                        }}
+                      >
+                        {tripoGenerating ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                            <span>本地 GPU 正在生成 3D 高斯…</span>
+                          </>
+                        ) : (
+                          <>
+                            <Sparkles className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                            <span>一键生成 3D 高斯宠物</span>
+                          </>
+                        )}
+                      </button>
+
+                      {tripoStatusMsg && (
+                        <p
+                          className="text-[11px] leading-relaxed"
+                          style={{
+                            color:
+                              tripoStatus === 'online'
+                                ? 'var(--vp-sage)'
+                                : 'var(--vp-ink-secondary)',
+                          }}
+                        >
+                          {tripoStatusMsg}
+                        </p>
+                      )}
+
+                      <p
+                        className="text-[11px] leading-relaxed pt-1 border-t"
+                        style={{
+                          borderColor: 'var(--vp-border)',
                           color: 'var(--vp-ink-secondary)',
                         }}
                       >
-                        <div className="font-semibold" style={{ color: 'var(--vp-ink)' }}>
-                          等待配置 Kling AI 环境变量
-                        </div>
-                        <p>
-                          在 Vercel 项目环境变量中添加 <code className="font-mono">KLING_API_KEY</code>（或 <code className="font-mono">KLING_ACCESS_KEY</code> + <code className="font-mono">KLING_SECRET_KEY</code>）并重新部署，即可一键生成云端写实动态。下方也支持先载入本地 MP4 片段预览三态切换手感。
-                        </p>
-                      </div>
-                    )}
+                        本地启动命令：<code className="font-mono">python3 scripts/triposplat_server.py</code>（需 ≥8GB 显存 NVIDIA 显卡；远程访问可配 <code className="font-mono">cloudflared tunnel --url http://127.0.0.1:8008</code>）。
+                      </p>
+                    </div>
 
-                    {/* One-Click Generate All 3 States */}
-                    <button
-                      type="button"
-                      disabled={klingConfigured === false}
-                      onClick={handleGenerateAllKlingStates}
-                      className={`w-full min-h-[46px] px-4 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-opacity cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${focusRing}`}
+                    {/* Optional Secondary Section: Local Video / Kling Multi-State */}
+                    <details
+                      className="rounded-2xl border p-3"
                       style={{
-                        backgroundColor: 'var(--vp-accent)',
-                        color: 'var(--vp-accent-ink)',
+                        backgroundColor: 'var(--vp-bg)',
+                        borderColor: 'var(--vp-border)',
                       }}
                     >
-                      <Sparkles className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                      <span>一键生成三态写实动态（Kling AI）</span>
-                    </button>
-
-                    {/* Per-State Cards */}
-                    <div className="space-y-2.5">
-                      {KLING_LIVE_STATE_PRESETS.map((preset) => {
-                        const videoUrl = activeProfile.klingVideos?.[preset.key];
-                        const job = klingJobs[preset.key];
-                        const isBusy =
-                          job?.status === 'submitting' ||
-                          job?.status === 'pending' ||
-                          job?.status === 'processing';
-
-                        return (
-                          <div
-                            key={preset.key}
-                            className="p-3 rounded-2xl border space-y-2"
+                      <summary className="text-xs font-semibold cursor-pointer flex items-center justify-between list-none">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Film className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                          动态视频模式（本地 MP4 / Kling）
+                        </span>
+                        <span style={{ color: 'var(--vp-ink-secondary)' }}>展开</span>
+                      </summary>
+                      <div className="mt-3 space-y-2">
+                        {klingConfigured && (
+                          <button
+                            type="button"
+                            onClick={handleGenerateAllKlingStates}
+                            className={`w-full min-h-[40px] px-3 rounded-xl text-xs font-semibold cursor-pointer ${focusRing}`}
                             style={{
-                              backgroundColor: 'var(--vp-bg)',
-                              borderColor: videoUrl ? 'var(--vp-accent)' : 'var(--vp-border)',
+                              backgroundColor: 'var(--vp-accent-soft)',
+                              color: 'var(--vp-accent)',
                             }}
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                  <span className="text-xs font-semibold">{preset.label}</span>
-                                  {videoUrl && (
-                                    <span
-                                      className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[11px] font-semibold"
-                                      style={{
-                                        backgroundColor: 'var(--vp-sage-soft)',
-                                        color: 'var(--vp-sage)',
-                                      }}
-                                    >
-                                      <Check className="w-3 h-3" strokeWidth={2} aria-hidden="true" />
-                                      已就绪
-                                    </span>
-                                  )}
-                                </div>
-                                <p
-                                  className="text-[11px] mt-0.5 leading-snug"
-                                  style={{ color: 'var(--vp-ink-secondary)' }}
-                                >
-                                  {preset.shortDesc}
-                                </p>
-                              </div>
-
-                              <div className="flex items-center gap-1.5 shrink-0">
-                                <button
-                                  type="button"
-                                  disabled={isBusy || klingConfigured === false}
-                                  onClick={() => void generateKlingState(preset.key)}
-                                  className={`inline-flex items-center justify-center gap-1 min-h-[36px] px-2.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${focusRing}`}
-                                  style={{
-                                    backgroundColor: 'var(--vp-surface)',
-                                    borderColor: 'var(--vp-border)',
-                                    color: 'var(--vp-ink)',
-                                  }}
-                                >
-                                  {isBusy ? (
-                                    <>
-                                      <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-                                      <span>生成中</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Play className="w-3 h-3" strokeWidth={2} aria-hidden="true" />
-                                      <span>{videoUrl ? '重生成' : '生成'}</span>
-                                    </>
-                                  )}
-                                </button>
-
+                            一键生成 Kling 三态视频
+                          </button>
+                        )}
+                        {KLING_LIVE_STATE_PRESETS.map((preset) => {
+                          const videoUrl = activeProfile.klingVideos?.[preset.key];
+                          const job = klingJobs[preset.key];
+                          const isBusy =
+                            job?.status === 'submitting' ||
+                            job?.status === 'pending' ||
+                            job?.status === 'processing';
+                          return (
+                            <div
+                              key={preset.key}
+                              className="flex items-center justify-between gap-2 p-2 rounded-xl border"
+                              style={{
+                                backgroundColor: 'var(--vp-surface)',
+                                borderColor: 'var(--vp-border)',
+                              }}
+                            >
+                              <span className="text-xs font-medium">{preset.label}</span>
+                              <div className="flex items-center gap-1.5">
+                                {klingConfigured && (
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() => void generateKlingState(preset.key)}
+                                    className="min-h-[34px] px-2.5 rounded-lg text-[11px] font-semibold border cursor-pointer"
+                                    style={{ borderColor: 'var(--vp-border)' }}
+                                  >
+                                    {isBusy ? '生成中' : videoUrl ? '重生成' : '生成'}
+                                  </button>
+                                )}
                                 <label
-                                  className={`inline-flex items-center justify-center min-w-[36px] min-h-[36px] rounded-lg border cursor-pointer transition-colors hover:border-[var(--vp-accent)] ${focusRing}`}
-                                  style={{
-                                    backgroundColor: 'var(--vp-surface)',
-                                    borderColor: 'var(--vp-border)',
-                                    color: 'var(--vp-ink-secondary)',
-                                  }}
-                                  title={`上传本地 MP4 作为「${preset.label}」动态`}
+                                  className="inline-flex items-center gap-1 min-h-[34px] px-2.5 rounded-lg text-[11px] font-semibold border cursor-pointer"
+                                  style={{ borderColor: 'var(--vp-border)' }}
                                 >
-                                  <Upload className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                                  <Play className="w-3 h-3" aria-hidden="true" />
+                                  <span>{videoUrl ? '更换 MP4' : '载入 MP4'}</span>
                                   <input
                                     type="file"
                                     accept="video/mp4,video/webm"
                                     className="hidden"
-                                    aria-label={`上传本地视频作为${preset.label}状态`}
                                     onChange={(e) => {
                                       const f = e.target.files?.[0];
                                       if (f) handleAttachLocalVideo(preset.key, f);
@@ -1732,14 +2019,10 @@ export default function VirtualPetStudio() {
                                 </label>
                               </div>
                             </div>
-
-                            {job?.status === 'failed' && job.error && (
-                              <p className="text-[11px] text-red-600">{job.error}</p>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
+                          );
+                        })}
+                      </div>
+                    </details>
                   </div>
                 ) : inspectorTab === 'coat' ? (
                   <div className="space-y-5">
