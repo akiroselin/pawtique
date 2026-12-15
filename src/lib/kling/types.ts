@@ -7,6 +7,39 @@ export type KlingMotionMode =
   | 'expressive'
   | 'creative';
 
+export type KlingLiveStateKey = 'idle' | 'petted' | 'treat';
+
+export interface KlingLiveStatePreset {
+  key: KlingLiveStateKey;
+  label: string;
+  shortDesc: string;
+  prompt: string;
+}
+
+export const KLING_LIVE_STATE_PRESETS: KlingLiveStatePreset[] = [
+  {
+    key: 'idle',
+    label: '呼吸眨眼',
+    shortDesc: '待机自然呼吸、温柔眨眼与耳尖轻动',
+    prompt:
+      'Fixed locked camera, static studio framing, photorealistic pet portrait. The pet breathes gently with subtle chest movement, blinks softly and naturally, tiny relaxed ear twitch, warm calm gaze directly at the viewer, seamless gentle loop, no camera movement.',
+  },
+  {
+    key: 'petted',
+    label: '眯眼享受抚摸',
+    shortDesc: '抚摸时触发：眯起眼睛、脸颊前倾贴贴呼噜',
+    prompt:
+      'Fixed locked camera, static studio framing, photorealistic pet portrait. The pet blissfully squints and slowly half-closes its eyes in pure comfort as if being gently stroked on the head and cheek, tilts head slightly forward leaning into the affection, relaxed happy expression, soft breathing, no camera movement.',
+  },
+  {
+    key: 'treat',
+    label: '开心吃零食',
+    shortDesc: '喂食时触发：竖起耳朵、开心咀嚼舔嘴',
+    prompt:
+      'Fixed locked camera, static studio framing, photorealistic pet portrait. The pet perks its ears up excitedly with bright sparkling eyes, happily opens mouth slightly to nibble a delicious treat and gives a cute gentle lick of the lips, joyful expression, no camera movement.',
+  },
+];
+
 export interface KlingRequest {
   imageUrl: string;
   prompt?: string;
