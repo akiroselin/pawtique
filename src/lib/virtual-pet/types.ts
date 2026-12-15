@@ -32,6 +32,12 @@ export interface PetTwinProfile {
   petCount: number;
   affection: number;
   createdAt: number;
+  /** Optional cached Kling live-state video URLs (idle / petted / treat) */
+  klingVideos?: {
+    idle?: string;
+    petted?: string;
+    treat?: string;
+  };
 }
 
 export interface ProcessedPetTwin {

@@ -10,6 +10,7 @@ import {
   Cookie,
   Crosshair,
   Dog,
+  Film,
   Gamepad2,
   Hand,
   Heart,
@@ -20,6 +21,7 @@ import {
   Moon,
   Orbit,
   PawPrint,
+  Play,
   Plus,
   Scissors,
   SlidersHorizontal,
@@ -31,6 +33,8 @@ import {
   VolumeX,
 } from 'lucide-react';
 import PetTwinCanvas, { type PetTwinCanvasHandle } from './PetTwinCanvas';
+import KlingLiveStage, { type KlingLiveStageHandle } from './KlingLiveStage';
+import { KLING_LIVE_STATE_PRESETS, type KlingLiveStateKey } from '@/lib/kling/types';
 import { fileToResizedDataUrl, processPetPhoto } from '@/lib/virtual-pet/analyzer';
 import { SAMPLE_PETS, type SamplePet } from '@/lib/virtual-pet/samples';
 import { petSound } from '@/lib/virtual-pet/sound';
@@ -134,10 +138,17 @@ export default function VirtualPetStudio() {
   const [speech, setSpeech] = useState('轻轻摸摸我的头顶或下巴试试看~');
   const [toast, setToast] = useState<string | null>(null);
   const [reprocessing, setReprocessing] = useState(false);
-  const [inspectorTab, setInspectorTab] = useState<'coat' | 'cutout'>('coat');
+  const [inspectorTab, setInspectorTab] = useState<'coat' | 'live' | 'cutout'>('coat');
+  const [stageEngine, setStageEngine] = useState<'fur' | 'kling'>('fur');
+  const [klingConfigured, setKlingConfigured] = useState<boolean | null>(null);
+  const [klingJobs, setKlingJobs] = useState<
+    Partial<Record<KlingLiveStateKey, { status: 'submitting' | 'pending' | 'processing' | 'failed'; error?: string }>>
+  >({});
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const stageRef = useRef<PetTwinCanvasHandle>(null);
+  const klingStageRef = useRef<KlingLiveStageHandle>(null);
+  const pollTimersRef = useRef<Partial<Record<KlingLiveStateKey, ReturnType<typeof setTimeout>>>>({});
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const playTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reprocessTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -155,6 +166,12 @@ export default function VirtualPetStudio() {
       thumbs[s.id] = s.renderDataUrl();
     }
     setSampleThumbs(thumbs);
+
+    // Check whether Kling AI credentials are configured on the server
+    fetch('/api/kling/status?checkConfig=1')
+      .then((r) => r.json())
+      .then((data) => setKlingConfigured(Boolean(data?.configured)))
+      .catch(() => setKlingConfigured(false));
   }, []);
 
   useEffect(() => {
@@ -188,11 +205,16 @@ export default function VirtualPetStudio() {
   }, [activeProfile, showToast]);
 
   useEffect(() => {
+    const timers = pollTimersRef.current;
     return () => {
       petSound.stopPurr();
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
       if (playTimerRef.current) clearTimeout(playTimerRef.current);
       if (reprocessTimerRef.current) clearTimeout(reprocessTimerRef.current);
+      for (const k of Object.keys(timers) as KlingLiveStateKey[]) {
+        const t = timers[k];
+        if (t) clearTimeout(t);
+      }
     };
   }, []);
 
@@ -443,7 +465,11 @@ export default function VirtualPetStudio() {
   const handleTriggerQuickAction = (kind: 'treat' | 'play') => {
     if (!activeProfile) return;
     setViewMode('pet');
-    stageRef.current?.triggerAction(kind);
+    if (stageEngine === 'kling') {
+      klingStageRef.current?.triggerAction(kind);
+    } else {
+      stageRef.current?.triggerAction(kind);
+    }
     if (kind === 'treat') {
       petSound.playTreatSound(activeProfile.species);
       const spec = SPECIES_OPTIONS.find((s) => s.id === activeProfile.species);
@@ -458,10 +484,12 @@ export default function VirtualPetStudio() {
   };
 
   const handleDownloadCard = () => {
-    if (!activeProfile || !stageRef.current) return;
+    if (!activeProfile) return;
+    const activeHandle = stageEngine === 'kling' ? klingStageRef.current : stageRef.current;
+    if (!activeHandle) return;
     const bond = getBondLevel(activeProfile.affection);
     const mood = getMoodInfo(happiness, isPlayingBurst);
-    const dataUrl = stageRef.current.exportCard({
+    const dataUrl = activeHandle.exportCard({
       name: activeProfile.name,
       levelTitle: bond.title,
       level: bond.level,
@@ -477,6 +505,139 @@ export default function VirtualPetStudio() {
     a.download = `pawtique-twin-${activeProfile.name || 'pet'}.png`;
     a.click();
     showToast('已保存宠物孪生纪念卡 PNG');
+  };
+
+  const saveKlingVideoForState = useCallback(
+    (stateKey: KlingLiveStateKey, videoUrl: string) => {
+      setActiveProfile((prev) => {
+        if (!prev) return prev;
+        const next: PetTwinProfile = {
+          ...prev,
+          klingVideos: {
+            ...(prev.klingVideos ?? {}),
+            [stateKey]: videoUrl,
+          },
+        };
+        setSavedTwins((list) => {
+          const merged = [next, ...list.filter((item) => item.id !== next.id)].slice(
+            0,
+            MAX_SAVED_TWINS,
+          );
+          saveTwinsToStorage(merged);
+          return merged;
+        });
+        return next;
+      });
+    },
+    [],
+  );
+
+  const generateKlingState = useCallback(
+    async (stateKey: KlingLiveStateKey) => {
+      if (!activeProfile) return;
+      const preset = KLING_LIVE_STATE_PRESETS.find((p) => p.key === stateKey);
+      if (!preset) return;
+
+      if (pollTimersRef.current[stateKey]) {
+        clearTimeout(pollTimersRef.current[stateKey]);
+      }
+
+      setKlingJobs((prev) => ({ ...prev, [stateKey]: { status: 'submitting' } }));
+
+      try {
+        const res = await fetch('/api/kling/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            imageUrl: activeProfile.sourceDataUrl,
+            prompt: preset.prompt,
+            motionMode: 'expressive',
+            duration: 5,
+            aspectRatio: '1:1',
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data?.success || !data?.task?.taskId) {
+          if (data?.code === 'KLING_NOT_CONFIGURED') {
+            setKlingConfigured(false);
+          }
+          throw new Error(data?.error || '提交 Kling 任务失败');
+        }
+
+        const taskId: string = data.task.taskId;
+        setKlingJobs((prev) => ({ ...prev, [stateKey]: { status: 'pending' } }));
+        showToast(`已提交「${preset.label}」动态生成任务`);
+
+        let attempts = 0;
+        const poll = async () => {
+          attempts += 1;
+          try {
+            const sr = await fetch(`/api/kling/status?taskId=${encodeURIComponent(taskId)}`);
+            const sd = await sr.json();
+            const task = sd?.task;
+            if (!sr.ok || !task) {
+              throw new Error(sd?.error || '查询任务状态失败');
+            }
+            if (task.status === 'succeed' && task.videoUrl) {
+              saveKlingVideoForState(stateKey, task.videoUrl);
+              setKlingJobs((prev) => {
+                const copy = { ...prev };
+                delete copy[stateKey];
+                return copy;
+              });
+              setStageEngine('kling');
+              showToast(`「${preset.label}」动态已生成，已自动切换至写实动态舞台`);
+              return;
+            }
+            if (task.status === 'failed') {
+              throw new Error(task.errorMessage || 'Kling 视频生成失败');
+            }
+            setKlingJobs((prev) => ({
+              ...prev,
+              [stateKey]: { status: task.status === 'processing' ? 'processing' : 'pending' },
+            }));
+            if (attempts < 48) {
+              pollTimersRef.current[stateKey] = setTimeout(() => void poll(), 3500);
+            } else {
+              throw new Error('生成超时，请稍后重试');
+            }
+          } catch (err) {
+            setKlingJobs((prev) => ({
+              ...prev,
+              [stateKey]: {
+                status: 'failed',
+                error: err instanceof Error ? err.message : '轮询失败',
+              },
+            }));
+          }
+        };
+
+        pollTimersRef.current[stateKey] = setTimeout(() => void poll(), 3000);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '提交失败';
+        setKlingJobs((prev) => ({ ...prev, [stateKey]: { status: 'failed', error: msg } }));
+        showToast(msg);
+      }
+    },
+    [activeProfile, saveKlingVideoForState, showToast],
+  );
+
+  const handleGenerateAllKlingStates = () => {
+    void generateKlingState('idle');
+    setTimeout(() => void generateKlingState('petted'), 400);
+    setTimeout(() => void generateKlingState('treat'), 800);
+  };
+
+  const handleAttachLocalVideo = (stateKey: KlingLiveStateKey, file: File) => {
+    if (!file.type.startsWith('video/')) {
+      showToast('请选择 MP4 / WebM 视频文件');
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    saveKlingVideoForState(stateKey, url);
+    setStageEngine('kling');
+    const label = KLING_LIVE_STATE_PRESETS.find((p) => p.key === stateKey)?.label ?? stateKey;
+    showToast(`已载入「${label}」动态视频并切换至写实动态舞台`);
   };
 
   const toggleMute = () => {
@@ -1129,23 +1290,37 @@ export default function VirtualPetStudio() {
                   <span>愉悦 {happiness}%</span>
                 </div>
 
-                {/* 36-Layer Volumetric Shell Fur Canvas */}
-                <PetTwinCanvas
-                  ref={stageRef}
-                  twin={activeTwin}
-                  species={activeProfile.species}
-                  tool={tool}
-                  viewMode={viewMode}
-                  plushDepth={activeProfile.plushDepth}
-                  coatLength={activeProfile.coatLength}
-                  bodyPlump={activeProfile.bodyPlump}
-                  backdrop={activeProfile.backdrop}
-                  showZones={showZones}
-                  breathSpeed={happiness > 75 ? 0.58 : 0.42}
-                  onStrokeStart={handleStrokeStart}
-                  onStrokeTick={handleStrokeTick}
-                  onStrokeEnd={handleStrokeEnd}
-                />
+                {/* Dual-Mode Petting Stage: 36-Layer GLSL Volumetric Fur OR Kling Multi-State Live Video */}
+                {stageEngine === 'kling' ? (
+                  <KlingLiveStage
+                    ref={klingStageRef}
+                    sourcePhoto={activeProfile.sourceDataUrl}
+                    videos={activeProfile.klingVideos ?? {}}
+                    species={activeProfile.species}
+                    tool={tool}
+                    backdrop={activeProfile.backdrop}
+                    onStrokeStart={handleStrokeStart}
+                    onStrokeTick={handleStrokeTick}
+                    onStrokeEnd={handleStrokeEnd}
+                  />
+                ) : (
+                  <PetTwinCanvas
+                    ref={stageRef}
+                    twin={activeTwin}
+                    species={activeProfile.species}
+                    tool={tool}
+                    viewMode={viewMode}
+                    plushDepth={activeProfile.plushDepth}
+                    coatLength={activeProfile.coatLength}
+                    bodyPlump={activeProfile.bodyPlump}
+                    backdrop={activeProfile.backdrop}
+                    showZones={showZones}
+                    breathSpeed={happiness > 75 ? 0.58 : 0.42}
+                    onStrokeStart={handleStrokeStart}
+                    onStrokeTick={handleStrokeTick}
+                    onStrokeEnd={handleStrokeEnd}
+                  />
+                )}
 
                 {/* Bottom-Center Floating Tactile Glass Dock */}
                 <div className="absolute bottom-3.5 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-16px)]">
@@ -1348,53 +1523,225 @@ export default function VirtualPetStudio() {
                   boxShadow: 'var(--vp-shadow-sm)',
                 }}
               >
-                {/* Segmented Tabs */}
+                {/* Segmented Tabs (3-tab progressive disclosure) */}
                 <div
                   role="tablist"
                   aria-label="工坊参数面板"
-                  className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl border"
+                  className="grid grid-cols-3 gap-1 p-1 rounded-2xl border"
                   style={{
                     backgroundColor: 'var(--vp-bg)',
                     borderColor: 'var(--vp-border)',
                   }}
                 >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={inspectorTab === 'coat'}
-                    onClick={() => setInspectorTab('coat')}
-                    className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer ${focusRing}`}
-                    style={{
-                      backgroundColor:
-                        inspectorTab === 'coat' ? 'var(--vp-surface)' : 'transparent',
-                      color:
-                        inspectorTab === 'coat' ? 'var(--vp-ink)' : 'var(--vp-ink-secondary)',
-                      boxShadow: inspectorTab === 'coat' ? 'var(--vp-shadow-sm)' : 'none',
-                    }}
-                  >
-                    <SlidersHorizontal className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                    <span>毛发与光影</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={inspectorTab === 'cutout'}
-                    onClick={() => setInspectorTab('cutout')}
-                    className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer ${focusRing}`}
-                    style={{
-                      backgroundColor:
-                        inspectorTab === 'cutout' ? 'var(--vp-surface)' : 'transparent',
-                      color:
-                        inspectorTab === 'cutout' ? 'var(--vp-ink)' : 'var(--vp-ink-secondary)',
-                      boxShadow: inspectorTab === 'cutout' ? 'var(--vp-shadow-sm)' : 'none',
-                    }}
-                  >
-                    <Scissors className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                    <span>抠图与档案</span>
-                  </button>
+                  {(
+                    [
+                      { id: 'coat', label: '毛发光影', Icon: SlidersHorizontal },
+                      { id: 'live', label: '写实动态', Icon: Film },
+                      { id: 'cutout', label: '抠图档案', Icon: Scissors },
+                    ] as const
+                  ).map(({ id, label, Icon }) => {
+                    const selected = inspectorTab === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        onClick={() => setInspectorTab(id)}
+                        className={`inline-flex items-center justify-center gap-1 min-h-[44px] px-1.5 rounded-xl text-xs font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap ${focusRing}`}
+                        style={{
+                          backgroundColor: selected ? 'var(--vp-surface)' : 'transparent',
+                          color: selected ? 'var(--vp-ink)' : 'var(--vp-ink-secondary)',
+                          boxShadow: selected ? 'var(--vp-shadow-sm)' : 'none',
+                        }}
+                      >
+                        <Icon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                        <span>{label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
 
-                {inspectorTab === 'coat' ? (
+                {inspectorTab === 'live' ? (
+                  <div className="space-y-4">
+                    {/* Engine Mode Switcher */}
+                    <div className="space-y-2">
+                      <span className="block text-xs font-semibold">当前舞台引擎</span>
+                      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="切换舞台渲染模式">
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={stageEngine === 'fur'}
+                          onClick={() => setStageEngine('fur')}
+                          className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${focusRing}`}
+                          style={{
+                            backgroundColor:
+                              stageEngine === 'fur' ? 'var(--vp-accent-soft)' : 'var(--vp-bg)',
+                            borderColor:
+                              stageEngine === 'fur' ? 'var(--vp-accent)' : 'var(--vp-border)',
+                            color: stageEngine === 'fur' ? 'var(--vp-accent)' : 'var(--vp-ink)',
+                          }}
+                        >
+                          <Layers className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                          <span>36 层实时毛发</span>
+                        </button>
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={stageEngine === 'kling'}
+                          onClick={() => setStageEngine('kling')}
+                          className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${focusRing}`}
+                          style={{
+                            backgroundColor:
+                              stageEngine === 'kling' ? 'var(--vp-accent-soft)' : 'var(--vp-bg)',
+                            borderColor:
+                              stageEngine === 'kling' ? 'var(--vp-accent)' : 'var(--vp-border)',
+                            color: stageEngine === 'kling' ? 'var(--vp-accent)' : 'var(--vp-ink)',
+                          }}
+                        >
+                          <Film className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                          <span>Kling 写实动态</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Kling Config Status Banner */}
+                    {klingConfigured === false && (
+                      <div
+                        className="p-3.5 rounded-2xl border text-xs leading-relaxed space-y-1.5"
+                        style={{
+                          backgroundColor: 'var(--vp-bg)',
+                          borderColor: 'var(--vp-border-strong)',
+                          color: 'var(--vp-ink-secondary)',
+                        }}
+                      >
+                        <div className="font-semibold" style={{ color: 'var(--vp-ink)' }}>
+                          等待配置 Kling AI 环境变量
+                        </div>
+                        <p>
+                          在 Vercel 项目环境变量中添加 <code className="font-mono">KLING_API_KEY</code>（或 <code className="font-mono">KLING_ACCESS_KEY</code> + <code className="font-mono">KLING_SECRET_KEY</code>）并重新部署，即可一键生成云端写实动态。下方也支持先载入本地 MP4 片段预览三态切换手感。
+                        </p>
+                      </div>
+                    )}
+
+                    {/* One-Click Generate All 3 States */}
+                    <button
+                      type="button"
+                      disabled={klingConfigured === false}
+                      onClick={handleGenerateAllKlingStates}
+                      className={`w-full min-h-[46px] px-4 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-opacity cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${focusRing}`}
+                      style={{
+                        backgroundColor: 'var(--vp-accent)',
+                        color: 'var(--vp-accent-ink)',
+                      }}
+                    >
+                      <Sparkles className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                      <span>一键生成三态写实动态（Kling AI）</span>
+                    </button>
+
+                    {/* Per-State Cards */}
+                    <div className="space-y-2.5">
+                      {KLING_LIVE_STATE_PRESETS.map((preset) => {
+                        const videoUrl = activeProfile.klingVideos?.[preset.key];
+                        const job = klingJobs[preset.key];
+                        const isBusy =
+                          job?.status === 'submitting' ||
+                          job?.status === 'pending' ||
+                          job?.status === 'processing';
+
+                        return (
+                          <div
+                            key={preset.key}
+                            className="p-3 rounded-2xl border space-y-2"
+                            style={{
+                              backgroundColor: 'var(--vp-bg)',
+                              borderColor: videoUrl ? 'var(--vp-accent)' : 'var(--vp-border)',
+                            }}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-xs font-semibold">{preset.label}</span>
+                                  {videoUrl && (
+                                    <span
+                                      className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[11px] font-semibold"
+                                      style={{
+                                        backgroundColor: 'var(--vp-sage-soft)',
+                                        color: 'var(--vp-sage)',
+                                      }}
+                                    >
+                                      <Check className="w-3 h-3" strokeWidth={2} aria-hidden="true" />
+                                      已就绪
+                                    </span>
+                                  )}
+                                </div>
+                                <p
+                                  className="text-[11px] mt-0.5 leading-snug"
+                                  style={{ color: 'var(--vp-ink-secondary)' }}
+                                >
+                                  {preset.shortDesc}
+                                </p>
+                              </div>
+
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <button
+                                  type="button"
+                                  disabled={isBusy || klingConfigured === false}
+                                  onClick={() => void generateKlingState(preset.key)}
+                                  className={`inline-flex items-center justify-center gap-1 min-h-[36px] px-2.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${focusRing}`}
+                                  style={{
+                                    backgroundColor: 'var(--vp-surface)',
+                                    borderColor: 'var(--vp-border)',
+                                    color: 'var(--vp-ink)',
+                                  }}
+                                >
+                                  {isBusy ? (
+                                    <>
+                                      <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                                      <span>生成中</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Play className="w-3 h-3" strokeWidth={2} aria-hidden="true" />
+                                      <span>{videoUrl ? '重生成' : '生成'}</span>
+                                    </>
+                                  )}
+                                </button>
+
+                                <label
+                                  className={`inline-flex items-center justify-center min-w-[36px] min-h-[36px] rounded-lg border cursor-pointer transition-colors hover:border-[var(--vp-accent)] ${focusRing}`}
+                                  style={{
+                                    backgroundColor: 'var(--vp-surface)',
+                                    borderColor: 'var(--vp-border)',
+                                    color: 'var(--vp-ink-secondary)',
+                                  }}
+                                  title={`上传本地 MP4 作为「${preset.label}」动态`}
+                                >
+                                  <Upload className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                                  <input
+                                    type="file"
+                                    accept="video/mp4,video/webm"
+                                    className="hidden"
+                                    aria-label={`上传本地视频作为${preset.label}状态`}
+                                    onChange={(e) => {
+                                      const f = e.target.files?.[0];
+                                      if (f) handleAttachLocalVideo(preset.key, f);
+                                      e.target.value = '';
+                                    }}
+                                  />
+                                </label>
+                              </div>
+                            </div>
+
+                            {job?.status === 'failed' && job.error && (
+                              <p className="text-[11px] text-red-600">{job.error}</p>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : inspectorTab === 'coat' ? (
                   <div className="space-y-5">
                     {/* Coat Length Slider */}
                     <div className="space-y-2.5">
