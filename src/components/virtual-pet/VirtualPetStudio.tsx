@@ -152,12 +152,14 @@ export default function VirtualPetStudio() {
     Partial<Record<KlingLiveStateKey, { status: 'submitting' | 'pending' | 'processing' | 'failed'; error?: string }>>
   >({});
 
-  // Local TripoSplat 3D Gaussian state
-  const [tripoEndpoint, setTripoEndpoint] = useState('http://127.0.0.1:8008');
+  // Local ComfyUI / TripoSplat 3D Gaussian state
+  const [tripoEndpoint, setTripoEndpoint] = useState('http://127.0.0.1:8188');
   const [tripoStatus, setTripoStatus] = useState<'idle' | 'checking' | 'online' | 'offline'>('idle');
   const [tripoStatusMsg, setTripoStatusMsg] = useState<string | null>(null);
   const [tripoNumGaussians, setTripoNumGaussians] = useState<65536 | 131072 | 262144>(65536);
   const [tripoGenerating, setTripoGenerating] = useState(false);
+  const [comfyWorkflow, setComfyWorkflow] = useState<Record<string, unknown> | null>(null);
+  const [comfyWorkflowName, setComfyWorkflowName] = useState<string | null>(null);
   const [splatFlipY, setSplatFlipY] = useState(true);
   const [rawSplatAsset, setRawSplatAsset] = useState<{ buffer: ArrayBuffer; name: string } | null>(null);
   const [activeSplat, setActiveSplat] = useState<ParsedGaussianSplat | null>(null);
@@ -194,6 +196,12 @@ export default function VirtualPetStudio() {
     try {
       const savedEndpoint = localStorage.getItem('pawtique-triposplat-endpoint');
       if (savedEndpoint) setTripoEndpoint(savedEndpoint);
+      const savedWf = localStorage.getItem('pawtique-comfy-triposplat-workflow');
+      const savedWfName = localStorage.getItem('pawtique-comfy-triposplat-workflow-name');
+      if (savedWf) {
+        setComfyWorkflow(JSON.parse(savedWf));
+        setComfyWorkflowName(savedWfName || 'workflow_api.json');
+      }
     } catch {
       // ignore storage errors
     }
@@ -704,6 +712,32 @@ export default function VirtualPetStudio() {
     }
   };
 
+  const handleImportComfyWorkflow = async (file: File) => {
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('JSON 格式无效');
+      }
+      // Detect UI-format workflow (has top-level `nodes` array) vs API-format workflow
+      if (Array.isArray((parsed as { nodes?: unknown }).nodes)) {
+        showToast('这是 ComfyUI 普通画布格式，请点「工作流 → 导出 (API)」重新导出 JSON');
+        return;
+      }
+      setComfyWorkflow(parsed as Record<string, unknown>);
+      setComfyWorkflowName(file.name);
+      try {
+        localStorage.setItem('pawtique-comfy-triposplat-workflow', text);
+        localStorage.setItem('pawtique-comfy-triposplat-workflow-name', file.name);
+      } catch {
+        // ignore quota errors
+      }
+      showToast(`已导入 ComfyUI 工作流：${file.name}`);
+    } catch {
+      showToast('无法解析工作流 JSON，请确认导出了正确的 ComfyUI API JSON');
+    }
+  };
+
   const handleCheckTripoSplat = async () => {
     const clean = tripoEndpoint.trim().replace(/\/+$/, '');
     try {
@@ -718,15 +752,16 @@ export default function VirtualPetStudio() {
       const data = await res.json();
       if (data?.reachable) {
         setTripoStatus('online');
-        setTripoStatusMsg(`已连接本地 TripoSplat（设备：${data.device || 'GPU'}）`);
-        showToast('本地 TripoSplat 服务连接成功');
+        const label = data.backend === 'comfyui' ? 'ComfyUI' : 'TripoSplat';
+        setTripoStatusMsg(`已连接本地 ${label}（${data.device || 'GPU'}）`);
+        showToast(`本地 ${label} 连接成功`);
       } else {
         setTripoStatus('offline');
-        setTripoStatusMsg(data?.message || '无法连接 TripoSplat 服务');
+        setTripoStatusMsg(data?.message || '无法连接 ComfyUI / TripoSplat 服务');
       }
     } catch {
       setTripoStatus('offline');
-      setTripoStatusMsg('网络错误：请确认本地 scripts/triposplat_server.py 已运行');
+      setTripoStatusMsg('网络错误：请确认 ComfyUI 已启动，或线上访问时已填入隧道地址');
     }
   };
 
@@ -739,7 +774,7 @@ export default function VirtualPetStudio() {
       // ignore
     }
     setTripoGenerating(true);
-    setTripoStatusMsg('正在调用本地 TripoSplat 生成 3D 高斯宠物（约 15–30 秒）…');
+    setTripoStatusMsg('正在上传宠物照片到 ComfyUI 并运行 TripoSplat 工作流（约 20–40 秒）…');
     try {
       const res = await fetch('/api/triposplat/generate', {
         method: 'POST',
@@ -749,6 +784,7 @@ export default function VirtualPetStudio() {
           numGaussians: tripoNumGaussians,
           format: 'splat',
           endpointUrl: clean,
+          comfyWorkflow,
         }),
       });
       if (!res.ok) {
@@ -758,7 +794,7 @@ export default function VirtualPetStudio() {
       const fmt = res.headers.get('x-splat-format') === 'ply' ? 'ply' : 'splat';
       const buffer = await res.arrayBuffer();
       setTripoStatus('online');
-      setTripoStatusMsg('3D 高斯生成完成！');
+      setTripoStatusMsg('ComfyUI 3D 高斯生成完成，已载入舞台！');
       handleLoadSplatBuffer(buffer, `triposplat-${activeProfile.name}.${fmt}`, splatFlipY);
     } catch (err) {
       const msg = err instanceof Error ? err.message : '生成失败';
@@ -1815,7 +1851,7 @@ export default function VirtualPetStudio() {
                       </div>
                     </div>
 
-                    {/* Method B: Local GPU TripoSplat Bridge */}
+                    {/* Method B: Direct Local ComfyUI TripoSplat Workflow */}
                     <div
                       className="p-3.5 rounded-2xl border space-y-3"
                       style={{
@@ -1824,13 +1860,13 @@ export default function VirtualPetStudio() {
                       }}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold">方式二：直连本地 TripoSplat 服务</span>
+                        <span className="text-xs font-semibold">方式二：直连本地 ComfyUI 工作流</span>
                         {tripoStatus === 'online' && (
                           <span
                             className="text-[11px] font-semibold"
                             style={{ color: 'var(--vp-sage)' }}
                           >
-                            在线
+                            已连接
                           </span>
                         )}
                       </div>
@@ -1840,8 +1876,8 @@ export default function VirtualPetStudio() {
                           type="url"
                           value={tripoEndpoint}
                           onChange={(e) => setTripoEndpoint(e.target.value)}
-                          placeholder="http://127.0.0.1:8008 或 https://*.trycloudflare.com"
-                          aria-label="本地 TripoSplat 服务地址"
+                          placeholder="http://127.0.0.1:8188 或 https://*.trycloudflare.com"
+                          aria-label="本地 ComfyUI 服务地址"
                           className={`flex-1 min-w-0 min-h-[44px] px-3 rounded-xl border text-xs font-mono ${focusRing}`}
                           style={{
                             backgroundColor: 'var(--vp-surface)',
@@ -1862,6 +1898,41 @@ export default function VirtualPetStudio() {
                         >
                           {tripoStatus === 'checking' ? '检测中' : '测速'}
                         </button>
+                      </div>
+
+                      {/* ComfyUI API Workflow JSON Importer */}
+                      <div className="flex items-center gap-2">
+                        <label
+                          className={`flex-1 inline-flex items-center justify-between gap-2 min-h-[44px] px-3 rounded-xl text-xs font-medium border cursor-pointer transition-colors hover:border-[var(--vp-accent)] ${focusRing}`}
+                          style={{
+                            backgroundColor: 'var(--vp-surface)',
+                            borderColor: comfyWorkflow ? 'var(--vp-accent)' : 'var(--vp-border)',
+                            color: 'var(--vp-ink)',
+                          }}
+                        >
+                          <span className="truncate">
+                            {comfyWorkflow
+                              ? `已载入：${comfyWorkflowName || 'workflow_api.json'}`
+                              : '导入 ComfyUI 工作流（导出 API JSON）'}
+                          </span>
+                          <span
+                            className="text-[11px] font-semibold shrink-0"
+                            style={{ color: 'var(--vp-accent)' }}
+                          >
+                            {comfyWorkflow ? '更换' : '选择'}
+                          </span>
+                          <input
+                            type="file"
+                            accept=".json,application/json"
+                            className="hidden"
+                            aria-label="导入 ComfyUI API 格式的 TripoSplat 工作流 JSON"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) void handleImportComfyWorkflow(f);
+                              e.target.value = '';
+                            }}
+                          />
+                        </label>
                       </div>
 
                       {/* Gaussian density selector */}
@@ -1907,12 +1978,12 @@ export default function VirtualPetStudio() {
                         {tripoGenerating ? (
                           <>
                             <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                            <span>本地 GPU 正在生成 3D 高斯…</span>
+                            <span>ComfyUI 正在生成 3D 高斯…</span>
                           </>
                         ) : (
                           <>
                             <Sparkles className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                            <span>一键生成 3D 高斯宠物</span>
+                            <span>用本地 ComfyUI 一键生成 3D 高斯</span>
                           </>
                         )}
                       </button>
@@ -1938,7 +2009,7 @@ export default function VirtualPetStudio() {
                           color: 'var(--vp-ink-secondary)',
                         }}
                       >
-                        本地启动命令：<code className="font-mono">python3 scripts/triposplat_server.py</code>（需 ≥8GB 显存 NVIDIA 显卡；远程访问可配 <code className="font-mono">cloudflared tunnel --url http://127.0.0.1:8008</code>）。
+                        在 ComfyUI 点「工作流 → 导出 (API)」导入一次即可自动记住。若通过线上 Vercel 预览页调用本地 ComfyUI，本地运行 <code className="font-mono">cloudflared tunnel --url http://127.0.0.1:8188</code> 填入生成的公网地址即可。
                       </p>
                     </div>
 

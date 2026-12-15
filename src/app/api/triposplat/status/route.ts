@@ -16,7 +16,8 @@ function resolveEndpoint(raw?: string | null): string | null {
 }
 
 /**
- * GET /api/triposplat/status?endpoint=https://xxx.trycloudflare.com
+ * GET /api/triposplat/status?endpoint=http://127.0.0.1:8188
+ * Auto-detects either a local ComfyUI server (/system_stats) or the standalone FastAPI bridge (/health).
  */
 export async function GET(req: NextRequest) {
   const endpoint = resolveEndpoint(req.nextUrl.searchParams.get('endpoint'));
@@ -24,46 +25,82 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       configured: false,
       reachable: false,
+      backend: null,
       endpoint: null,
-      message: '请填写本地或隧道地址（如 http://127.0.0.1:8008 或 Cloudflare Tunnel URL）',
+      message: '请填写 ComfyUI 地址（如 http://127.0.0.1:8188 或 Cloudflare Tunnel URL）',
     });
   }
 
+  // 1) Try ComfyUI native /system_stats first
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4000);
+    const timer = setTimeout(() => controller.abort(), 3500);
+    const res = await fetch(`${endpoint}/system_stats`, {
+      signal: controller.signal,
+      cache: 'no-store',
+    });
+    clearTimeout(timer);
+
+    if (res.ok) {
+      const stats = await res.json().catch(() => ({}));
+      const firstDevice = Array.isArray(stats?.devices) ? stats.devices[0] : null;
+      const gpuName = firstDevice?.name || firstDevice?.type || 'GPU';
+      const vramGb =
+        typeof firstDevice?.vram_total === 'number'
+          ? `${(firstDevice.vram_total / 1024 ** 3).toFixed(0)}GB`
+          : '';
+      return NextResponse.json({
+        configured: true,
+        reachable: true,
+        backend: 'comfyui',
+        endpoint,
+        device: vramGb ? `${gpuName} (${vramGb})` : gpuName,
+        modelLoaded: true,
+      });
+    }
+  } catch {
+    // Fall through to FastAPI /health check
+  }
+
+  // 2) Fallback: standalone FastAPI bridge (/health)
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
     const res = await fetch(`${endpoint}/health`, {
       signal: controller.signal,
       cache: 'no-store',
     });
     clearTimeout(timer);
 
-    if (!res.ok) {
+    if (res.ok) {
+      const data = await res.json().catch(() => ({}));
       return NextResponse.json({
         configured: true,
-        reachable: false,
+        reachable: true,
+        backend: 'fastapi',
         endpoint,
-        message: `TripoSplat 服务返回 HTTP ${res.status}`,
+        device: data.device || 'GPU',
+        modelLoaded: Boolean(data.model_loaded ?? true),
       });
     }
 
-    const data = await res.json().catch(() => ({}));
     return NextResponse.json({
       configured: true,
-      reachable: true,
+      reachable: false,
+      backend: null,
       endpoint,
-      device: data.device || 'unknown',
-      modelLoaded: Boolean(data.model_loaded ?? true),
+      message: `服务返回 HTTP ${res.status}`,
     });
   } catch (err) {
     return NextResponse.json({
       configured: true,
       reachable: false,
+      backend: null,
       endpoint,
       message:
         err instanceof Error && err.name === 'AbortError'
-          ? '连接本地 TripoSplat 超时（4s）'
-          : '无法连接到 TripoSplat 服务，请确认 scripts/triposplat_server.py 已启动',
+          ? '连接超时（3.5s），若在 Vercel 线上访问请填 Cloudflare Tunnel 公网地址'
+          : '无法连接到 ComfyUI（请确认 ComfyUI 已启动；若在 Vercel 线上访问需填公网隧道地址）',
     });
   }
 }
